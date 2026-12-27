@@ -8049,7 +8049,7 @@ function milestoneHTML(m){
    '<div class="ms-copy">'+
    '<img class="ms-logo" src="assets/vtr-shield-tight.svg" alt="VTR emblem">'+
     '<div class="ms-kick">VTR WINTER PARK · '+esc(when.toUpperCase())+'</div>'+
-   '<div class="ms-head">THE GOLDEN RUN</div>'+
+   '<div class="ms-head">WE SET THE PACE.</div>'+
    '<div class="ms-amt">'+moneyCents(m.total)+'</div>'+
     '<p class="ms-sub ms-aplab">SUBMITTED ANNUAL PREMIUM TODAY</p>'+
    '<span class="ms-pill">'+money(m.at)+' MILESTONE · '+m.deals+' DEALS · '+m.agents+' AGENTS</span>'+nextHTML+'</div>'+
@@ -8111,10 +8111,10 @@ function monthCelebrationHTML(){
    '<div class="ms-copy">'+
    '<img class="ms-logo" src="assets/vtr-shield-tight.svg" alt="VTR emblem">'+
     '<div class="ms-kick">'+esc(monthName.toUpperCase())+' · MONTH TO DATE</div>'+
-   '<div class="ms-head">THE GOLDEN RUN</div>'+
+   '<div class="ms-head">'+(TOT.month>=1000000?'THE MILLION MARK. CONQUERED.':TOT.month>=900000?'THE MILLION IS IN SIGHT.':'WE SET THE PACE.')+'</div>'+
    '<div class="ms-flip" role="img" aria-label="'+moneyCents(TOT.month)+' AP">'+flip+'</div>'+
     '<p class="ms-sub ms-aplab">SUBMITTED ANNUAL PREMIUM</p>'+
-   '<span class="ms-pill">'+TOT.monthDeals+' POSTED DEALS · ONE TEAM</span></div>'+
+   '<span class="ms-pill">'+TOT.monthDeals+' POSTED DEALS. ONE TEAM. ONE STANDARD.</span></div>'+
    '<span class="ms-threshold">VTR WINTER PARK</span></div>';
 }
 function startMonthCelebration(){
@@ -14083,5 +14083,15 @@ for(var i=0;i<44;i++){var sp=document.createElement('i');sp.className='spark';va
 for(var j=0;j<22;j++){var e=document.createElement('i');e.className='ember';var a2=Math.random()*6.283,d2=70+Math.random()*220;e.style.setProperty('--dx',Math.cos(a2)*d2+'px');e.style.setProperty('--dy',Math.sin(a2)*d2+'px');e.style.animationDelay=(1.08+Math.random()*.3)+'s';n.appendChild(e);}
 ['shock','shock s2'].forEach(function(c){var r=document.createElement('div');r.className=c;n.appendChild(r);});
 });}).observe(document.body,{childList:true,subtree:true});})();
-</script></body>
+</script><style>
+/* Full-bleed clean gold, no borders (Roman, Dec 27, 2026) */
+#celebrate.on:has(.milestone),#celebrate.on:has(.is-total){background:linear-gradient(155deg,#f7dc8f 0%,#eec25e 30%,#d9a83e 55%,#c1912e 78%,#e8c873 100%)!important;border:none!important;box-shadow:none!important}
+.milestone{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}
+.milestone .ms-copy{margin:0!important;width:100%!important;height:100%!important;max-width:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(155deg,#f9e29a,#eec25e 35%,#d9a83e 62%,#c99a34 85%,#e8c873)!important}
+.milestone .ms-copy::before,.milestone .ms-copy::after{display:none!important;content:none!important}
+.milestone .ms-spark,.milestone .ms-confetti,.milestone .ms-bokeh,.milestone .ms-rays,.milestone .ms-burst,.milestone .ms-glass,.milestone .ms-sheen{display:none!important}
+#celebrate.on:has(.milestone)::before,#celebrate.on:has(.milestone)::after{display:none!important;content:none!important}
+.milestone .ms-head{font-size:clamp(38px,6.2vw,96px)!important;line-height:1.04!important}
+@media(max-width:700px){.milestone .ms-copy{margin:0!important;height:100%!important;padding:4vh 6vw!important}.milestone .ms-head{font-size:12.5vw!important}}
+</style></body>
 </html>
