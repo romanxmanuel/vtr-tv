@@ -14000,6 +14000,7 @@ html[data-cfit=tv] #celebrate .csingle .cphoto .cquote{font-size:calc(var(--cq)*
 var done={},gen=0,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function keyFor(g){var card=g.closest(".csingle,.cblock,.milestone,.cbatch");var name=card?(card.querySelector(".cagent,.cb-name,.ms-head")||{}).textContent:"";return (name||"")+"|"+(g.getAttribute("aria-label")||g.textContent.trim())+"|"+(typeof celebState!=="undefined"&&celebState?celebState.startedAt:"");}
 function flipGroup(g){
+ if(g.parentElement&&(g.parentElement.className==="cdetails"||g.parentElement.className==="cb-details")&&g.textContent.indexOf("$")<0)return;
  if(g.dataset.numflip)return;g.dataset.numflip="1";
  var k=keyFor(g);if(done[k]||reduced){done[k]=1;return;}
  g.classList.add("numflip-wait");
@@ -14024,7 +14025,7 @@ function flipGroup(g){
  }else setTimeout(start,320);
 }
 new MutationObserver(function(){
- document.querySelectorAll("#celebrate.on :is(.cap,.cb-ap,.ms-flip,.ms-amt,.cbatch-total)").forEach(flipGroup);
+ document.querySelectorAll("#celebrate.on :is(.cap,.cb-ap,.ms-flip,.ms-amt,.cbatch-total,.cdetails>span,.cb-details>span,.ms-pill)").forEach(flipGroup);
 }).observe(document.body,{childList:true,subtree:true});
 window.__vtrNumFlip={done:function(){return Object.keys(done);}};
 })();
