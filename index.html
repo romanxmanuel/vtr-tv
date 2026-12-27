@@ -14027,8 +14027,10 @@ function build(el,finalCh,mini){
   if(!el.isConnected)return;
   step++;var next=step>=steps?finalCh:String(Math.floor(Math.random()*10));
   ht.firstChild.textContent=next;fb.firstChild.textContent=next;
-  el.classList.remove("go");void el.offsetWidth;el.classList.add("go");
-  setTimeout(function(){hb.firstChild.textContent=next;ft.firstChild.textContent=next;el.classList.remove("go");
+  ft.animate([{transform:"rotateX(0deg)"},{transform:"rotateX(-90deg)"}],{duration:240,easing:"cubic-bezier(.55,.06,.68,.19)",fill:"forwards"});
+  fb.animate([{transform:"rotateX(90deg)"},{transform:"rotateX(0deg)"}],{duration:240,delay:130,easing:"cubic-bezier(.2,.9,.3,1.15)",fill:"forwards"});
+  setTimeout(function(){hb.firstChild.textContent=next;ft.firstChild.textContent=next;
+   ft.getAnimations().forEach(function(a){a.cancel();});fb.getAnimations().forEach(function(a){a.cancel();});
    if(step<steps)setTimeout(advance,30);else el.dataset.sfDone=finalCh;},390);
  }
  return advance;
@@ -14101,5 +14103,26 @@ for(var j=0;j<22;j++){var e=document.createElement('i');e.className='ember';var 
 .milestone .ms-sub{letter-spacing:.18em!important}
 .milestone .ms-pill{letter-spacing:.06em!important;font-weight:600!important}
 @media(max-width:700px){.milestone .ms-kick{font-size:11px!important;letter-spacing:.16em!important}}
-</style></body>
+</style><style>
+/* No pre-hit circle; flame slash burst at contact (Roman, Dec 27, 2026) */
+.cvs-in.cvs-in .gong .ring{opacity:0!important;animation:gonring 1.4s 1.18s ease-out forwards!important}
+.gong .spark{box-shadow:none!important;will-change:transform,opacity}
+.gong .ember{box-shadow:none!important;will-change:transform,opacity}
+.gong .slash{position:absolute;inset:-12%;pointer-events:none;opacity:0;animation:slashin 1.15s 1.04s cubic-bezier(.16,.84,.3,1) both;will-change:transform,opacity}
+@keyframes slashin{0%{opacity:0;transform:rotate(-14deg) scale(.82)}14%{opacity:1}55%{opacity:.85;transform:rotate(4deg) scale(1.05)}100%{opacity:0;transform:rotate(10deg) scale(1.14)}}
+.gong .slash path{fill:none;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.gong .slash{display:none}}
+</style><script>
+(function(){var seen=new WeakSet();new MutationObserver(function(){document.querySelectorAll(".cvs-in .gong").forEach(function(n){if(seen.has(n))return;seen.add(n);
+var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 400 400");svg.classList.add("slash");
+var paths=[
+["M40 300 Q200 60 370 110","#fff3c4",7,.95],
+["M25 330 Q210 95 385 150","#ffb52e",13,.8],
+["M70 345 Q230 140 360 205","#ff7a1a",9,.65],
+["M110 355 Q250 190 335 255","#ffd98a",5,.9],
+["M55 270 Q180 40 330 70","#ffe9a8",4,.8]];
+paths.forEach(function(d){var pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",d[0]);pa.setAttribute("stroke",d[1]);pa.setAttribute("stroke-width",d[2]);pa.setAttribute("opacity",d[3]);svg.appendChild(pa);});
+n.appendChild(svg);
+});}).observe(document.body,{childList:true,subtree:true});})();
+</script></body>
 </html>
