@@ -15202,5 +15202,221 @@ html[data-layout] header>.qrtile.qrtile::after{
 }
 
 </style>
+<style id="dot-individual-fullbleed">
+/* Individual celebration only: full visual viewport, live cinematic left, real portrait right.
+   No changes to board, gold aggregates, gong/flip logic, audio, or media lifecycle. */
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.on:has(>.csingle:not(.is-total)){
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important;
+  overflow:hidden!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;
+  background:#10131b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.on.cv-on:has(>.csingle:not(.is-total)){background:transparent!important}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total){
+  display:grid!important;place-items:stretch!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ccard{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+  margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;overflow:hidden!important;transform:none!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) :is(.cinfo,.cphoto){
+  height:100%!important;width:100%!important;min-height:0!important;min-width:0!important;max-height:none!important;max-width:none!important;
+  position:relative!important;align-self:stretch!important;justify-self:stretch!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;
+}
+/* The existing one left-side scene is behind the dialog; keep it visible through a readable scrim. */
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cinfo{
+  grid-column:1!important;grid-row:1!important;isolation:isolate;
+  background:linear-gradient(150deg,rgba(8,10,15,.70),rgba(8,10,15,.44) 45%,rgba(8,10,15,.74))!important;
+}
+html:is([data-theme=minimal],[data-theme=marble]) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cinfo{
+  background:linear-gradient(150deg,rgba(249,244,231,.91),rgba(249,244,231,.70) 48%,rgba(249,244,231,.88))!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ccopy{
+  z-index:2!important;position:relative!important;width:100%!important;height:100%!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
+  padding:clamp(24px,4.3vw,82px)!important;gap:clamp(10px,1.45vh,24px)!important;overflow:hidden auto!important;background:transparent!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ctag{font-style:normal!important;font-family:system-ui,sans-serif!important}
+/* Existing scene normally animates. If mobile autoplay is blocked, use the matching poster and two very light layers. */
+html:not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.cv-done .csingle:not(.is-total) .cinfo::before{
+  content:"";display:block!important;position:absolute;inset:-5%;z-index:0;pointer-events:none;
+  background:linear-gradient(150deg,rgba(8,10,15,.67),rgba(8,10,15,.40) 48%,rgba(8,10,15,.72)),var(--cvp,none) center/cover no-repeat;
+  animation:vtrIndividualSlowLight 10s ease-in-out infinite alternate!important;
+}
+html:is([data-theme=minimal],[data-theme=marble]):not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.cv-done .csingle:not(.is-total) .cinfo::before{
+  background:linear-gradient(150deg,rgba(249,244,231,.91),rgba(249,244,231,.71) 48%,rgba(249,244,231,.91)),var(--cvp,none) center/cover no-repeat;
+}
+html:not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.cv-done .csingle:not(.is-total) .cinfo::after{
+  content:"";display:block!important;position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 15% 88%,color-mix(in srgb,var(--cc-accent,#efd3a1) 32%,transparent),transparent 50%),radial-gradient(ellipse at 85% 15%,color-mix(in srgb,var(--cc-accent,#efd3a1) 14%,transparent),transparent 44%);
+  opacity:.48;animation:vtrIndividualGlow 5.8s ease-in-out infinite alternate!important;
+}
+@keyframes vtrIndividualSlowLight{from{transform:scale(1.015) translate3d(-.8%,.5%,0)}to{transform:scale(1.065) translate3d(1%,-.8%,0)}}
+@keyframes vtrIndividualGlow{from{transform:translate3d(-3%,1%,0) scale(.98);opacity:.38}to{transform:translate3d(4%,-2%,0) scale(1.04);opacity:.75}}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce){
+ html:not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.cv-done .csingle:not(.is-total) .cinfo::before,
+ html:not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.cv-done .csingle:not(.is-total) .cinfo::after{animation:none!important}
+}
+/* Full-bleed authentic portrait with a clean bottom note overlay, never a centered photo tile. */
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto{
+  grid-column:2!important;grid-row:1!important;display:block!important;padding:0!important;gap:0!important;background:#12141c!important;isolation:isolate;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>img.full:not([data-logo]){
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  display:block!important;object-fit:cover!important;object-position:50% 24%!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;clip-path:none!important;transform:none!important;margin:0!important;padding:0!important;z-index:0!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>img.full[alt^="Jackson"]{object-position:56% 24%!important}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>:is(.medal,img.full[data-logo]){
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:16%!important;display:grid!important;place-items:center!important;object-fit:contain!important;clip-path:none!important;background:transparent!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>.cquote{
+  position:absolute!important;inset:auto 0 0 0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:36%!important;
+  margin:0!important;padding:clamp(14px,2vw,38px)!important;background:linear-gradient(0deg,rgba(5,8,11,.94),rgba(5,8,11,.84))!important;
+  color:#fff9ee!important;font:500 clamp(16px,1.55vw,28px)/1.43 system-ui,sans-serif!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;z-index:5!important;overflow:hidden auto!important;overscroll-behavior:contain!important;
+  mask-image:none!important;-webkit-mask-image:none!important;scrollbar-width:thin!important;scrollbar-color:#d9c694 transparent!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>.cquote p{color:#fff9ee!important;font:inherit!important;text-shadow:none!important}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>.cquote.more::before{content:"Scroll note ↓";position:sticky;top:0;background:#111318;color:#e5cc9a!important;display:block;padding:4px 0;z-index:2}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto .cshade{display:none!important}
+/* Phone zoom: scale with real screen units. Physical 390 at 50% Safari page zoom reports ~780 CSS px. */
+@media(max-aspect-ratio:1/1){
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ccopy{padding:calc(11px * var(--pz,1))!important;gap:calc(10px * var(--pz,1))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ckick{font-size:clamp(calc(10px * var(--pz,1)),2.75vw,calc(13px * var(--pz,1)))!important;line-height:1.2!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ctitle{font-size:clamp(calc(12px * var(--pz,1)),3.6vw,calc(17px * var(--pz,1)))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cagent{font-size:clamp(calc(22px * var(--pz,1)),6.2vw,calc(30px * var(--pz,1)))!important;line-height:1.05!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ctag{font-size:clamp(calc(12px * var(--pz,1)),3.2vw,calc(15px * var(--pz,1)))!important;line-height:1.35!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cap{font-size:clamp(calc(30px * var(--pz,1)),10vw,calc(44px * var(--pz,1)))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cap:has(.ftile:nth-of-type(n+8)){font-size:clamp(calc(23px * var(--pz,1)),7.7vw,calc(34px * var(--pz,1)))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cap:has(.cplus):has(.ftile:nth-of-type(n+8)){font-size:clamp(calc(20px * var(--pz,1)),6.65vw,calc(28px * var(--pz,1)))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cap:has(.ftile:nth-of-type(n+10)){font-size:clamp(calc(17px * var(--pz,1)),5.5vw,calc(24px * var(--pz,1)))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cap .caplab{font-size:calc(11px * var(--pz,1))!important;line-height:1.2!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) :is(.cpill,.cdetails){font-size:calc(10px * var(--pz,1))!important;line-height:1.25!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cpill{padding:calc(4px * var(--pz,1)) calc(5px * var(--pz,1))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cclose{font-size:calc(13px * var(--pz,1))!important;min-height:calc(44px * var(--pz,1))!important;min-width:calc(88px * var(--pz,1))!important;padding:calc(8px * var(--pz,1)) calc(12px * var(--pz,1))!important}
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>.cquote{font-size:clamp(calc(12px * var(--pz,1)),3.2vw,calc(15px * var(--pz,1)))!important;line-height:1.42!important;padding:calc(10px * var(--pz,1))!important;max-height:36%!important}
+}
+/* Extremely tall / narrow phones: a static matching-image edge extension keeps the complete face visible.
+   The genuine main photo fills the complete column width, with feathered top/bottom into its own background. */
+@media(max-aspect-ratio:10/19){
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto.portrait-extend>img.portrait-edge{
+  position:absolute!important;inset:-5%!important;width:110%!important;height:110%!important;object-fit:cover!important;object-position:50% 24%!important;
+  border:0!important;border-radius:0!important;filter:blur(12px) brightness(.83)!important;z-index:0!important;pointer-events:none!important;
+ }
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto.portrait-extend>img.full:not([data-logo]){
+  inset:8% 0 auto 0!important;height:68%!important;width:100%!important;object-fit:cover!important;object-position:50% 24%!important;z-index:1!important;
+  mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 89%,transparent)!important;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 89%,transparent)!important;
+ }
+ #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto.portrait-extend>img.full[alt^="Jackson"]{object-position:54% 24%!important}
+}
+/* Fixed containing block excludes any desktop WebKit scrollbar; do not size the visual layer by an included scrollbar. */
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate.on:has(>.csingle:not(.is-total)){width:auto!important}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total){
+  position:relative!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .ccard{
+  position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;justify-self:stretch!important;align-self:stretch!important;
+}
+
+</style>
+<script id="dot-portrait-edge">
+/* One render/load hook only. Reuse the exact displayed portrait; never generate or alter a face. */
+(function(){
+ var host=document.getElementById("celebrate"),narrow=matchMedia("(max-aspect-ratio:10/19)");if(!host)return;
+ function sync(){
+  var card=host.querySelector(":scope>.csingle:not(.is-total) .cphoto");if(!card)return;
+  var edge=card.querySelector(":scope>img.portrait-edge"),main=card.querySelector(":scope>img.full:not([data-logo])");
+  if(!narrow.matches||!main){if(edge)edge.remove();card.classList.remove("portrait-extend");return;}
+  var src=main.currentSrc||main.src;if(!src||src.indexOf("data:image/gif")===0)return;
+  if(edge&&edge.getAttribute("src")===src)return;
+  if(edge)edge.remove();card.classList.remove("portrait-extend");
+  edge=document.createElement("img");edge.className="portrait-edge";edge.alt="";edge.setAttribute("aria-hidden","true");edge.decoding="async";
+  edge.addEventListener("load",function(){if(edge.parentNode===card&&narrow.matches)card.classList.add("portrait-extend");},{once:true});
+  edge.addEventListener("error",function(){edge.remove();card.classList.remove("portrait-extend");},{once:true});
+  edge.src=src;card.insertBefore(edge,main);
+  if(edge.complete&&edge.naturalWidth)card.classList.add("portrait-extend");
+ }
+ new MutationObserver(sync).observe(host,{childList:true});
+ host.addEventListener("load",function(e){if(e.target.matches&&e.target.matches(".cphoto>img.full"))sync();},true);
+ if(narrow.addEventListener)narrow.addEventListener("change",sync);else if(narrow.addListener)narrow.addListener(sync);
+ sync();
+})();
+
+</script>
+<style id="dot-physical-landscape-header">
+/* Physical phone landscape only (including Safari page zoom): compact one-strip header.
+   All four cells explicit; portrait/TV, QR artwork/links/shimmer, and celebrations remain unchanged. */
+html[data-layout=phone][data-wide] header{
+  grid-template-columns:minmax(0,1fr) repeat(3,86px)!important;
+  grid-template-rows:auto!important;gap:5px!important;padding:6px 7px!important;align-items:center!important;
+}
+html[data-layout=phone][data-wide] header>.header-main{
+  grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;align-self:center!important;
+}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile{
+  grid-row:1!important;align-self:center!important;justify-self:stretch!important;width:100%!important;min-width:0!important;
+  height:auto!important;min-height:0!important;padding:4px 3px!important;gap:3px!important;
+}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile.music{grid-column:2!important}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile.photo-upload{grid-column:3!important}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile.hangout{grid-column:4!important}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile .qr-slot{
+  width:62px!important;height:62px!important;padding:3px!important;flex:none!important;
+}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile .qr-copy{
+  display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;flex:none!important;min-width:0!important;
+}
+html[data-layout=phone][data-wide] header>.qrtile.qrtile .qr-title{
+  font-size:10.5px!important;line-height:1.1!important;white-space:normal!important;text-wrap:balance!important;overflow-wrap:normal!important;text-align:center!important;
+}
+html[data-layout=phone][data-wide] header .hrow{
+  display:grid!important;grid-template-columns:30px minmax(0,1fr) minmax(64px,auto)!important;
+  grid-template-rows:auto auto!important;gap:4px 5px!important;align-items:center!important;width:100%!important;min-width:0!important;
+}
+html[data-layout=phone][data-wide] header .vtr-main-logo{
+  grid-column:1!important;grid-row:1!important;width:28px!important;height:34px!important;max-width:30px!important;align-self:start!important;margin:0!important;
+}
+html[data-layout=phone][data-wide] header .titlebox{
+  grid-column:2!important;grid-row:1!important;align-self:start!important;min-width:0!important;width:auto!important;position:relative!important;
+}
+html[data-layout=phone][data-wide] header .titlebox h1{
+  font-size:clamp(13px,1.8vw,16px)!important;line-height:1.08!important;letter-spacing:-.02em!important;margin:0!important;white-space:normal!important;overflow-wrap:normal!important;
+}
+html[data-layout=phone][data-wide] header .asof{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:2px 3px!important;
+  padding:0!important;margin:2px 0 0!important;font-size:9.5px!important;line-height:1.1!important;white-space:normal!important;min-width:0!important;
+}
+html[data-layout=phone][data-wide] header .asof>:is(.synced,.staleflag){white-space:nowrap!important;flex:0 1 auto!important;max-width:100%!important}
+html[data-layout=phone][data-wide] header .clockbox{
+  position:static!important;inset:auto!important;grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;gap:1px!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important;
+}
+html[data-layout=phone][data-wide] header .clock-time{
+  font-size:15px!important;line-height:1!important;white-space:nowrap!important;display:block!important;
+}
+html[data-layout=phone][data-wide] header .clock-cal{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:1px!important}
+html[data-layout=phone][data-wide] header .clock-dow{font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+html[data-layout=phone][data-wide] header .clock-date{font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;letter-spacing:.01em!important}
+html[data-layout=phone][data-wide] header .stats{
+  grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:1.35fr .8fr .9fr 1fr 1.1fr!important;
+  gap:3px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;
+}
+html[data-layout=phone][data-wide] header .stat{
+  min-width:0!important;min-height:42px!important;padding:3px 4px!important;overflow:hidden!important;
+}
+html[data-layout=phone][data-wide] header .stat .l{
+  font-size:8.7px!important;line-height:1.08!important;white-space:normal!important;overflow-wrap:normal!important;text-overflow:clip!important;
+}
+html[data-layout=phone][data-wide] header .stat .v,html[data-layout=phone][data-wide] header .stat:first-child .v{
+  font-size:15px!important;line-height:1.06!important;margin:1px 0 0!important;white-space:nowrap!important;
+}
+
+</style>
 </body>
 </html>
