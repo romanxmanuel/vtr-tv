@@ -13990,7 +13990,7 @@ html:is([data-cfit=port],[data-cfit=land]) #celebrate .csingle.is-total .cphoto.
 #celebrate :is(.cphoto,.cb-photo) .cquote p{color:#fff8e6!important}
 html[data-cfit=tv] #celebrate .csingle .cphoto .cquote{font-size:calc(var(--cq)*34)}
 #celebrate .cb-photo .cquote{font-size:15px;padding:10px 12px}
-.numflip-wait .ftile{visibility:hidden}
+.numflip-wait .ftile{visibility:hidden}.numflip-wait{color:transparent!important}.numflip-wait small{color:inherit}
 .ftile.flipping{animation:numflip .18s ease-in-out infinite alternate}
 @keyframes numflip{from{transform:rotateX(38deg)}to{transform:rotateX(-38deg)}}
 @media(prefers-reduced-motion:reduce){.ftile.flipping{animation:none}}
@@ -13998,7 +13998,7 @@ html[data-cfit=tv] #celebrate .csingle .cphoto .cquote{font-size:calc(var(--cq)*
 <script>
 (function(){
 var done={},gen=0,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function keyFor(g){var card=g.closest(".csingle,.cblock,.milestone,.cbatch");var name=card?(card.querySelector(".cagent,.cb-name,.ms-head")||{}).textContent:"";return (name||"")+"|"+(g.getAttribute("aria-label")||g.textContent.trim());}
+function keyFor(g){var card=g.closest(".csingle,.cblock,.milestone,.cbatch");var name=card?(card.querySelector(".cagent,.cb-name,.ms-head")||{}).textContent:"";return (name||"")+"|"+(g.getAttribute("aria-label")||g.textContent.trim())+"|"+(typeof celebState!=="undefined"&&celebState?celebState.startedAt:"");}
 function flipGroup(g){
  if(g.dataset.numflip)return;g.dataset.numflip="1";
  var k=keyFor(g);if(done[k]||reduced){done[k]=1;return;}
@@ -14007,15 +14007,15 @@ function flipGroup(g){
  function start(){
   if(started||!g.isConnected)return;started=true;g.classList.remove("numflip-wait");
   var tiles=[].slice.call(g.querySelectorAll(".ftile")).filter(function(t){return /[0-9]/.test(t.textContent);});
-  var plain=!tiles.length?g:null,finalText=plain?g.textContent:null;
+  var plainNode=!tiles.length?[].slice.call(g.childNodes).filter(function(n){return n.nodeType===3&&/[0-9]/.test(n.textContent);})[0]:null,finalText=plainNode?plainNode.textContent:null;
   tiles.forEach(function(t){t.dataset.final=t.textContent;t.classList.add("flipping");});
   var t0=performance.now(),dur=1150;
   var iv=setInterval(function(){
    if(!g.isConnected){clearInterval(iv);return;}
    var p=(performance.now()-t0)/dur;
    tiles.forEach(function(t,i){var settle=.45+.55*(i/Math.max(1,tiles.length-1||1));t.textContent=p>=settle?t.dataset.final:String(Math.floor(Math.random()*10));if(p>=settle)t.classList.remove("flipping");});
-   if(plain)g.textContent=finalText.replace(/[0-9]/g,function(c,i){return p>.45+.5*(i/Math.max(1,finalText.length-1))?c:String(Math.floor(Math.random()*10));});
-   if(p>=1){clearInterval(iv);tiles.forEach(function(t){t.textContent=t.dataset.final;t.classList.remove("flipping");});if(plain)g.textContent=finalText;done[k]=1;g.dataset.numflipDone=String(Math.round(performance.now()));}
+   if(plainNode)plainNode.textContent=finalText.replace(/[0-9]/g,function(c,i){return p>.45+.5*(i/Math.max(1,finalText.length-1))?c:String(Math.floor(Math.random()*10));});
+   if(p>=1){clearInterval(iv);tiles.forEach(function(t){t.textContent=t.dataset.final;t.classList.remove("flipping");});if(plainNode)plainNode.textContent=finalText;done[k]=1;g.dataset.numflipDone=String(Math.round(performance.now()));}
   },55);
  }
  if(gong&&!g.closest(".milestone")){
