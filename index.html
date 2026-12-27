@@ -4005,6 +4005,69 @@ html[data-layout=phone] .month-rail .ap-track{animation:none!important}
 }
 /*DETAIL-20261216-END*/
 </style>
+<style id="dot-opaque-music-queue">
+/* Music Queue only: genuinely opaque, theme-tinted surface. Existing audio, player, queue and controls untouched. */
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel{
+  --vm-surface:#121822;--vm-surface-top:color-mix(in srgb,#171e2a 85%,var(--th-accent,#d6bd8d));
+  --vm-ink:#f5efe4;--vm-muted:#cbd2de;
+  box-sizing:border-box!important;isolation:isolate;
+  background-color:var(--vm-surface)!important;
+  background-image:linear-gradient(155deg,var(--vm-surface-top),var(--vm-surface) 72%)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  border:1px solid color-mix(in srgb,var(--th-accent,#d6bd8d) 54%,#47505f)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  color:var(--vm-ink)!important;text-shadow:none!important;opacity:1!important;
+  overflow:hidden!important;overscroll-behavior:contain!important;z-index:77!important;
+}
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) body #vtrMusicPanel#vtrMusicPanel{
+  --vm-surface:#f6f1e7;--vm-surface-top:#fffdf8;--vm-ink:#233048;--vm-muted:#595e68;
+  color:var(--vm-ink)!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel:not(.mini) .vm-head{
+  flex:none!important;min-height:36px;min-width:0;align-items:center!important;padding:0 0 6px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--th-accent,#d6bd8d) 28%,transparent)!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-title{
+  min-width:0!important;color:var(--th-accent,var(--gold,#e9cf93))!important;white-space:normal!important;font-weight:850!important;line-height:1.2!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel:not(.mini) .vm-body{
+  flex:1 1 auto!important;min-height:0!important;min-width:0!important;width:100%!important;
+  overflow:hidden auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--th-accent,#d6bd8d) 45%,transparent) transparent;
+  padding:0 1px 3px!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-body>*{flex-shrink:0!important;min-width:0!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrMusicStatus{
+  color:var(--vm-ink)!important;white-space:normal!important;line-height:1.4!important;overflow-wrap:anywhere!important;text-overflow:clip!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel :is(.vm-note,#vtrListMeta,#vtrQueueEmpty){color:var(--vm-muted)!important;line-height:1.35!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrPanelQR{
+  min-width:0!important;gap:10px!important;
+  background-color:color-mix(in srgb,var(--vm-surface) 85%,var(--vm-ink))!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrPanelQR b{color:var(--th-accent,var(--gold,#e9cf93))!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrPanelQR span{color:var(--vm-ink)!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrPanelQRCode{background:#fff!important;flex:none!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel :is(#vtrQueueList,#vtrSongList){
+  min-width:0!important;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--th-accent,#d6bd8d) 48%,transparent) transparent;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel #vtrMusicTabs button{
+  min-width:0!important;white-space:normal!important;line-height:1.15!important;
+}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel:not(.mini){
+  left:10px!important;right:10px!important;width:auto!important;max-width:none!important;
+  bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100vh / var(--pz,1) - 92px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100dvh / var(--pz,1) - 92px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  padding:9px 10px!important;gap:6px!important;border-radius:13px!important;
+}
+html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel:not(.mini) #vtrMusicMin{
+  min-width:44px!important;min-height:44px!important;flex:none!important;display:grid!important;place-items:center!important;
+}
+html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row button{min-height:40px!important;white-space:normal!important;line-height:1.15!important}
+
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div class="glowdrift"></div></div>
