@@ -6495,7 +6495,7 @@ function jeanneHTML(){
     ['👤 DAILY MVP',esc(cFirst(mvp.name)).toUpperCase()],['👑 TOP AP',money(mvp.alp)]]
    .map(function(x){return '<div class="j-stat"><div class="l">'+x[0]+'</div><div class="v j-chrome">'+x[1]+'</div></div>';}).join("")+'</div>';
   var order=[1,0,2].filter(function(i){return YDAYRANKED[i];});
-  var top3='<div class="j-ribbon">TOP 3 AGENTS</div><div class="j-top3">'+order.map(function(i){
+  var top3='<div class="j-ribbon">TOP 3 agents</div><div class="j-top3">'+order.map(function(i){
     var e=YDAYRANKED[i];
     return '<div class="j-agent r'+(i+1)+'">'+(i===0?'<span class="j-crown" aria-hidden="true">👑</span>':"")+
      '<div class="j-ring"><span class="j-badge">'+(i+1)+'</span>'+fnbBadgeHTML(e,"fnb-badge-photo")+
@@ -8048,11 +8048,11 @@ function milestoneHTML(m){
    '<span class="ms-sheen" aria-hidden="true"></span><span class="ms-gloss" aria-hidden="true"></span><span class="ms-glass" aria-hidden="true"></span>'+sparks+
    '<div class="ms-copy">'+
    '<img class="ms-logo" src="assets/vtr-shield-tight.svg" alt="VTR emblem">'+
-    '<div class="ms-kick">VTR WINTER PARK · '+esc(when.toUpperCase())+'</div>'+
-   '<div class="ms-head">WE SET THE PACE.</div>'+
+    '<div class="ms-kick">VTR Winter Park · '+esc(when)+'</div>'+
+   '<div class="ms-head">A milestone earned.</div>'+
    '<div class="ms-amt">'+moneyCents(m.total)+'</div>'+
-    '<p class="ms-sub ms-aplab">WRITTEN BUSINESS TODAY</p>'+
-   '<span class="ms-pill">'+money(m.at)+' MILESTONE · '+m.deals+' DEALS · '+m.agents+' AGENTS</span>'+nextHTML+'</div>'+
+    '<p class="ms-sub ms-aplab">Written business today</p>'+
+   '<span class="ms-pill">'+money(m.at)+' milestone · '+m.deals+' deals · '+m.agents+' agents</span>'+nextHTML+'</div>'+
    '<span class="ms-threshold">'+money(m.at)+' milestone</span></div>';
 }
 function startMilestone(m){
@@ -8111,10 +8111,10 @@ function monthCelebrationHTML(){
    '<div class="ms-copy">'+
    '<img class="ms-logo" src="assets/vtr-shield-tight.svg" alt="VTR emblem">'+
     '<div class="ms-kick">'+esc(monthName.toUpperCase())+' · MONTH TO DATE</div>'+
-   '<div class="ms-head">'+(TOT.month>=1000000?'THE MILLION MARK. CONQUERED.':TOT.month>=900000?'THE MILLION IS IN SIGHT.':'WE SET THE PACE.')+'</div>'+
+   '<div class="ms-head">'+(TOT.month>=1000000?'A million written.':TOT.month>=900000?'A million in sight.':'A milestone earned.')+'</div>'+
    '<div class="ms-flip" role="img" aria-label="'+moneyCents(TOT.month)+' AP">'+flip+'</div>'+
-    '<p class="ms-sub ms-aplab">WRITTEN BUSINESS</p>'+
-   '<span class="ms-pill">'+TOT.monthDeals+' POSTED DEALS · ONE TEAM. ONE VISION.</span></div>'+
+    '<p class="ms-sub ms-aplab">Written business</p>'+
+   '<span class="ms-pill">'+TOT.monthDeals+' posted deals · One Team, One Vision</span></div>'+
    '<span class="ms-threshold">VTR WINTER PARK</span></div>';
 }
 function startMonthCelebration(){
@@ -8678,7 +8678,7 @@ function applyBoard(d,failed){
     (synced?'<span class="synced">· '+(failed?"last synced ":"<i class=\"sw\">board </i>synced ")+esc(synced)+' ET</span>':"")+
     (failed||boardIsPast||boardStale(d)?' <span class="staleflag">STALE DATA</span>':"");
 
-  var facts=["💰 AGENCY "+dailyLabel().toUpperCase()+" "+money(TOT.today)+" · "+TOT.deals+" DEALS · "+TOT.agents+" ON THE BOARD",
+  var facts=["💰 AGENCY "+dailyLabel().toUpperCase()+" "+money(TOT.today)+" · "+TOT.deals+" deals · "+TOT.agents+" ON THE BOARD",
     "🎟️ AVG TICKET "+money(TOT.avg)];
   if(TODAY[0])facts.push("👑 TOP PRODUCER "+dailyLabel().toUpperCase()+": "+String(TODAY[0].name).toUpperCase()+", "+money(TODAY[0].alp));
   if(TEAMS[0]&&TEAMS[0].alp)facts.push("🏁 "+String(TEAMS[0].name).toUpperCase()+" LEADS THE TEAM RACE "+dailyLabel().toUpperCase()+" BY "+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0)));
@@ -14093,5 +14093,13 @@ for(var j=0;j<22;j++){var e=document.createElement('i');e.className='ember';var 
 #celebrate.on:has(.milestone)::before,#celebrate.on:has(.milestone)::after{display:none!important;content:none!important}
 .milestone .ms-head{font-size:clamp(38px,6.2vw,96px)!important;line-height:1.04!important}
 @media(max-width:700px){.milestone .ms-copy{margin:0!important;height:100%!important;padding:4vh 6vw!important}.milestone .ms-head{font-size:12.5vw!important}}
+</style><style>
+#celebrate .milestone .ms-head,#celebrate .milestone .ms-kick,#celebrate .milestone .ms-sub,#celebrate .milestone .ms-pill,#celebrate .milestone .ms-next{text-transform:none!important}
+.milestone .ms-head{font-family:"Playfair Display","Cormorant Garamond",Georgia,"Times New Roman",serif!important;font-weight:600!important;letter-spacing:.01em!important}
+.milestone .ms-flip,.milestone .ms-amt{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-weight:700!important;letter-spacing:.015em!important}
+.milestone .ms-kick{letter-spacing:.22em!important;font-size:13px!important}
+.milestone .ms-sub{letter-spacing:.18em!important}
+.milestone .ms-pill{letter-spacing:.06em!important;font-weight:600!important}
+@media(max-width:700px){.milestone .ms-kick{font-size:11px!important;letter-spacing:.16em!important}}
 </style></body>
 </html>
