@@ -14108,23 +14108,7 @@ for(var j=0;j<22;j++){var e=document.createElement('i');e.className='ember';var 
 .cvs-in.cvs-in .gong .ring{opacity:0!important;animation:gonring 1.4s 1.18s ease-out forwards!important}
 .gong .spark{box-shadow:none!important;will-change:transform,opacity}
 .gong .ember{box-shadow:none!important;will-change:transform,opacity}
-.gong .slash{position:absolute;inset:-12%;pointer-events:none;opacity:0;animation:slashin 1.15s 1.04s cubic-bezier(.16,.84,.3,1) both;will-change:transform,opacity}
-@keyframes slashin{0%{opacity:0;transform:rotate(-14deg) scale(.82)}14%{opacity:1}55%{opacity:.85;transform:rotate(4deg) scale(1.05)}100%{opacity:0;transform:rotate(10deg) scale(1.14)}}
-.gong .slash path{fill:none;stroke-linecap:round}
-@media(prefers-reduced-motion:reduce){.gong .slash{display:none}}
-</style><script>
-(function(){var seen=new WeakSet();new MutationObserver(function(){document.querySelectorAll(".cvs-in .gong").forEach(function(n){if(seen.has(n))return;seen.add(n);
-var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 400 400");svg.classList.add("slash");
-var paths=[
-["M40 300 Q200 60 370 110","#fff3c4",7,.95],
-["M25 330 Q210 95 385 150","#ffb52e",13,.8],
-["M70 345 Q230 140 360 205","#ff7a1a",9,.65],
-["M110 355 Q250 190 335 255","#ffd98a",5,.9],
-["M55 270 Q180 40 330 70","#ffe9a8",4,.8]];
-paths.forEach(function(d){var pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",d[0]);pa.setAttribute("stroke",d[1]);pa.setAttribute("stroke-width",d[2]);pa.setAttribute("opacity",d[3]);svg.appendChild(pa);});
-n.appendChild(svg);
-});}).observe(document.body,{childList:true,subtree:true});})();
-</script><style>.gong .shock{opacity:0!important;animation:shockwave 1.15s 1.06s cubic-bezier(.16,.84,.3,1) forwards!important}.gong .shock.s2{animation-delay:1.18s!important}</style><style>
+</style><style>.gong .shock{opacity:0!important;animation:shockwave 1.15s 1.06s cubic-bezier(.16,.84,.3,1) forwards!important}.gong .shock.s2{animation-delay:1.18s!important}</style><style>
 /* Side-by-side celebrations everywhere, even portrait (Roman, Dec 27, 2026) */
 html[data-cfit=port] #celebrate#celebrate#celebrate#celebrate .csingle .ccard{grid-template-columns:minmax(0,56fr) minmax(0,44fr)!important;grid-template-rows:minmax(0,1fr)!important}
 html[data-cfit=port] #celebrate#celebrate#celebrate#celebrate .csingle .cinfo{grid-column:1!important;grid-row:1!important;max-height:100%}
@@ -14146,5 +14130,9 @@ html[data-cfit=tv] #celebrate#celebrate#celebrate#celebrate#celebrate .cbatch-n3
 .qrtile .qr-sub{color:rgba(244,236,216,.78)!important;text-transform:none!important}
 .qrtile .qr-pill{background:rgba(212,175,55,.14)!important;border:1px solid rgba(212,175,55,.45)!important;color:#ecd28a!important;text-transform:none!important;letter-spacing:.08em!important}
 .qrtile .music-headphones,.qrtile .music-float{display:none!important}
+</style><style>
+.gong .spark{background:radial-gradient(circle,#fffdf4 0 22%,#ffe9a8 38%,#ffb52e 62%,rgba(255,110,20,0) 78%)!important;box-shadow:none!important}
+.gong .ember{background:radial-gradient(circle,#fff6d8 0 25%,#ffc95e 50%,rgba(255,120,25,0) 75%)!important;box-shadow:none!important}
+.gong .flash{background:radial-gradient(circle,rgba(255,248,220,.95) 0,rgba(255,190,80,.55) 34%,transparent 64%)!important}
 </style></body>
 </html>
