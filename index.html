@@ -15134,5 +15134,73 @@ html[data-cfit=port] #celebrate#celebrate#celebrate#celebrate#celebrate#celebrat
 }
 
 </style>
+<style id="dot-qr-compact">
+/* Compact, lively QR tiles. Code and labels stay still; only the decorative surface moves. */
+html[data-layout] header>.qrtile.qrtile{
+  --qr-accent:#efc36b;--qr-rgb:239,195,107;--qr-delay:0s;
+  position:relative!important;isolation:isolate;overflow:hidden!important;
+  border:1px solid rgba(var(--qr-rgb),.78)!important;
+  background:radial-gradient(ellipse at 10% 0%,rgba(var(--qr-rgb),.20),transparent 72%),linear-gradient(150deg,#202534,#0c1019)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 6px rgba(var(--qr-rgb),.22)!important;
+}
+html[data-layout] header>.qrtile.qrtile.music{--qr-accent:#ffc66b;--qr-rgb:255,166,72;--qr-delay:-1.1s}
+html[data-layout] header>.qrtile.qrtile.photo-upload{--qr-accent:#75e8f1;--qr-rgb:67,213,241;--qr-delay:-3.8s}
+html[data-layout] header>.qrtile.qrtile.hangout{--qr-accent:#ec96ff;--qr-rgb:214,100,255;--qr-delay:-6.3s}
+html[data-layout] header>.qrtile.qrtile>.qr-slot,
+html[data-layout] header>.qrtile.qrtile>.qr-copy{position:relative!important;z-index:2}
+html[data-layout] header>.qrtile.qrtile .qr-title{color:#fff9ed!important}
+html[data-layout] header>.qrtile.qrtile .qr-slot{
+  background:#fff!important;transform:none!important;animation:none!important;
+  box-shadow:none!important;border-radius:5px!important;
+}
+html[data-layout=phone] header>.qrtile.qrtile{
+  min-height:0!important;padding:4px 3px 4px!important;gap:3px!important;border-radius:9px!important;
+}
+html[data-layout=phone] header>.qrtile.qrtile .qr-title{
+  font-size:clamp(10.4px,2.82vw,12px)!important;line-height:1.08!important;letter-spacing:0!important;text-wrap:normal!important
+}
+html[data-layout=stage] header>.qrtile.qrtile{
+  min-height:0!important;padding:4px 4px 3px!important;gap:2px!important;border-radius:10px!important;
+}
+html[data-layout=stage] header>.qrtile.qrtile .qr-title{line-height:1.08!important}
+html[data-layout] header>.qrtile.qrtile::before{
+  display:block!important;content:"";position:absolute;pointer-events:none;z-index:0;
+  inset:-12% auto -12% -40%;width:28%;background:linear-gradient(100deg,transparent,rgba(var(--qr-rgb),.32),transparent);
+  transform:translateX(0) skewX(-16deg);opacity:0;filter:none!important;
+  animation:none!important;
+}
+html[data-layout] header>.qrtile.qrtile::after{
+  display:block!important;content:"";position:absolute;pointer-events:none;z-index:1;
+  width:14px;height:2px;left:7px;top:5px;border-radius:4px;
+  background:var(--qr-accent);box-shadow:0 0 6px rgba(var(--qr-rgb),.95);
+  transform:translateX(0);opacity:.82;filter:none!important;animation:none!important;
+}
+/* Shimmer is a brief pass behind the untouched white QR block, not a flashing foreground. */
+@keyframes vtrQrSweep{
+  0%,68%{transform:translateX(0) skewX(-16deg);opacity:0}
+  71%{opacity:.44}
+  82%{transform:translateX(510%) skewX(-16deg);opacity:.7}
+  86%,100%{transform:translateX(510%) skewX(-16deg);opacity:0}
+}
+@keyframes vtrQrTwitch{
+  0%,67%,83%,100%{transform:translateX(0) scaleX(1);opacity:.82}
+  69%{transform:translateX(2px) scaleX(1.13);opacity:1}
+  72%{transform:translateX(-1px) scaleX(.94);opacity:.9}
+  76%{transform:translateX(1px) scaleX(1.07);opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-layout][data-theme-media=video]:not(:has(#celebrate.on)) header:not(.pf-off)>.qrtile.qrtile::before{
+    animation:vtrQrSweep 9s cubic-bezier(.28,.72,.32,1) infinite var(--qr-delay)!important;
+  }
+  html[data-layout][data-theme-media=video]:not(:has(#celebrate.on)) header:not(.pf-off)>.qrtile.qrtile::after{
+    animation:vtrQrTwitch 9s ease-in-out infinite var(--qr-delay)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce){
+  html[data-layout] header>.qrtile.qrtile::before,
+  html[data-layout] header>.qrtile.qrtile::after{animation:none!important}
+}
+
+</style>
 </body>
 </html>
