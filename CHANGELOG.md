@@ -14,6 +14,9 @@ Dec 16 evening speed work (commit d1aacf8). To use it, copy index.html
 from that branch to main and commit "Go back to the board before the
 speed changes".
 
+## Dec 28, 2026
+- Make faces and AP big on the TV board (Roman, Dec 28, 2026, candidate, not live until Roman says yes). Stage board only: slim header and chrome, Top 5 Today and month podium photos tall and whole, bigger AP everywhere, Santa's Table wider, Kid's Table cards filled, music pill parked bottom-left clear of the lists. Phone layout, numbers, data, audio, QR targets, themes and celebrations unchanged. Rollback is the prior commit 1d93548.
+
 ## Dec 26, 2026
 - Keep showing the last day with deals when today is empty (Roman, Dec 26, 2026). Rankings, Team Race, AP tiles and daily panels show the most recent actual sales day, clearly labeled Last active day with its date, skipping holidays and weekends. Old deals never celebrate as new, actual today/week/month totals do not change, explicit Month/Week/date picks stay, Dec 27 month default stays, and the first real deal today switches back to today. Team Hangout QR held: the published ballot is a separate data copy, so the coming-soon sign stays until a final URL is confirmed. Rollback is commit ce5391d.
 - Fix the board on phones and TVs, make celebrations loop smoothly and faces sharper, and replace Secret Santa with a team hangout vote sign (Roman, Dec 26, 2026). Faster object opening, seamless looping scenes for all 20 themes, sharper photos, expired Christmas falls back to New Year's while a deliberately picked theme stays, Dec 28 daily board returns on its own, Team Hangout shows Vote coming soon with no link or QR yet. Numbers and producer unchanged. Rollback is the prior commit 2294a1a / Netlify deploy 6b2f53b8854228351b6d9782, older rollback de1f7e6 / 6b2ef9ea62d2241fb3f43a11.
