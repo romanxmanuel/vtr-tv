@@ -5910,13 +5910,17 @@ function callsDayLabel(m){
 function renderStats(){
   var calls=callsTakenToday();
   var callsLabel=callsDayLabel((typeof METRICS!=="undefined"&&METRICS)||window.__vtrLastMetrics).label;
+  /* Month total lives in the stat strip too (Roman, Dec 28, 2026),
+     so the board screen always carries it, race rail or not. The day
+     total is tappable every day, last active day included. */
   document.getElementById("stats").innerHTML=[
-   [dailyIsFallback()?"Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Office Today",money(TOT.today),1,1],["Deals",TOT.deals,0],
+   [dailyIsFallback()?"Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Office Today",money(TOT.today),1,"day"],["Deals",TOT.deals,0],
    ["On The Board",TOT.agents,0],["Avg Ticket",money(TOT.avg),0],
+   ["Month",shortMoney(TOT.month),1,"month"],
    [callsLabel,calls==null?"—":calls,0]].map(function(x){
-    /* The Office Today stat carries data-ms-replay: tapping it replays
-       today's milestone celebration (see replayMilestone). */
-    return '<div class="stat"'+(x[3]&&!dailyIsFallback()?' data-ms-replay="1" role="button" tabindex="0" title="'+(dailyIsFallback()?"Last active day total":"Replay today\'s milestone celebration")+'"':"")+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
+    var act=x[3]==="day"?' data-ms-replay="1" role="button" tabindex="0" title="Tap to celebrate '+(dailyIsFallback()?"the last active day":"today")+'"'
+      :x[3]==="month"?' data-month-celebrate="1" role="button" tabindex="0" title="Month to date '+moneyCents(TOT.month)+' · '+TOT.monthDeals+' deals. Tap to celebrate"':"";
+    return '<div class="stat"'+act+'><span class="l">'+x[0]+'</span><span class="v'+(x[2]?" gold":"")+'">'+x[1]+'</span></div>';
   }).join("");
 }
 renderStats();
@@ -6273,7 +6277,7 @@ function closersRailHTML(withId){
    closerPanelHTML("Week's Top Closers",weekRows,wk,"this week","Week closers show here when the feed sends them.")+
    closerPanelHTML("Month's Top Closers",MONTHRANKED,mo,"this month","Month closers show here when the feed sends them.")+
    '<div class="totals-row">'+
-   totalCardHTML(dailyLabel(),TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),!dailyIsFallback())+
+   totalCardHTML(dailyLabel(),TOT.today,dl(TOT.deals)+" · "+TOT.agents+" on the board","Avg ticket "+money(TOT.avg),true)+
    totalCardHTML("Month to date",TOT.month,dl(TOT.monthDeals)+" this month","Week "+money(TOT.week)+" · "+dl(TOT.weekDeals),false,true)+
    '</div></section>';
 }
@@ -6561,7 +6565,7 @@ function jeanneHTML(){
   var stats='<div class="j-stats">'+
    [['🏆 TOTAL AP',moneyCents(YDAY.alp)],['▦ TOTAL POLICIES',num(YDAY.deals)],
     ['👤 DAILY MVP',esc(cFirst(mvp.name)).toUpperCase()],['👑 TOP AP',money(mvp.alp)]]
-   .map(function(x){return '<div class="j-stat"><div class="l">'+x[0]+'</div><div class="v j-chrome">'+x[1]+'</div></div>';}).join("")+'</div>';
+   .map(function(x,i){return '<div class="j-stat"'+(i===0?' data-yday-celebrate="1" role="button" tabindex="0" title="Tap to celebrate this day"':"")+'><div class="l">'+x[0]+'</div><div class="v j-chrome">'+x[1]+'</div></div>';}).join("")+'</div>';
   var order=[1,0,2].filter(function(i){return YDAYRANKED[i];});
   var top3='<div class="j-ribbon">TOP 3 agents</div><div class="j-top3">'+order.map(function(i){
     var e=YDAYRANKED[i];
@@ -7644,7 +7648,7 @@ function saleCard(x,latest){
     fnb:x.fnb===true,key:saleKey(x)};
 }
 function totalsCard(name,alp,deals,team,period,fnb){
-  var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total"};
+  var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total","yesterday":"Yesterday’s total"};
   titles[dailyPeriod()]=dailyIsFallback()?"Last active day total · "+dailyShortDate(DISPLAY_DAY.date):"Today’s total";
   /* Fixed quote wins on the tap card (the Dub it trio and Danny).
      Everyone else gets their latest celebration note when the board
@@ -8073,12 +8077,13 @@ function milestoneForTotal(total){
   return at;
 }
 function replayMilestone(){
-  if(dailyIsFallback())return;
-  var total=TOT.actualToday;
-  if(!isFinite(total))return;
+  /* Tapping the day total always answers (Roman, Dec 28, 2026):
+     today or the last active day, milestone reached or not. */
+  var total=TOT.today;
+  if(!isFinite(total)||total<=0)return;
   var at=milestoneForTotal(total);
-  if(at==null)return;
-  var m={at:at,total:total,deals:TOT.actualDeals,agents:TOT.actualAgents,date:msETDate()};
+  var m={at:at,total:total,deals:TOT.deals,agents:TOT.agents,
+    date:DISPLAY_DAY.date||msETDate(),manualDay:true,fallback:dailyIsFallback()};
   if(celebState&&celebState.kind==="milestone"){startMilestone(m);return;}
   if(celebState||coldGate||celebQueue.length){MS.queue.push(m);return;}
   startMilestone(m);
@@ -8096,7 +8101,7 @@ document.addEventListener("keydown",function(ev){
     if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"milestone-replay"});}
 });
 function milestoneHTML(m){
-  var tier=MILESTONE_AT.indexOf(m.at)+1;
+  var tier=Math.max(1,MILESTONE_AT.indexOf(m.at)+1);
   var d=new Date(m.date+"T12:00:00");
   var when=isNaN(d)?m.date:d.toLocaleDateString("en-US",
     {weekday:"long",month:"long",day:"numeric"});
@@ -8106,7 +8111,7 @@ function milestoneHTML(m){
      the day total on screen. A milestone to chase, never a goal. At
      the top step there is no next step, so it says so instead. */
   var nextAt=null;
-  for(var ni=0;ni<MILESTONE_AT.length;ni++)if(MILESTONE_AT[ni]>m.at){nextAt=MILESTONE_AT[ni];break;}
+  for(var ni=0;ni<MILESTONE_AT.length;ni++)if(MILESTONE_AT[ni]>(m.at||0)){nextAt=MILESTONE_AT[ni];break;}
   var nextHTML;
   if(nextAt==null)nextHTML='<div class="ms-next">★ Top milestone reached. The ladder ends here, the day does not.</div>';
   else{var togo=nextAt-m.total;
@@ -8122,15 +8127,15 @@ function milestoneHTML(m){
    '<div class="ms-copy">'+
    '<img class="ms-logo" src="assets/vtr-shield-tight.svg" alt="VTR emblem">'+
     '<div class="ms-kick">VTR Winter Park · '+esc(when)+'</div>'+
-   '<div class="ms-head">A milestone earned.</div>'+
+   '<div class="ms-head">'+(m.at?'A milestone earned.':'Written business.')+'</div>'+
    '<div class="ms-amt">'+moneyCents(m.total)+'</div>'+
-    '<p class="ms-sub ms-aplab">Written business today</p>'+
-   '<span class="ms-pill">'+money(m.at)+' milestone · '+m.deals+' deals · '+m.agents+' agents</span>'+nextHTML+'</div>'+
-   '<span class="ms-threshold">'+money(m.at)+' milestone</span></div>';
+    '<p class="ms-sub ms-aplab">'+(m.fallback?'Written business · last active day':'Written business today')+'</p>'+
+   '<span class="ms-pill">'+(m.at?money(m.at)+' milestone · ':'')+m.deals+' deals · '+m.agents+' agents</span>'+nextHTML+'</div>'+
+   '<span class="ms-threshold">'+(m.at?money(m.at)+' milestone':'VTR WINTER PARK')+'</span></div>';
 }
 function startMilestone(m){
   manualGateToken++;
-  var tier=MILESTONE_AT.indexOf(m.at)+1;
+  var tier=Math.max(1,MILESTONE_AT.indexOf(m.at)+1);
   celebState={kind:"milestone",milestone:m,
     card:{name:"VTR Winter Park",fnb:false},startedAt:Date.now()};
   var el=document.getElementById("celebrate");
@@ -8210,6 +8215,22 @@ function replayMonthCelebration(){
   if(celebState||coldGate||celebQueue.length){MS.queue.push({month:true});return;}
   startMonthCelebration();
 }
+/* Yesterday poster total tap (Roman, Dec 28, 2026): the big day
+   total on the Saturday/Yesterday poster celebrates that day. */
+function replayYesterdayTotal(){
+  if(!YDAY||!(YDAY.alp>0))return;
+  var m={at:milestoneForTotal(YDAY.alp),total:YDAY.alp,deals:YDAY.deals,
+    agents:YDAY.agentsOnBoard||YDAYRANKED.length,date:YDAY.date,manualDay:true,fallback:true};
+  if(celebState&&celebState.kind==="milestone"){startMilestone(m);return;}
+  if(celebState||coldGate||celebQueue.length){MS.queue.push(m);return;}
+  startMilestone(m);
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("[data-yday-celebrate]")){
+    replayYesterdayTotal();
+    if(window.__vtrControlPublish)window.__vtrControlPublish(null,{kind:"milestone-replay"});
+  }
+});
 document.addEventListener("click",function(ev){
   if(ev.target.closest&&ev.target.closest("[data-month-celebrate]")){
     replayMonthCelebration();
@@ -8527,6 +8548,30 @@ window.__vtrAgentTap={
     if(celebState)finishCelebration();
   }
 };
+/* Every face pic tappable everywhere (Roman, Dec 28, 2026). Most
+   faces already sit inside a data-celebrate button and those keep
+   their exact card. The rest, team lane MVP, Calls table, Yesterday
+   top 3, land here: capture phase so an MVP face beats the team
+   lane button around it, person card from the ranked lists. */
+document.addEventListener("click",function(ev){
+  var img=ev.target&&ev.target.closest?ev.target.closest("img.face,img.ap-face,img.top5-fg,.j-ring img,.ap-photo img"):null;
+  if(!img)return;
+  if(img.closest("[data-celebrate]"))return;
+  if(img.closest("#celebrate"))return;
+  var name=img.getAttribute("alt")||"";
+  if(!name||/shield|logo/i.test(name))return;
+  ev.preventDefault();ev.stopPropagation();
+  var lists=[[TODAY,dailyPeriod()],[MONTHRANKED,"this month"],[YDAYRANKED,"yesterday"],[WEEKRANKED,"this week"]];
+  for(var i=0;i<lists.length;i++){
+    var row=lists[i][0].filter(function(e){return e.name===name;})[0];
+    if(row){celebrate(agentTapCard({celebrate:name,period:lists[i][1],alp:row.alp,deals:row.deals,team:row.team||""}),"replay");
+      if(window.__vtrControlPublish)window.__vtrControlPublish(
+        {card:{kind:"agent",name:name,period:lists[i][1],at:Date.now()}},
+        {kind:"agent-tap",name:name,period:lists[i][1]});
+      return;}
+  }
+  celebrate(agentTapCard({celebrate:name,period:dailyPeriod(),alp:0,deals:0,team:""}),"replay");
+},true);
 function bindCelebrations(root){
   (root||document).querySelectorAll("[data-celebrate]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -10689,10 +10734,10 @@ function duckMusic(ms){
 }
 $("vtrMusicBtn").addEventListener("click",function(){
   panelTouched=true;
-  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();pubPanel();return;}
+  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();paintMusicMin();pubPanel();return;}
   panel.classList.add("open");panel.classList.remove("mini");preloadYouTubeAPI();
   if(Date.now()-playlistsAt>60000)loadPlaylists();
-  paintMusic();pubPanel();
+  paintMusic();paintMusicMin();pubPanel();
 });
 function shrinkPanel(){
   if(ytState===1||ytState===3)panel.classList.add("mini");
@@ -10704,6 +10749,10 @@ function shrinkPanel(){
    blocked-autoplay expand, this toggle), watched here so it can
    never drift out of sync. */
 function paintMusicMin(){
+  var qb=$("vtrMusicBtn");
+  if(qb){var qopen=panel.classList.contains("open")&&!panel.classList.contains("mini");
+    qb.setAttribute("aria-expanded",qopen?"true":"false");
+    qb.textContent=qopen?"🎵 Hide Queue":"🎵 Music Queue";}
   var b=$("vtrMusicMin");if(!b)return;
   var mini=panel.classList.contains("mini");
   b.textContent=mini?"+":"−";
@@ -13662,7 +13711,11 @@ var root=document.documentElement,dock=document.getElementById("vtrAudioDock"),h
 if(!dock)return;
 function put(){
   var flow=root.dataset.layout!=="stage",sw=document.getElementById("switcher");
-  if(flow&&sw){if(dock.nextElementSibling!==sw)sw.parentNode.insertBefore(dock,sw);}
+  /* Options part, not the bottom of the page (Roman, Dec 28, 2026):
+     on phone and portrait the sound/music/queue row lives inside
+     the switcher, right under the tabs, behind More on phones. */
+  if(flow&&sw){var dr=sw.querySelector(".drainwrap");
+    if(dock.parentNode!==sw)sw.insertBefore(dock,dr||null);}
   else if(dock.parentNode!==parent)parent.insertBefore(dock,home);
 }
 put();
@@ -15584,6 +15637,26 @@ html[data-layout=phone][data-wide] header>.qrtile.qrtile .qr-title{font-size:10.
   html[data-layout] header>.qrtile.qrtile::before,
   html[data-layout] header>.qrtile.qrtile::after{animation:none!important}
 }
+</style>
+<style id="vtr-mobile-ux-20261228">
+/* Mobile UX (Roman, Dec 28, 2026): music controls in More options,
+   month total in the stat strip, every face tappable. */
+html[data-layout=phone] .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-layout=phone][data-wide] .stats{grid-template-columns:1.35fr .7fr .9fr .95fr 1fr 1.1fr!important}
+html[data-layout=stage] .stats{grid-template-columns:1.35fr .68fr .92fr .92fr .98fr 1.08fr!important}
+html[data-layout=portrait] .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.stat[data-month-celebrate],[data-yday-celebrate]{cursor:pointer}
+.stat[data-month-celebrate]:hover{filter:brightness(1.13)}
+.stat[data-month-celebrate]:focus-visible{outline:2px solid var(--goldb);outline-offset:2px}
+img.face,img.ap-face,img.top5-fg,.j-ring img{cursor:pointer}
+html:is([data-layout=phone],[data-layout=portrait]) .switcher #vtrAudioDock{
+  position:static!important;transform:none!important;width:100%!important;max-width:none!important;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important}
+html:is([data-layout=phone],[data-layout=portrait]) .switcher #vtrAudioDock button{
+  width:100%;min-height:46px!important;border-radius:9px!important;font-size:13px!important;
+  padding:6px 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-layout=phone]:not([data-more]) .switcher #vtrAudioDock{display:none!important}
 </style>
 </body>
 </html>
