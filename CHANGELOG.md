@@ -15,6 +15,7 @@ from that branch to main and commit "Go back to the board before the
 speed changes".
 
 ## Dec 28, 2026
+- Blow up faces like AP TV on the TV board (Roman, Dec 28, 2026 4:09 PM, candidate, not live until Roman approves screenshots). Left side uses AP TV mechanics in current theme colors: one panel, five hero faces with no boxes, AP huge under each face, ranks 6 and below in clean three-column rows, duplicate Santa and Kid tables gone on stage. Phone, numbers, data, audio, QR, themes and celebrations unchanged.
 - Make faces and AP big on the TV board (Roman, Dec 28, 2026, candidate, not live until Roman says yes). Stage board only: slim header and chrome, Top 5 Today and month podium photos tall and whole, bigger AP everywhere, Santa's Table wider, Kid's Table cards filled, music pill parked bottom-left clear of the lists. Phone layout, numbers, data, audio, QR targets, themes and celebrations unchanged. Rollback is the prior commit 1d93548.
 
 ## Dec 26, 2026
