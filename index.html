@@ -15372,5 +15372,43 @@ html[data-layout=stage] .month-raffle .incentives.raffle{position:relative;isola
   addFire();
 })();
 </script>
+<style id="big-prizes-candidate">
+/* CANDIDATE Dec29 1:05 PM Roman: prizes tiny af. Huge prize cards,
+   existing Higgsfield fire, no new credits. Month rail 720->840u. */
+html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:minmax(0,1fr) calc(var(--u)*780)!important;gap:calc(var(--u)*22)}
+html[data-layout=stage] .month-raffle h3{font-size:calc(var(--u)*31)}
+html[data-layout=stage] .month-raffle .incentives.raffle{padding:calc(var(--u)*14) calc(var(--u)*20) calc(var(--u)*14);gap:calc(var(--u)*9)}
+html[data-layout=stage] .month-raffle .raffle-kick{font-size:calc(var(--u)*13)}
+html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*42)}
+html[data-layout=stage] .month-raffle .raffle-banner{font-size:calc(var(--u)*22);padding:calc(var(--u)*9) calc(var(--u)*24)}
+html[data-layout=stage] .month-raffle .raffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:calc(var(--u)*16)}
+html[data-layout=stage] .month-raffle .prize{border-radius:calc(var(--u)*16);border:2px solid rgba(255,214,140,.85);background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(226,234,242,.96));box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 26px rgba(255,140,0,.28)}
+html[data-layout=stage] .month-raffle .prize-img{flex:0 0 calc(var(--u)*88);height:calc(var(--u)*88);min-height:0;width:100%;box-sizing:border-box;padding:calc(var(--u)*6) calc(var(--u)*10) 0}
+html[data-layout=stage] .month-raffle .prize-img img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}
+html[data-layout=stage] .month-raffle .prize-img.duo img{width:49%!important;max-width:49%!important}
+html[data-layout=stage] .month-raffle .prize figcaption{font-size:calc(var(--u)*25);line-height:1.05;padding:calc(var(--u)*5) calc(var(--u)*6) calc(var(--u)*10)}
+html[data-layout=stage] .month-raffle .prize figcaption small{font-size:calc(var(--u)*15.5);margin-top:calc(var(--u)*3)}
+html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*16);line-height:1.45;gap:calc(var(--u)*6) calc(var(--u)*22);background:rgba(5,7,12,.68);padding:calc(var(--u)*12) calc(var(--u)*16)!important}
+html[data-layout=stage] .month-raffle .raffle-fire-bg{opacity:.92}
+html[data-layout=stage] .month-raffle .raffle-kick{display:none}
+html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*40)}
+html[data-layout=stage] .month-raffle .raffle-banner{font-size:calc(var(--u)*20)}
+html[data-layout=stage] .month-raffle .prize{position:relative}
+html[data-layout=stage] .month-raffle .prize-img{flex:1 1 auto;height:auto;padding:0}
+html[data-layout=stage] .month-raffle .prize figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.96) 42%);padding:calc(var(--u)*20) calc(var(--u)*6) calc(var(--u)*8)}
+html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*15.5);line-height:1.4}
+html[data-layout=stage] .month-rail .ap-rhead :is(.t,.wk,.tot){font-size:calc(var(--u)*18.5)}
+html[data-layout=stage] .month-raffle .prize-img{padding:0 0 calc(var(--u)*46)}
+html[data-layout=stage] .month-raffle .raffle-rules{grid-template-columns:repeat(3,1fr);font-size:calc(var(--u)*15);line-height:1.38;gap:calc(var(--u)*7) calc(var(--u)*18)}
+html[data-layout=stage] .month-raffle .raffle-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-layout=stage] .month-raffle .prize figcaption{font-size:calc(var(--u)*21)}
+html[data-layout=stage] .month-raffle .prize figcaption small{font-size:calc(var(--u)*13.5)}
+html[data-layout=stage] .month-rail .ap-rrow{gap:calc(var(--u)*9);padding:0 calc(var(--u)*10)}
+html[data-layout=stage] .month-rail .ap-rrow .who{font-size:calc(var(--u)*19)}
+html[data-layout=stage] .month-rail .ap-rrow .pol{font-size:calc(var(--u)*14)}
+html[data-layout=stage] .month-rail .ap-rrow .amt{min-width:calc(var(--u)*84);font-size:calc(var(--u)*25)}
+html[data-layout=stage] .month-rail .ap-rrow .who{font-size:calc(var(--u)*18)}
+html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);height:calc(var(--u)*36)}
+</style>
 </body>
 </html>
