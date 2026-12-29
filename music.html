@@ -94,6 +94,18 @@ button{font:inherit;cursor:pointer;border:0}
 .badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;font-weight:800;
   letter-spacing:.04em;color:var(--gold-soft)}
 .badge svg{width:15px;height:15px}
+.mysongs-tabs{display:flex;gap:8px;margin-bottom:12px}
+.mysongs-tabs button{flex:1;padding:10px 4px;border-radius:12px;background:rgba(5,46,22,.62);
+  border:1.5px solid rgba(227,185,78,.35);color:var(--cream);font-weight:800;font-size:14px}
+.mysongs-tabs button[aria-pressed="true"]{border-color:var(--gold-bright);background:rgba(227,185,78,.20)}
+.name-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.name-row label{font-size:13px;color:var(--sage);white-space:nowrap;font-weight:700}
+.name-row input{padding:9px 12px;font-size:15px}
+.heart{flex:0 0 auto;width:42px;height:42px;border-radius:50%;font-size:20px;line-height:1;
+  background:rgba(255,255,255,.10);border:1px solid rgba(227,185,78,.4);color:rgba(254,252,232,.55)}
+.heart[aria-pressed="true"]{color:#ff4d6d;border-color:#ff4d6d;background:rgba(255,77,109,.14)}
+.plays{color:rgba(254,252,232,.62);font-size:12px;margin-top:3px}
+.empty{color:rgba(254,252,232,.7);font-size:14px;line-height:1.5;padding:6px 2px}
 footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:1.6;padding-top:8px}
 </style>
 </head>
@@ -116,6 +128,19 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
       <h2>Coming up</h2>
       <div id="lineRows"></div>
     </div>
+  </section>
+
+  <section class="panel">
+    <div class="now-label">My songs</div>
+    <div class="name-row"><label for="myName">Your name</label>
+      <input id="myName" type="text" maxlength="40" autocomplete="name"
+             placeholder="Optional, shows who added it"></div>
+    <div class="mysongs-tabs" role="group" aria-label="My songs">
+      <button type="button" id="tabHistory" aria-pressed="true">History</button>
+      <button type="button" id="tabFavorites" aria-pressed="false">Favorites</button>
+    </div>
+    <div class="results" id="mySongs" style="margin-top:0"></div>
+    <p class="hint">History and favorites stay saved on this phone. Replay and shuffle never use your 3 new-song spots. The board keeps shuffling everyone's favorites and history when the line is empty.</p>
   </section>
 
   <section class="panel">
@@ -331,7 +356,7 @@ function addSong(song, btn) {
     body: JSON.stringify({trackId: song.trackId, title: song.title,
                           artist: song.artist, album: song.album,
                           youtubeId: song.youtubeId || null, source: pickSource,
-                          device: deviceId()})
+                          device: deviceId(), name: myName()})
   })
     .then(function (r) { return r.json().then(function (d) { return {code: r.status, d: d}; }); })
     .then(function (out) {
@@ -341,7 +366,7 @@ function addSong(song, btn) {
         unmuteMusicStore();
         btn.textContent = d.duplicate ? "In line" : "Added";
         showMsg((d.duplicate ? "Already in line. " : "") + statusText(d.request), "good");
-        loadNow();
+        loadNow(); loadMySongs();
         pollStatus(d.request.id, 36);
       } else {
         btn.disabled = false;
@@ -408,7 +433,119 @@ function search() {
 }
 document.getElementById("searchBtn").addEventListener("click", search);
 q.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
-loadNow(); paintLimit();
+var myTab = "history", myData = {history: [], favorites: []};
+function myName() {
+  var el = document.getElementById("myName");
+  var v = el ? el.value.trim().slice(0, 40) : "";
+  try { localStorage.setItem("vtr-music-name", v); } catch (e) {}
+  return v || null;
+}
+try {
+  document.getElementById("myName").value =
+    localStorage.getItem("vtr-music-name") || "";
+} catch (e) {}
+document.getElementById("myName").addEventListener("change", myName);
+function songRow(e) {
+  var row = document.createElement("div");
+  row.className = "song";
+  var src = SRC[e.pickSource] || SRC.youtube;
+  var cover = e.cover || (e.youtubeId
+    ? "https://i.ytimg.com/vi/" + e.youtubeId + "/hqdefault.jpg" : null);
+  row.innerHTML =
+    (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">'
+           : '<div class="no-cover">V</div>') +
+    '<div class="meta"><div class="title">' + esc(e.title) + '</div>' +
+    '<div class="artist">' + esc(e.artist || "") + '</div>' +
+    '<span class="badge">' + src.logo + src.label + '</span>' +
+    '<div class="plays">' + (e.playCount || 0) + ' plays' +
+    (e.favoriteCount ? ' · ' + e.favoriteCount + ' favorite' +
+      (e.favoriteCount === 1 ? "" : "s") : "") +
+    (e.addCount > 1 ? ' · added ' + e.addCount + 'x' : "") + '</div></div>';
+  var heart = document.createElement("button");
+  heart.className = "heart"; heart.type = "button";
+  heart.textContent = e.favorite ? "♥" : "♡";
+  heart.setAttribute("aria-pressed", e.favorite ? "true" : "false");
+  heart.setAttribute("aria-label", (e.favorite ? "Unfavorite " : "Favorite ") + e.title);
+  heart.addEventListener("click", function () { toggleFav(e, heart); });
+  var btn = document.createElement("button");
+  btn.className = "add"; btn.type = "button"; btn.textContent = "Replay";
+  btn.addEventListener("click", function () { replay(e, btn); });
+  row.appendChild(heart); row.appendChild(btn);
+  return row;
+}
+function paintMySongs() {
+  var box = document.getElementById("mySongs");
+  document.getElementById("tabHistory").setAttribute("aria-pressed",
+    myTab === "history" ? "true" : "false");
+  document.getElementById("tabFavorites").setAttribute("aria-pressed",
+    myTab === "favorites" ? "true" : "false");
+  var rows = myTab === "history" ? myData.history : myData.favorites;
+  box.innerHTML = "";
+  if (!rows.length) {
+    box.innerHTML = '<p class="empty">' + (myTab === "history"
+      ? "No songs yet. Add one below and it stays here."
+      : "No favorites yet. Tap the heart on a history song.") + "</p>";
+    return;
+  }
+  rows.slice(0, 50).forEach(function (e) { box.appendChild(songRow(e)); });
+}
+function loadMySongs() {
+  fetch(API + "/history?device=" + encodeURIComponent(deviceId()))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) return;
+      myData = {history: d.history || [], favorites: d.favorites || []};
+      if (d.name && !document.getElementById("myName").value) {
+        document.getElementById("myName").value = d.name;
+      }
+      paintMySongs();
+    }).catch(function () {});
+}
+function toggleFav(e, btn) {
+  btn.disabled = true;
+  fetch(API + "/favorite", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({device: deviceId(), name: myName(),
+                          key: e.key, favorite: !e.favorite})})
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      btn.disabled = false;
+      if (d.ok) {
+        myData = {history: d.history || [], favorites: d.favorites || []};
+        paintMySongs();
+      }
+    }).catch(function () { btn.disabled = false; });
+}
+function replay(e, btn) {
+  btn.disabled = true; btn.textContent = "Adding";
+  fetch(API + "/replay", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({device: deviceId(), name: myName(), key: e.key})})
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.ok) {
+        btn.textContent = d.duplicate ? "In line" : "Added";
+        unmuteMusicStore();
+        showMsg((d.duplicate ? "Already in line. " : "") +
+                statusText(d.request), "good");
+        loadNow(); loadMySongs(); pollStatus(d.request.id, 36);
+      } else {
+        btn.disabled = false; btn.textContent = "Replay";
+        showMsg(d.message || "That replay did not go through.", "warn");
+      }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "Replay";
+      showMsg("The music service did not answer. Try again in a minute.", "warn");
+    });
+}
+document.getElementById("tabHistory").addEventListener("click", function () {
+  myTab = "history"; paintMySongs();
+});
+document.getElementById("tabFavorites").addEventListener("click", function () {
+  myTab = "favorites"; paintMySongs();
+});
+loadNow(); paintLimit(); loadMySongs();
+setInterval(loadMySongs, 60000);
 setInterval(loadNow, 30000);
 </script>
 </body>
