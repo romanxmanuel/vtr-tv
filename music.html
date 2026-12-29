@@ -83,6 +83,17 @@ button{font:inherit;cursor:pointer;border:0}
 .add{flex:0 0 auto;font-weight:800;font-size:14px;color:#fff;background:var(--red);
   border-radius:99px;padding:10px 16px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .add[disabled]{opacity:.55}
+.srcs{display:flex;gap:8px;margin-bottom:12px}
+.src{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 4px;border-radius:12px;
+  background:rgba(5,46,22,.62);border:1.5px solid rgba(227,185,78,.35);color:var(--cream);
+  font-weight:800;font-size:13.5px;white-space:nowrap}
+.src svg{width:22px;height:22px;flex:0 0 auto}
+.src[aria-pressed="true"]{border-color:var(--gold-bright);background:rgba(227,185,78,.20);
+  box-shadow:0 0 0 2px rgba(255,215,94,.35),0 4px 14px rgba(0,0,0,.35)}
+.src-note{color:rgba(254,252,232,.72);font-size:12.5px;margin:-4px 0 12px;line-height:1.45}
+.badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;font-weight:800;
+  letter-spacing:.04em;color:var(--gold-soft)}
+.badge svg{width:15px;height:15px}
 footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:1.6;padding-top:8px}
 </style>
 </head>
@@ -108,12 +119,18 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
   </section>
 
   <section class="panel">
+    <div class="srcs" role="group" aria-label="Music source">
+      <button type="button" class="src" data-source="spotify" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 9.6c3.4-1 6.9-.8 10 .7M7.4 12.4c2.9-.8 5.8-.6 8.4.7M7.8 15c2.3-.6 4.6-.4 6.7.6" stroke="#052e16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>Spotify</button>
+      <button type="button" class="src" data-source="ytmusic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF0000"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M10.4 9.2v5.6L15 12z" fill="#fff"/></svg>YouTube Music</button>
+      <button type="button" class="src" data-source="youtube" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#FF0000"/><path d="M10 8.8v6.4L15.6 12z" fill="#fff"/></svg>YouTube</button>
+    </div>
+    <p class="src-note" id="srcNote"></p>
     <div class="searchbox">
       <input id="q" type="search" inputmode="search" autocomplete="off"
              placeholder="Song or artist" aria-label="Search for a song">
       <button class="search-btn" id="searchBtn" type="button">Search</button>
     </div>
-    <p class="hint">Tap a song to request it. The office plays matching audio files in order.</p>
+    <p class="hint">Pick a source, search, tap Add. If one source has issues, switch to another.</p>
     <div class="msg" id="msg" aria-live="polite"></div>
     <div class="results" id="results"></div>
   </section>
@@ -129,6 +146,28 @@ var q = document.getElementById("q");
 var resultsEl = document.getElementById("results");
 var msgEl = document.getElementById("msg");
 var pollTimer = null;
+var pickSource = "spotify";
+var SRC = {
+  spotify: {label: "Spotify", note: "Spotify picks queue on the office Spotify device. If no device is awake they wait in line, switch source if you need it now.",
+    logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 9.6c3.4-1 6.9-.8 10 .7M7.4 12.4c2.9-.8 5.8-.6 8.4.7M7.8 15c2.3-.6 4.6-.4 6.7.6" stroke="#052e16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>'},
+  ytmusic: {label: "YouTube Music", note: "YouTube Music picks play official audio on the board, no video.",
+    logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF0000"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M10.4 9.2v5.6L15 12z" fill="#fff"/></svg>'},
+  youtube: {label: "YouTube", note: "YouTube picks play audio only on the board, the video never shows so it does not lag the board.",
+    logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#FF0000"/><path d="M10 8.8v6.4L15.6 12z" fill="#fff"/></svg>'}
+};
+function paintSource() {
+  document.querySelectorAll(".src").forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.source === pickSource ? "true" : "false");
+  });
+  document.getElementById("srcNote").textContent = SRC[pickSource].note;
+}
+document.querySelectorAll(".src").forEach(function (b) {
+  b.addEventListener("click", function () {
+    pickSource = b.dataset.source; paintSource();
+    if (q.value.trim().length >= 2) search();
+  });
+});
+paintSource();
 
 function deviceId() {
   try {
@@ -151,9 +190,14 @@ function showMsg(html, kind) {
 }
 function statusText(req) {
   var song = "<b>" + esc(req.title) + "</b> by " + esc(req.artist);
+  var srcLabel = SRC[req.pickSource] ? SRC[req.pickSource].label : null;
+  if (req.status === "pending" || req.status === "held_no_device") {
+    return song + " is in line on " + (srcLabel || "Spotify") +
+      ". It queues when the office Spotify device is awake. Need it now? Add it from YouTube Music instead.";
+  }
   if (req.status === "board_queued" || req.status === "queued") {
     var pos = req.position ? " Number " + req.position + " in the QR line." : "";
-    return song + " is queued on the board." + pos +
+    return song + " is queued on the board" + (srcLabel ? " via " + srcLabel : "") + "." + pos +
       (req.boardOnline ? " It plays when the office has a matching audio file."
                        : " The board is offline. Your request stays in line.");
   }
@@ -247,7 +291,7 @@ function addSong(song, btn) {
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({trackId: song.trackId, title: song.title,
                           artist: song.artist, album: song.album,
-                          youtubeId: song.youtubeId || null,
+                          youtubeId: song.youtubeId || null, source: pickSource,
                           device: deviceId()})
   })
     .then(function (r) { return r.json().then(function (d) { return {code: r.status, d: d}; }); })
@@ -279,7 +323,7 @@ function search() {
   if (term.length < 2) return;
   resultsEl.innerHTML = "";
   showMsg("Searching...", "good");
-  fetch(API + "/search?q=" + encodeURIComponent(term))
+  fetch(API + "/search?q=" + encodeURIComponent(term) + "&source=" + pickSource)
     .then(function (r) { return r.json(); })
     .then(function (d) {
       msgEl.className = "msg";
@@ -296,7 +340,7 @@ function search() {
           '<div class="meta"><div class="title">' + esc(song.title) +
           (song.explicit ? " [E]" : "") + '</div><div class="artist">' +
           esc(song.artist) + '</div><div class="album">' + esc(song.album || "") +
-          '</div></div>';
+          '</div><span class="badge">' + SRC[pickSource].logo + SRC[pickSource].label + '</span></div>';
         var btn = document.createElement("button");
         btn.className = "add";
         btn.type = "button";
