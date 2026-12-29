@@ -10215,7 +10215,7 @@ function startStream(req,manual){
     if(!currentSong||currentSong.requestId!==req.requestId||mode!=="stream")return;
     try{ytPlayer.setPlaybackQuality("tiny");}catch(e){}
     applyMusicLevel();
-    try{ytPlayer.loadVideoById({videoId:req.id,suggestedQuality:"tiny"});}catch(e){}
+    try{ytPlayer.mute();ytPlayer.loadVideoById({videoId:req.id,suggestedQuality:"tiny"});ytPlayer.playVideo();}catch(e){}
   };
   if(ytPlayer&&ytReady)play();
   else{ytPending=play;loadYTAPI(function(){
@@ -10225,14 +10225,14 @@ function startStream(req,manual){
       events:{
         onReady:function(){ytReady=true;try{ytPlayer.setPlaybackQuality("tiny");}catch(e){}if(ytPending){var f=ytPending;ytPending=null;f();}},
         onStateChange:function(e){
-          ytState=e.data;
+          ytState=e.data;window.__vtrYTState=e.data;
           if(e.data===1&&currentSong&&mode==="stream"){blocked=false;try{ytPlayer.setPlaybackQuality("tiny");}catch(x){}
             setStatus("Now playing · "+currentSong.title+" · "+(SRC_LABEL[currentSong.pickSource]||"YouTube"));
             if(!currentSong.started){currentSong.started=true;apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}
             paintNow();paintMusic();}
           if(e.data===0&&currentSong&&mode==="stream"){var it=currentSong;clearAudio();currentSong=null;mode="none";notifyPlayed(it,"completed");advance();}
         },
-        onError:function(){if(currentSong&&mode==="stream"){var it=currentSong;setStatus("That video would not play. Skipping to the next song.");clearAudio();currentSong=null;mode="none";notifyPlayed(it,"skipped");advance();}}
+        onError:function(e){window.__vtrYTError=e&&e.data;if(currentSong&&mode==="stream"){var it=currentSong;setStatus("That video would not play. Skipping to the next song.");clearAudio();currentSong=null;mode="none";notifyPlayed(it,"skipped");advance();}}
       }});
   });}
   return true;
