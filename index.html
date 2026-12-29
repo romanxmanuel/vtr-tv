@@ -15011,6 +15011,7 @@ html[data-layout=stage][data-screen=board] .wrap{gap:calc(var(--u)*5)}
 html[data-layout=stage][data-screen=board] .motto{min-height:calc(var(--u)*27);padding:calc(var(--u)*3) calc(var(--u)*12)}
 html[data-layout=stage][data-screen=board] .motto p{font-size:calc(var(--u)*15.5)}
 html[data-layout=stage][data-screen=board] .switcher .hint{display:none!important}
+html[data-screen=board]:has(#rankGrid) #autoBtn{display:none!important}
 #rankGrid .rank-tile{
   --rank-hi:#c7cdd6;--rank-mid:#657083;--rank-lo:#252b35;--rank-ink:#e4e9f4;--rank-glow:rgba(145,163,185,.20);
   position:relative;display:block;flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0;margin:0;isolation:isolate;overflow:hidden;
@@ -15033,7 +15034,7 @@ html[data-layout=stage][data-screen=board] .switcher .hint{display:none!importan
 #rankGrid .rank-photo img.rank-face{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 15%!important;display:block;filter:none!important;opacity:1}
 #rankGrid .rank-photo img[data-logo="1"]{width:60%!important;height:64%!important;left:20%;top:8%;object-fit:contain!important;opacity:.92}
 #rankGrid .rank-metal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(5,7,12,.97) 0%,rgba(5,7,12,.83) 18%,rgba(5,7,12,.49) 32%,transparent 55%),linear-gradient(140deg,rgba(255,255,255,.09),transparent 26%,transparent 80%,var(--rank-glow));z-index:-1}
-#rankGrid .rank-corner{position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,var(--rank-hi),var(--rank-mid));clip-path:polygon(0 0,26px 0,15px 3px,3px 15px,0 26px,0 0,100% 100%,calc(100% - 26px) 100%,calc(100% - 15px) calc(100% - 3px),calc(100% - 3px) calc(100% - 15px),100% calc(100% - 26px));opacity:.7}
+#rankGrid .rank-corner{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,var(--rank-hi) 0 17%,transparent 18%) left top/29px 29px no-repeat,linear-gradient(315deg,var(--rank-hi) 0 17%,transparent 18%) right bottom/29px 29px no-repeat;opacity:.7}
 #rankGrid .rank-medal{position:absolute;top:clamp(5px,5cqw,9px);left:clamp(5px,5cqw,9px);min-width:clamp(26px,21cqw,48px);height:clamp(28px,23cqw,52px);display:grid;place-items:center;padding:0 .22em;z-index:3;font-weight:950;font-size:clamp(14px,12cqw,calc(var(--u,1px)*28));line-height:1;letter-spacing:-.06em;color:var(--rank-ink);text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;background:linear-gradient(150deg,var(--rank-lo),#080b11 72%);clip-path:polygon(50% 0,100% 17%,100% 78%,50% 100%,0 78%,0 17%)}
 #rankGrid .rank-medal-facet{position:absolute;inset:1px;z-index:-1;background:linear-gradient(130deg,var(--rank-hi) 0%,var(--rank-mid) 34%,var(--rank-lo) 66%,var(--rank-hi) 100%);clip-path:polygon(50% 0,100% 17%,100% 78%,50% 100%,0 78%,0 17%,50% 0,50% 13%,9% 23%,9% 72%,50% 87%,91% 72%,91% 23%,50% 13%)}
 #rankGrid .rank-crown{position:absolute;top:7px;right:8px;width:clamp(26px,24cqw,49px);height:auto;color:#ffdf73;filter:drop-shadow(0 2px 3px #000);z-index:3}
