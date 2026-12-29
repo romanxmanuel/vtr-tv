@@ -4154,8 +4154,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
 
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
-      <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
-      <button type="button" class="pill" data-screen="race" aria-pressed="false" aria-label="Team Race">🏁 <span class="tw">Team </span>Race</button>
+      <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board + Team Race</button>
             <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
       <button type="button" class="pill" id="moreBtn" aria-expanded="false" aria-label="More: sound, music, theme, auto-rotate, past day">⚙️ More</button>
@@ -6191,9 +6190,9 @@ function unassignedLineHTML(){
   var total=people.length>1?" · Total "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals):"";
   return '<p class="notranked">Unassigned: '+(parts.length?parts.join(" · "):money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals))+total+'</p>';
 }
-function raceRailHTML(withId){
+function raceRailHTML(withId,merged){
   return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race '+dailyPeriod()+'"><div class="racehead"><h2 class="fd">'+raceTitle(window.__vtrThemeDef().race)+'</h2>'+
-  '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+railTabsHTML("race")+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
+  '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+(merged?"":railTabsHTML("race"))+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
   '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
   unassignedLineHTML()+'</section>';
 }
@@ -6350,6 +6349,10 @@ function rankTileHTML(e,i,n,period){
 function rankPlan(n,w,h,layout){
   if(!Number.isFinite(n)||n<1)return [];
   n=Math.floor(n);w=Math.max(240,w||1200);h=Math.max(160,h||480);
+  /* Merged candidate grid (Roman approved Dec 29, 2026): 5 agents
+     3 top + 2 wide bottom, 13-20 agents 5-wide compact. */
+  if(layout==="stage"&&n===5)return [3,2];
+  if(layout==="stage"&&n>12&&n<=20){var plan=[],left=n;while(left>0){var take=Math.min(5,left);if(left-take===1)take=4;plan.push(take);left-=take;}return plan;}
   var rows=1;
   if(layout==="stage"){
     var gap=Math.max(4,Math.min(10,w/180)),maxCols=Math.max(1,Math.floor((w+gap)/(89+gap)));
@@ -6411,8 +6414,14 @@ function rankObserve(){
 }
 function boardHTML(){
   var count=TODAY.length,period=dailyPeriod();
-  return '<main class="boardgrid ranked-board" id="boardgrid" aria-label="'+esc(dailyLabel())+' ranked producers" data-rank-count="'+count+'"><div class="rank-grid" id="rankGrid" role="group" aria-label="'+esc(dailyLabel())+' rankings, '+count+' producers">'+
-    TODAY.map(function(e,i){return rankTileHTML(e,i,count,period);}).join("")+'</div></main>';
+  /* Roman Dec 29, 2026 approved merged Board + Team Race: ranked
+     faces left, Team Race rail right, same screen. Numbers, photos,
+     celebrations and team lanes are the existing live systems. */
+  return '<main class="merged-board" id="boardgrid" aria-label="'+esc(dailyLabel())+' ranked producers and team race" data-rank-count="'+count+'">'+
+    '<section class="merged-left" aria-label="'+esc(dailyLabel())+' rankings"><div class="merged-sec"><h2>Today\'s board</h2><span>'+count+' agents · ranked by AP</span></div>'+
+    '<div class="rank-grid" id="rankGrid" role="group" aria-label="'+esc(dailyLabel())+' rankings, '+count+' producers">'+
+    TODAY.map(function(e,i){return rankTileHTML(e,i,count,period);}).join("")+'</div></section>'+
+    '<aside class="merged-race" aria-label="Team Race">'+(TEAMS.length?raceRailHTML(false,true):"")+'</aside></main>';
 }
 /* Incentives, Dec 15, 2026. Only verified announcements go in this
    list, exactly as announced: {title, detail, meta}. No invented
@@ -6883,8 +6892,8 @@ function pollMetrics(){
    for one interval, then back to the Board, back and forth.
    Yesterday stays tappable by hand. See the rail timer below for
    the full cycle. */
-var ORDER=["board","race"]; /* Dec 29, 2026 Roman: Calls hidden, out of rotation */
-var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
+var ORDER=["board","month"]; /* Dec 29, 2026 Roman: merged Board + Team Race rotates with Month, Yesterday manual */
+var screen="board", /* ?screen=race lands on merged Board + Team Race */
     /* Phones start paused: a board that swaps screens mid scroll fights
        the person holding it. Tabs stay tappable, the auto button tells
        the truth, and tapping it (or ?rotate=1) turns rotation on. */
@@ -6947,12 +6956,11 @@ function render(preserveTimer){
     : false ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
-    : !TODAY.length||(screen==="race"&&!TEAMS.length) ?
+    : !TODAY.length ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
     '<h2 class="fd">'+(LOAD_STATE==="error"?window.__vtrThemeDef().quiet:window.__vtrThemeDef().empty)+'</h2>'+
     '<p>'+(LOAD_STATE==="error"?"Could not reach the live leaderboard yet. Retrying every 15 seconds.":LOAD_STATE==="live"?"No deals posted yet today. The board is live and synced.":"Connecting to the live leaderboard.")+'</p></main>'
     : view==="yesterday"?yesterdayHTML():
-    screen==="race"?raceHTML():
     boardHTML();
   var domChanged=nextHTML!==lastMainHTML;
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
@@ -7022,7 +7030,22 @@ function leaveVisits(){
   screen="board";view="live";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board",rail:first});
 }
+var mergedSince=Date.now(),monthVisitSince=0;
 setInterval(function(){
+  /* Merged rotation (Roman Dec 29, 2026): Board + Team Race, then
+     Month, then back. Yesterday is manual only and never enters
+     this cycle. A manual tab tap sets manualScreenChoice and the
+     cycle holds until auto-rotate is toggled or Board is tapped. */
+  if(auto&&!REDUCED&&document.documentElement.dataset.layout!=="phone"&&MONTHRANKED.length&&TODAY.length){
+    if(document.getElementById("celebrate").classList.contains("on")){mergedSince+=500;if(monthVisitSince)monthVisitSince+=500;}
+    else if(view==="live"&&screen==="board"&&!manualScreenChoice){
+      if(Date.now()-mergedSince>=20000){view="month";monthVisitSince=Date.now();render(true);
+        if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}
+    }else if(view==="month"&&monthVisitSince){
+      if(Date.now()-monthVisitSince>=10000){view="live";screen="board";monthVisitSince=0;mergedSince=Date.now();render(true);
+        if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board"});}
+    }
+  }
   if(visitScreen){
     if(!auto||view!=="live"||screen!==visitScreen){visitScreen=null;visitSince=0;railSince=Date.now();return;}
     if(document.getElementById("celebrate").classList.contains("on")){visitSince+=500;return;}
@@ -7188,7 +7211,7 @@ document.addEventListener("scroll",function(ev){
 },true);
 window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
-  b.addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;screen=b.dataset.screen;view="live";render();
+  b.addEventListener("click",function(){manualScreenChoice=b.dataset.screen!=="board";autoYesterday=false;autoMonth=false;screen="board";view="live";mergedSince=Date.now();monthVisitSince=0;render();
     if(window.__vtrControlPublish)window.__vtrControlPublish({screen:screen});});
 });
 document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
@@ -7207,9 +7230,9 @@ window.__vtrAuto={get:function(){return auto;},set:function(v){
   b.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
   railSince=Date.now();arm();
 }};
-document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;view="yesterday";render();
+document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
-document.getElementById("vMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;view="month";render();
+document.getElementById("vMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
@@ -15074,7 +15097,6 @@ html[data-layout=stage][data-screen=board] .wrap{gap:calc(var(--u)*5)}
 html[data-layout=stage][data-screen=board] .motto{min-height:calc(var(--u)*27);padding:calc(var(--u)*3) calc(var(--u)*12)}
 html[data-layout=stage][data-screen=board] .motto p{font-size:calc(var(--u)*15.5)}
 html[data-layout=stage][data-screen=board] .switcher .hint{display:none!important}
-html[data-screen=board]:has(#rankGrid) #autoBtn{display:none!important}
 #rankGrid .rank-tile{
   --rank-hi:#c7cdd6;--rank-mid:#657083;--rank-lo:#252b35;--rank-ink:#e4e9f4;--rank-glow:rgba(145,163,185,.20);
   position:relative;display:block;flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0;margin:0;isolation:isolate;overflow:hidden;
@@ -15256,6 +15278,26 @@ html #celebrate#celebrate#celebrate .is-total :is(.ctag,.cdetails,.cdetails span
 #rankGrid .rank-caption{left:6px!important;right:6px!important;bottom:6px!important;padding:5px 10px 6px!important;background:rgba(5,7,12,.40)!important;border:1px solid rgba(255,255,255,.14);border-radius:10px;backdrop-filter:blur(2px)}
 #rankGrid .rank-name{text-shadow:0 2px 5px #000!important}
 #rankGrid .rank-ap{text-shadow:0 2px 6px #000!important}
+</style>
+<style id="merged-board-teamrace-20261229">
+/* Roman Dec 29, 2026 approved: merged Board + Team Race.
+   Ranked faces left, Team Race rail right, no dead space at 5 or 19.
+   Existing header QR, music, themes, celebrations untouched. */
+.merged-board{display:flex;gap:calc(var(--u)*14);height:100%;min-height:0;min-width:0}
+.merged-left{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.merged-sec{display:flex;justify-content:space-between;align-items:baseline;padding:0 calc(var(--u)*4) calc(var(--u)*8)}
+.merged-sec h2{margin:0;font-family:Georgia,serif;font-size:calc(var(--u)*27)}
+.merged-sec span{color:var(--th-accent,#d8c27a);font-size:calc(var(--u)*14);letter-spacing:.12em;text-transform:uppercase}
+.merged-left #rankGrid{flex:1;min-height:0}
+.merged-race{flex:0 0 calc(var(--u)*560);min-width:0;min-height:0;display:flex}
+.merged-race>.race{flex:1;min-height:0;width:100%}
+.merged-race .racehead{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*8)}
+.merged-race .lanes{flex:1;min-height:0}
+.merged-race .lane{flex:1 1 0;min-height:0}
+.merged-race .crestwrap .crest{width:calc(var(--u)*76);height:calc(var(--u)*76)}
+html[data-layout=phone] .merged-board,html[data-layout=portrait] .merged-board{flex-direction:column;height:auto}
+html[data-layout=phone] .merged-race,html[data-layout=portrait] .merged-race{flex:none;width:100%}
+html[data-layout=phone] .merged-sec h2{font-size:20px}
 </style>
 </body>
 </html>
