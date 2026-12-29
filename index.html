@@ -15410,5 +15410,35 @@ html[data-layout=stage] .month-rail .ap-rrow .amt{min-width:calc(var(--u)*84);fo
 html[data-layout=stage] .month-rail .ap-rrow .who{font-size:calc(var(--u)*18)}
 html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);height:calc(var(--u)*36)}
 </style>
+<script id="board-auto-update">
+/* Auto-update (Dec 29, 2026): GitHub Pages sends Cache-Control max-age=600 and an
+   open TV tab never refetches index.html, so deploys looked like they did not push.
+   This checks the live file size with a no-store HEAD every 45s. BOARD_BYTES is this
+   file's own byte size; a different live size means a newer deploy, so reload once
+   with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
+(function(){
+ if(!/^https?:$/.test(location.protocol))return;
+ var BOARD_BYTES=        1347137;
+ var busy=false;
+ function check(){
+  if(busy||document.hidden)return;busy=true;
+  fetch(location.pathname+"?__board_check="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){
+   var len=parseInt(r.headers.get("content-length")||"0",10);
+   if(!len||len===BOARD_BYTES)return;
+   var key="vtr-board-reloaded-"+len,last=0;
+   try{last=parseInt(sessionStorage.getItem(key)||"0",10)}catch(e){}
+   if(last)return;
+   var cel=document.getElementById("celebrate");
+   if(cel&&cel.classList.contains("on"))return;
+   try{sessionStorage.setItem(key,String(Date.now()))}catch(e){}
+   var u=new URL(location.href);u.searchParams.set("v",String(Date.now()));
+   location.replace(u.toString());
+  }).catch(function(){}).then(function(){busy=false});
+ }
+ setTimeout(check,8000);setInterval(check,45000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+ window.addEventListener("focus",check);
+})();
+</script>
 </body>
 </html>
