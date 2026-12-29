@@ -6323,9 +6323,96 @@ function top5HTML(){
     '<span class="top5-meta"><span class="dealpill">'+dl(e.deals)+'</span>'+(e.team?'<span class="tm">'+esc(e.team)+'</span>':"")+'</span></span></button>';
   }).join("")+'</div></section>';
 }
+/* Unified daily ranked wall. The feed still owns rank, amount, name and deals.
+   Each producer appears once, in server rank order. Materials convey hierarchy;
+   no podium duplication, tiers by rank rather than arbitrary sales thresholds. */
+function rankMaterial(rank,count){
+  if(rank===1)return "celestial";
+  if(rank===2)return "diamond";
+  if(rank===3)return "amethyst";
+  if(count<=4)return "iron";
+  var t=(rank-4)/Math.max(1,count-4);
+  return t<.22?"emerald":t<.43?"gold":t<.64?"silver":t<.84?"bronze":"iron";
+}
+function rankTileHTML(e,i,n,period){
+  var rank=i+1,tier=rankMaterial(rank,n),name=String(e.name||"");
+  var photo=PHOTO_URLS[name]?
+    '<img class="rank-face top5-fg" src="'+esc(PHOTO_URLS[name])+'"'+hdAttrs(name,"(min-width:900px) 20vw, 180px")+' data-alt="'+esc(PHOTO_ALT[name]||"")+'" alt="'+esc(name)+'" decoding="async" '+(i<6?'fetchpriority="high" ':"")+'onerror="photoErr(this)">':
+    '<img class="rank-face rank-fallback top5-fg" src="assets/vtr-shield-tight.svg" alt="VTR shield" decoding="async" data-logo="1">';
+  return '<button type="button" class="rank-tile" data-rank="'+rank+'" data-rank-material="'+tier+'" data-celebrate="'+esc(name)+'" data-alp="'+e.alp+'" data-deals="'+e.deals+'" data-team="'+esc(e.team||"")+'" data-period="'+esc(period)+'" aria-label="Replay the celebration for '+esc(name)+', rank '+rank+', '+money(e.alp)+'">'+
+    '<span class="rank-photo">'+photo+'</span><span class="rank-metal" aria-hidden="true"></span>'+
+    '<span class="rank-corner" aria-hidden="true"></span>'+
+    '<span class="rank-medal"><span class="rank-medal-facet" aria-hidden="true"></span><span>'+rank+'</span></span>'+
+    (rank===1?'<svg class="rank-crown" viewBox="0 0 48 30" aria-hidden="true"><path d="M3 7 13 15 24 2l11 13 10-8-5 18H8Z" fill="currentColor" stroke="#fff0af" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 27h32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>':"")+
+    fnbBadgeHTML(e,"rank-fnb")+
+    '<span class="rank-caption"><span class="rank-name" title="'+esc(name)+'">'+esc(name)+'</span><span class="rank-ap">'+money(e.alp)+'</span></span></button>';
+}
+function rankPlan(n,w,h,layout){
+  if(!Number.isFinite(n)||n<1)return [];
+  n=Math.floor(n);w=Math.max(240,w||1200);h=Math.max(160,h||480);
+  var rows=1;
+  if(layout==="stage"){
+    var gap=Math.max(4,Math.min(10,w/180)),maxCols=Math.max(1,Math.floor((w+gap)/(89+gap)));
+    var minRows=Math.max(1,Math.ceil(n/maxCols)),best=Infinity;
+    for(var r=minRows;r<=Math.min(n,Math.max(minRows,Math.ceil(Math.sqrt(n*h/w)*2.5)+2));r++){
+      var cols=Math.ceil(n/r),cw=(w-gap*(cols-1))/cols,ch=(h-gap*(r-1))/r;
+      var aspect=cw/Math.max(1,ch),penalty=0;
+      if(cw<90)penalty+=(90-cw)/20;
+      if(ch<88)penalty+=(88-ch)/17;
+      var cost=Math.abs(Math.log(Math.max(.05,aspect)/1.12))+penalty;
+      if(cost<best){best=cost;rows=r;}
+    }
+  }else{
+    var target=layout==="phone"?118:170;
+    var cols=Math.min(n,Math.max(2,Math.floor((w+6)/target)));
+    rows=Math.ceil(n/cols);
+  }
+  var base=Math.floor(n/rows),extra=n%rows;
+  return Array.from({length:rows},function(_,i){return base+(i>=rows-extra?1:0);});
+}
+var rankResizeObserver=null,rankObservedGrid=null,rankFitFrame=0;
+function rankFit(){
+  rankFitFrame=0;
+  var grid=document.getElementById("rankGrid");if(!grid)return;
+  var tiles=Array.prototype.slice.call(grid.querySelectorAll(".rank-tile")),n=tiles.length;
+  if(!n)return;
+  var layout=document.documentElement.dataset.layout||"stage",
+    w=Math.round(grid.clientWidth||grid.getBoundingClientRect().width||window.innerWidth),
+    h=Math.round(grid.clientHeight||grid.getBoundingClientRect().height||window.innerHeight*.6);
+  if(w<100)return;
+  var plan=rankPlan(n,w,h,layout),key=layout+"|"+plan.join(",")+"|"+Math.round(w/6)+"|"+(layout==="stage"?Math.round(h/8):0);
+  if(grid.dataset.rankPlan===key)return;
+  grid.dataset.rankPlan=key;
+  var maxCols=Math.max.apply(null,plan),gap=Math.max(4,Math.min(10,w/180));
+  var rowHeight=(h-gap*(plan.length-1))/Math.max(1,plan.length);
+  var dense=layout==="stage"&&(rowHeight<98||w/maxCols<104);
+  grid.dataset.dense=dense?"1":"0";
+  if(layout!=="stage")grid.style.setProperty("--rank-row-height",Math.round(Math.max(118,Math.min(260,(w-gap*(maxCols-1))/maxCols*1.22)))+"px");
+  else grid.style.removeProperty("--rank-row-height");
+  var fragment=document.createDocumentFragment(),offset=0;
+  plan.forEach(function(count,r){
+    var row=document.createElement("div");row.className="rank-row";row.style.setProperty("--rank-row-weight",r===0&&plan.length>1&&!dense?"1.10":"1");
+    for(var i=0;i<count;i++){var tile=tiles[offset++];if(tile)row.appendChild(tile);}
+    fragment.appendChild(row);
+  });
+  grid.replaceChildren(fragment);
+  grid.dataset.rankComplete=String(offset);
+}
+function rankFitSoon(){if(!rankFitFrame)rankFitFrame=requestAnimationFrame(rankFit);}
+function rankObserve(){
+  var grid=document.getElementById("rankGrid");
+  if(rankResizeObserver&&rankObservedGrid!==grid){rankResizeObserver.disconnect();rankResizeObserver=null;}
+  if(!grid){rankObservedGrid=null;return;}
+  if(rankObservedGrid!==grid){
+    rankObservedGrid=grid;
+    if(window.ResizeObserver){rankResizeObserver=new ResizeObserver(rankFitSoon);rankResizeObserver.observe(grid);}
+  }
+  rankFitSoon();
+}
 function boardHTML(){
-  return '<main class="boardgrid" id="boardgrid">'+top5HTML()+boardRailHTML()+bigTableHTML()+
-  '<div id="ornshadow" aria-hidden="true"></div><div id="ornament" aria-hidden="true"><span class="ohalo"></span>'+artUse(ART_ORNAMENT)+'</div></main>';
+  var count=TODAY.length,period=dailyPeriod();
+  return '<main class="boardgrid ranked-board" id="boardgrid" aria-label="'+esc(dailyLabel())+' ranked producers" data-rank-count="'+count+'"><div class="rank-grid" id="rankGrid" role="group" aria-label="'+esc(dailyLabel())+' rankings, '+count+' producers">'+
+    TODAY.map(function(e,i){return rankTileHTML(e,i,count,period);}).join("")+'</div></main>';
 }
 /* Incentives, Dec 15, 2026. Only verified announcements go in this
    list, exactly as announced: {title, detail, meta}. No invented
@@ -6863,19 +6950,19 @@ function render(preserveTimer){
     : screen==="metrics"&&view==="live" ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
-    : !TODAY.length||!TEAMS.length ?
+    : !TODAY.length||(screen==="race"&&!TEAMS.length) ?
     '<main class="panel snowcap yday" aria-label="Live board status"><div class="big" aria-hidden="true">'+window.__vtrThemeDef().emptyIcon+'</div>'+
     '<h2 class="fd">'+(LOAD_STATE==="error"?window.__vtrThemeDef().quiet:window.__vtrThemeDef().empty)+'</h2>'+
     '<p>'+(LOAD_STATE==="error"?"Could not reach the live leaderboard yet. Retrying every 15 seconds.":LOAD_STATE==="live"?"No deals posted yet today. The board is live and synced.":"Connecting to the live leaderboard.")+'</p></main>'
     : view==="yesterday"?yesterdayHTML():
     screen==="race"?raceHTML():
-    document.documentElement.dataset.theme==="aptv"?classicHTML():boardHTML();
+    boardHTML();
   var domChanged=nextHTML!==lastMainHTML;
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",view==="live"&&b.dataset.screen===screen?"true":"false");});
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
   document.getElementById("vMonth").setAttribute("aria-pressed",view==="month"?"true":"false");
-  if(domChanged){bindCelebrations();requestAnimationFrame(startOrnament);
+  if(domChanged){bindCelebrations();rankObserve();requestAnimationFrame(startOrnament);
     var hb=document.getElementById("histBack");
     if(hb)hb.addEventListener("click",function(){
       view="live";HIST_STATE="idle";HIST=null;HIST_DATE=null;
@@ -9048,7 +9135,7 @@ if(isTV()){
 var resizeT=null;
 function refit(){
   fitLayout();
-  clearTimeout(resizeT);resizeT=setTimeout(startOrnament,180);
+  clearTimeout(resizeT);resizeT=setTimeout(function(){rankFitSoon();startOrnament();},180);
 }
 window.addEventListener("resize",refit);
 window.addEventListener("orientationchange",function(){setTimeout(refit,80);});
@@ -14906,6 +14993,65 @@ html[data-layout=stage][data-screen=board]:not([data-theme=aptv]) .bt .tablegrid
 html[data-layout=stage][data-screen=board]:not([data-theme=aptv]) .top5-meta .tm{display:none}
 html[data-layout=stage][data-screen=board]:not([data-theme=aptv]) .top5-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html[data-layout=stage][data-screen=board]:not([data-theme=aptv]) .top5-rank{box-shadow:none}
+</style>
+
+<style id="vtr-ranked-portrait-wall-20261228">
+/* Full-width daily portrait wall, one card per real rank. */
+html[data-screen=board] #boardgrid.ranked-board{display:flex!important;flex-direction:column!important;grid-template:none!important;grid-area:auto!important;gap:0!important;margin:0!important;padding:0!important;min-width:0;min-height:0;width:100%;overflow:visible}
+#rankGrid{display:flex;flex-direction:column;gap:clamp(5px,calc(var(--u,1px)*10),16px);width:100%;min-width:0;min-height:0;flex:1}
+#rankGrid:not([data-rank-plan]){display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));grid-auto-rows:minmax(126px,1fr)}
+#rankGrid .rank-row{display:flex;gap:clamp(5px,calc(var(--u,1px)*10),16px);min-width:0;min-height:0;width:100%;flex:var(--rank-row-weight,1) 1 0}
+html[data-layout=stage][data-screen=board] #boardgrid.ranked-board{height:100%;max-height:100%;overflow:visible!important}
+html[data-layout=stage][data-screen=board] #rankGrid{height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin;scrollbar-color:#a38a62 transparent}
+html[data-layout=stage] #rankGrid[data-dense="1"] .rank-row{min-height:90px}
+html:is([data-layout=phone],[data-layout=portrait])[data-screen=board] #boardgrid.ranked-board{height:auto;max-height:none;overflow:visible!important}
+html:is([data-layout=phone],[data-layout=portrait]) #rankGrid{height:auto;max-height:none;overflow:visible;padding:2px}
+html:is([data-layout=phone],[data-layout=portrait]) #rankGrid .rank-row{flex:none;height:var(--rank-row-height,152px);min-height:118px}
+html[data-layout=stage][data-screen=board] .wrap{gap:calc(var(--u)*5)}
+html[data-layout=stage][data-screen=board] .motto{min-height:calc(var(--u)*27);padding:calc(var(--u)*3) calc(var(--u)*12)}
+html[data-layout=stage][data-screen=board] .motto p{font-size:calc(var(--u)*15.5)}
+html[data-layout=stage][data-screen=board] .switcher .hint{display:none!important}
+#rankGrid .rank-tile{
+  --rank-hi:#c7cdd6;--rank-mid:#657083;--rank-lo:#252b35;--rank-ink:#e4e9f4;--rank-glow:rgba(145,163,185,.20);
+  position:relative;display:block;flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0;margin:0;isolation:isolate;overflow:hidden;
+  border:clamp(1.5px,calc(var(--u,1px)*2),3px) solid transparent;border-radius:clamp(6px,calc(var(--u,1px)*10),15px);
+  background:linear-gradient(155deg,#171a21,#080a10) padding-box,linear-gradient(143deg,var(--rank-hi) 0%,var(--rank-mid) 24%,var(--rank-lo) 47%,var(--rank-hi) 66%,var(--rank-mid) 82%,var(--rank-lo)) border-box;
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .09),0 3px 12px rgba(0,0,0,.34);color:#fff;cursor:pointer;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;container-type:inline-size;
+  transform:translateZ(0);transition:box-shadow .18s ease,transform .18s ease;
+}
+#rankGrid .rank-tile[data-rank-material="celestial"]{--rank-hi:#fff5b2;--rank-mid:#e1a741;--rank-lo:#704014;--rank-ink:#fff2be;--rank-glow:rgba(255,205,89,.54);flex:1.22 1 0;box-shadow:0 0 0 1px #ffeea788,0 0 20px var(--rank-glow),inset 0 0 0 1px #fff5b277}
+#rankGrid .rank-tile[data-rank-material="diamond"]{--rank-hi:#dffbff;--rank-mid:#60c7e9;--rank-lo:#205674;--rank-ink:#d9f6ff;--rank-glow:rgba(91,206,252,.35);flex:1.09 1 0;box-shadow:0 0 13px var(--rank-glow),inset 0 0 0 1px #ccf9ff44}
+#rankGrid .rank-tile[data-rank-material="amethyst"]{--rank-hi:#eed6ff;--rank-mid:#ae78ed;--rank-lo:#523277;--rank-ink:#f2dcff;--rank-glow:rgba(177,114,244,.28);flex:1.04 1 0;box-shadow:0 0 10px var(--rank-glow),inset 0 0 0 1px #dccbff33}
+#rankGrid .rank-tile[data-rank-material="emerald"]{--rank-hi:#d2f4de;--rank-mid:#4cb58a;--rank-lo:#19584a;--rank-ink:#c8ffe3;--rank-glow:rgba(42,190,135,.25)}
+#rankGrid .rank-tile[data-rank-material="gold"]{--rank-hi:#fce7a7;--rank-mid:#d2973b;--rank-lo:#79501e;--rank-ink:#ffe5aa;--rank-glow:rgba(230,172,71,.21)}
+#rankGrid .rank-tile[data-rank-material="silver"]{--rank-hi:#e1e9f3;--rank-mid:#8fabbc;--rank-lo:#43505d;--rank-ink:#e6eef9;--rank-glow:rgba(158,184,202,.19)}
+#rankGrid .rank-tile[data-rank-material="bronze"]{--rank-hi:#ebc09f;--rank-mid:#a9693e;--rank-lo:#4d3029;--rank-ink:#f7caa8;--rank-glow:rgba(187,117,71,.18)}
+#rankGrid .rank-tile[data-rank-material="iron"]{--rank-hi:#b5bdcc;--rank-mid:#596674;--rank-lo:#2b323e;--rank-ink:#dfe6ef;--rank-glow:rgba(129,150,169,.13)}
+#rankGrid .rank-tile:focus-visible{outline:3px solid #fff5b2;outline-offset:2px;z-index:4}
+@media(hover:hover){#rankGrid .rank-tile:hover{box-shadow:0 0 15px var(--rank-glow),inset 0 0 0 1px var(--rank-hi);transform:translateY(-1px);z-index:3}}
+#rankGrid .rank-photo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,var(--rank-glow),transparent 76%),linear-gradient(145deg,#20232d,#0b0e15 62%);z-index:-2;overflow:hidden}
+#rankGrid .rank-photo img.rank-face{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 15%!important;display:block;filter:none!important;opacity:1}
+#rankGrid .rank-photo img[data-logo="1"]{width:60%!important;height:64%!important;left:20%;top:8%;object-fit:contain!important;opacity:.92}
+#rankGrid .rank-metal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(5,7,12,.97) 0%,rgba(5,7,12,.83) 18%,rgba(5,7,12,.49) 32%,transparent 55%),linear-gradient(140deg,rgba(255,255,255,.09),transparent 26%,transparent 80%,var(--rank-glow));z-index:-1}
+#rankGrid .rank-corner{position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,var(--rank-hi),var(--rank-mid));clip-path:polygon(0 0,26px 0,15px 3px,3px 15px,0 26px,0 0,100% 100%,calc(100% - 26px) 100%,calc(100% - 15px) calc(100% - 3px),calc(100% - 3px) calc(100% - 15px),100% calc(100% - 26px));opacity:.7}
+#rankGrid .rank-medal{position:absolute;top:clamp(5px,5cqw,9px);left:clamp(5px,5cqw,9px);min-width:clamp(26px,21cqw,48px);height:clamp(28px,23cqw,52px);display:grid;place-items:center;padding:0 .22em;z-index:3;font-weight:950;font-size:clamp(14px,12cqw,calc(var(--u,1px)*28));line-height:1;letter-spacing:-.06em;color:var(--rank-ink);text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;background:linear-gradient(150deg,var(--rank-lo),#080b11 72%);clip-path:polygon(50% 0,100% 17%,100% 78%,50% 100%,0 78%,0 17%)}
+#rankGrid .rank-medal-facet{position:absolute;inset:1px;z-index:-1;background:linear-gradient(130deg,var(--rank-hi) 0%,var(--rank-mid) 34%,var(--rank-lo) 66%,var(--rank-hi) 100%);clip-path:polygon(50% 0,100% 17%,100% 78%,50% 100%,0 78%,0 17%,50% 0,50% 13%,9% 23%,9% 72%,50% 87%,91% 72%,91% 23%,50% 13%)}
+#rankGrid .rank-crown{position:absolute;top:7px;right:8px;width:clamp(26px,24cqw,49px);height:auto;color:#ffdf73;filter:drop-shadow(0 2px 3px #000);z-index:3}
+#rankGrid .rank-fnb{position:absolute;right:5px;top:5px;z-index:4;font-size:clamp(8px,8cqw,13px);line-height:1;padding:4px 5px}
+#rankGrid .rank-tile[data-rank="1"]:has(.rank-fnb) .rank-crown{right:38px}
+#rankGrid .rank-caption{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:0;padding:clamp(4px,4cqw,10px) clamp(6px,5cqw,14px);z-index:2;pointer-events:none}
+#rankGrid .rank-name{display:block;font-size:clamp(10px,9.8cqw,calc(var(--u,1px)*23));font-weight:750;line-height:1.13;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px #000}
+#rankGrid .rank-ap{display:block;font-size:clamp(14px,15.8cqw,calc(var(--u,1px)*49));line-height:1.02;font-weight:900;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--rank-ink);text-shadow:0 2px 5px #000}
+#rankGrid .rank-tile[data-rank="1"] .rank-ap{font-weight:950;color:#fff6c7}
+#rankGrid .rank-tile[data-rank="1"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.35;background:linear-gradient(122deg,transparent 38%,rgba(255,245,183,.0) 44%,rgba(255,245,183,.23) 49%,transparent 55%);transform:translateX(-100%);animation:rankGoldShimmer 7.5s ease-in-out infinite}
+@keyframes rankGoldShimmer{0%,67%{transform:translateX(-100%)}88%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#rankGrid .rank-tile{transition:none!important}#rankGrid .rank-tile[data-rank="1"]::after{animation:none;display:none}}
+html[data-layout=phone] #rankGrid .rank-tile{border-width:2px;border-radius:8px}
+html[data-layout=phone] #rankGrid .rank-name{font-size:clamp(11px,9.9cqw,15px)}
+html[data-layout=phone] #rankGrid .rank-ap{font-size:clamp(17px,15.4cqw,26px)}
+html[data-layout=phone] #rankGrid .rank-medal{min-width:28px;height:29px;font-size:15px}
+html[data-layout=phone] #rankGrid .rank-caption{padding:6px}
+html[data-layout=phone] #rankGrid .rank-tile[data-rank="1"]{flex:1.12 1 0}
 </style>
 </body>
 </html>
