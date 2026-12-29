@@ -15330,5 +15330,47 @@ html[data-layout=stage] .merged-race .racehead>*:last-child{font-size:calc(var(-
 html[data-layout=stage] .month-rail .ap-rhead{gap:calc(var(--u)*8);padding-left:calc(var(--u)*14);padding-right:calc(var(--u)*14);flex-wrap:nowrap}
 html[data-layout=stage] .month-rail .ap-rhead :is(.t,.wk,.tot){font-size:calc(var(--u)*20);white-space:nowrap}
 </style>
+
+<style id="raffle-fire-wide-rail-candidate">
+/* CANDIDATE Dec 29: Roman right side still cramped + Higgsfield fire
+   cinematic behind raffle prizes. Existing crest-reveal asset, no new
+   credits. Merged rail 700->800u, Month raffle rail 620->720u. */
+html[data-layout=stage] .merged-board{gap:calc(var(--u)*24)}
+html[data-layout=stage] .merged-race{flex:0 0 calc(var(--u)*800)}
+html[data-layout=stage] .merged-race>.race{padding:calc(var(--u)*20) calc(var(--u)*28) calc(var(--u)*18)}
+html[data-layout=stage] .merged-race .lanes{gap:calc(var(--u)*14)}
+html[data-layout=stage] .merged-race .lane{padding:calc(var(--u)*12) calc(var(--u)*24)}
+html[data-layout=stage] .merged-race .crestwrap .crest{width:calc(var(--u)*92);height:calc(var(--u)*92)}
+html[data-layout=stage] .merged-race .lanename{font-size:calc(var(--u)*29)}
+html[data-layout=stage] .merged-race .laneap{font-size:calc(var(--u)*42)}
+html[data-layout=stage] .merged-race .mvp{font-size:calc(var(--u)*15.5)}
+html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:minmax(0,1fr) calc(var(--u)*720)!important;gap:calc(var(--u)*24)}
+html[data-layout=stage] .month-raffle .incentives.raffle{position:relative;isolation:isolate;background:#05070c!important}
+.month-raffle .raffle-fire-bg{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:.85;z-index:0;pointer-events:none}
+.month-raffle .incentives.raffle>*:not(.raffle-fire-bg):not(.raffle-spark){position:relative;z-index:1}
+.month-raffle .raffle-grid>*{box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 22px rgba(255,140,0,.22)}
+.month-raffle .raffle-banner,.month-raffle .raffle-kick,.month-raffle .raffle h4{flex:none!important}
+.month-raffle .raffle-rules{background:rgba(5,7,12,.55);border-radius:12px;padding:10px 14px!important}
+.month-raffle .raffle-grid{flex:1 1 auto!important;min-height:0!important}
+@media (prefers-reduced-motion:reduce){.month-raffle .raffle-fire-bg{display:none}}
+</style>
+<script>
+(function(){
+  function addFire(){
+    document.querySelectorAll('.month-raffle .incentives.raffle').forEach(function(el){
+      if(el.querySelector('.raffle-fire-bg'))return;
+      var v=document.createElement('video');
+      v.className='raffle-fire-bg';v.src='assets/raffle-fire.mp4';
+      v.poster='assets/raffle-fire-poster.jpg';
+      v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
+      v.setAttribute('aria-hidden','true');
+      el.insertBefore(v,el.firstChild);v.addEventListener('loadedmetadata',function(){try{v.currentTime=2.4}catch(e){}});
+      var p=v.play(); if(p&&p.catch)p.catch(function(){});
+    });
+  }
+  new MutationObserver(addFire).observe(document.body,{childList:true,subtree:true});
+  addFire();
+})();
+</script>
 </body>
 </html>
