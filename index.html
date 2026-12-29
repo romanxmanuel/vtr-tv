@@ -10226,7 +10226,7 @@ function startStream(req,manual){
         onReady:function(){ytReady=true;try{ytPlayer.setPlaybackQuality("tiny");}catch(e){}if(ytPending){var f=ytPending;ytPending=null;f();}},
         onStateChange:function(e){
           ytState=e.data;window.__vtrYTState=e.data;
-          if(e.data===1&&currentSong&&mode==="stream"){blocked=false;try{ytPlayer.setPlaybackQuality("tiny");}catch(x){}
+          if(e.data===1&&currentSong&&mode==="stream"){blocked=false;applyMusicLevel();try{ytPlayer.setPlaybackQuality("tiny");}catch(x){}
             setStatus("Now playing · "+currentSong.title+" · "+(SRC_LABEL[currentSong.pickSource]||"YouTube"));
             if(!currentSong.started){currentSong.started=true;apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}
             paintNow();paintMusic();}
