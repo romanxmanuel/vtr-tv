@@ -1174,7 +1174,7 @@ html[data-layout=stage][data-density=compact] .pmeta{font-size:calc(var(--u)*12.
 html[data-layout=stage][data-density=compact] .share{height:calc(var(--u)*5);margin-top:calc(var(--u)*5)}
 html[data-layout=stage][data-density=compact] .bt .card .facewrap{width:calc(var(--u)*31);height:calc(var(--u)*31)}
 html[data-layout=stage][data-density=compact] .crestwrap .crest{width:calc(var(--u)*66);height:calc(var(--u)*66)}
-html[data-layout=stage][data-density=compact] .lanename{font-size:calc(var(--u)*29)}
+html[data-layout=stage][data-density=compact] .lanename{font-size:calc(var(--u)*26.5)}
 html[data-layout=stage][data-density=compact] .laneap{font-size:calc(var(--u)*37)}
 html[data-layout=stage][data-density=compact] .mvp{font-size:calc(var(--u)*14)}
 html[data-layout=stage][data-density=compact] .lane.big .crestwrap .crest{width:calc(var(--u)*72);height:calc(var(--u)*72)}
@@ -4082,6 +4082,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
 #vtrMusicPanel .vm-art{background:linear-gradient(135deg,#cfa65f,#60441d);color:white}
 #vtrMusicPanel #vtrMusicTabs{display:grid;grid-template-columns:1fr 1fr}
 </style>
+
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div class="glowdrift"></div></div>
@@ -15298,6 +15299,36 @@ html #celebrate#celebrate#celebrate .is-total :is(.ctag,.cdetails,.cdetails span
 html[data-layout=phone] .merged-board,html[data-layout=portrait] .merged-board{flex-direction:column;height:auto}
 html[data-layout=phone] .merged-race,html[data-layout=portrait] .merged-race{flex:none;width:100%}
 html[data-layout=phone] .merged-sec h2{font-size:20px}
+</style>
+<style id="uncramp-right-rail">
+/* Dec 29, 2026: right rail breathing room, merged + Month */
+html[data-layout=stage] .merged-board{gap:calc(var(--u)*20)}
+html[data-layout=stage] .merged-race{flex:0 0 calc(var(--u)*700)}
+html[data-layout=stage] .merged-race>.race{padding:calc(var(--u)*16) calc(var(--u)*22) calc(var(--u)*14)}
+html[data-layout=stage] .merged-race .racehead{gap:calc(var(--u)*14);flex-wrap:nowrap}
+html[data-layout=stage] .merged-race .race h2{font-size:calc(var(--u)*31);white-space:nowrap}
+html[data-layout=stage] .merged-race .lanes{gap:calc(var(--u)*10);margin-top:calc(var(--u)*12)}
+html[data-layout=stage] .merged-race .lane{padding:calc(var(--u)*8) calc(var(--u)*18)}
+html[data-layout=stage] .merged-race .lanerow{gap:calc(var(--u)*18)}
+html[data-layout=stage] .merged-race .crestwrap .crest{width:calc(var(--u)*80);height:calc(var(--u)*80)}
+html[data-layout=stage] .merged-race .lanename{font-size:calc(var(--u)*26.5);white-space:nowrap;overflow:visible;text-overflow:clip}
+html[data-layout=stage] .merged-race .laneap{font-size:calc(var(--u)*37)}
+html[data-layout=stage] .merged-race .mvp{display:flex;align-items:center;gap:calc(var(--u)*10);white-space:nowrap;font-size:calc(var(--u)*14)}
+html[data-layout=stage] .merged-race .mvp .who{overflow:visible;text-overflow:clip;flex:none}
+html[data-layout=stage] .merged-race .mvp .n{margin-left:auto;flex:none}
+html[data-layout=stage] .merged-race .bar{height:calc(var(--u)*14);margin-top:calc(var(--u)*7)}
+/* Month raffle rail 452 -> 620 */
+html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:minmax(0,1fr) calc(var(--u)*620)!important;gap:calc(var(--u)*20)}
+html[data-layout=stage] .month-raffle{gap:calc(var(--u)*12)}
+html[data-layout=stage] .month-raffle h3{font-size:calc(var(--u)*28)}
+html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*40)}
+html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*15.5);line-height:1.5}
+html[data-layout=stage] .month-raffle .raffle-grid{gap:calc(var(--u)*14)}
+html[data-layout=stage] .month-raffle .incentives.raffle{padding:calc(var(--u)*20) calc(var(--u)*24)}
+html[data-layout=stage] .merged-race .race h2{font-size:calc(var(--u)*28)}
+html[data-layout=stage] .merged-race .racehead>*:last-child{font-size:calc(var(--u)*12.5);white-space:nowrap}
+html[data-layout=stage] .month-rail .ap-rhead{gap:calc(var(--u)*8);padding-left:calc(var(--u)*14);padding-right:calc(var(--u)*14);flex-wrap:nowrap}
+html[data-layout=stage] .month-rail .ap-rhead :is(.t,.wk,.tot){font-size:calc(var(--u)*20);white-space:nowrap}
 </style>
 </body>
 </html>
