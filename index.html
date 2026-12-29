@@ -8730,6 +8730,8 @@ var PHOTO_BLOB={},PHOTO_PENDING={},photoRenderTimer=null;
    browser showed blank Top 5 faces because it could not reach the
    mini photo host at all; GitHub Pages it can always reach. */
 var PHOTO_LOCAL={"abraham-suid.webp":1,"adrien.webp":1,"alberto-velasquez-leon.jpg":1,"alexis-granda.webp":1,"andrea.webp":1,"andrew-macgregor.webp":1,"anthony-manuel.webp":1,"ashton.webp":1,"austin-may.webp":1,"baldemar-pilo.webp":1,"berto.webp":1,"brittany-vinje.webp":1,"caden.webp":1,"carson.webp":1,"cayden.webp":1,"charley.webp":1,"chris-amour.webp":1,"chris-bosco.webp":1,"christopher-jimenez-arango.webp":1,"corey-w.webp":1,"danny-k.webp":1,"dylan-n.webp":1,"emily-fonseca-2.webp":1,"emily-fonseca.jpg":1,"erick-orellana-reyes.jpg":1,"estevan-castro.webp":1,"fatima.webp":1,"felipe-inoa.webp":1,"frances-manuel.webp":1,"hector.webp":1,"ingrid.webp":1,"jackson-groves.webp":1,"jackson.webp":1,"jake-garrow.webp":1,"javi.webp":1,"jomar.webp":1,"jordan-b.webp":1,"jose-carrero.webp":1,"kelvin-colon.webp":1,"leo.webp":1,"lucien.webp":1,"nik.webp":1,"nitza.webp":1,"noah-h.webp":1,"rachel-armengol.webp":1,"railyn-fowler.webp":1,"ramon-gil.webp":1,"riley.webp":1,"roman-manuel-2.webp":1,"roos.webp":1,"rosemary-medrano.webp":1,"sam-m.webp":1,"samantha-finkelstein.webp":1};
+/* Cameron Sena first day live (Roman, Dec 29, 2026): whole body pic locked by name, roster refresh cannot drop it. */
+var PHOTO_OVERRIDES={"Cameron Sena":"assets/cameron-sena.webp","Cameron":"assets/cameron-sena.webp"};
 /* Better photos (Roman, Dec 26, 2026). One entry per approved file, from the
    checked portrait package: [height for each 1000 of width, then the real pixel
    widths of assets/photos-hd/<name>-320, -640, -960 and -hd.webp].
@@ -8903,6 +8905,7 @@ function applyBoard(d,failed){
       else if(f&&PHOTO_LOCAL[f])PHOTO_URLS[p.name]=PHOTO_BLOB[f]||PHOTO_PLACEHOLDER;
       else PHOTO_URLS[p.name]=(f&&PHOTO_BLOB[f])?PHOTO_BLOB[f]:u;
       if(f&&!changed)queuePhotoUpgrade(f);}});
+  Object.keys(PHOTO_OVERRIDES).forEach(function(n){PHOTO_URLS[n]=PHOTO_OVERRIDES[n];PHOTO_ALT[n]=PHOTO_OVERRIDES[n];});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
   var actualTeams=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
@@ -13130,6 +13133,8 @@ html:is([data-theme=tron],[data-theme=street],[data-theme=carbon])[data-layout=p
 
 /* Roman Dec 26 fixes */
 img.face[alt="Leo"]{object-position:50% 63%!important}
+/* Cameron Sena whole body pic, face at top (Roman, Dec 29, 2026) */
+img.face[alt="Cameron Sena"],img.face[alt="Cameron"],.ap-face[alt="Cameron Sena"],#celebrate .cphoto>img.full[alt="Cameron Sena"],#celebrate .cphoto>img.full[alt="Cameron"]{object-position:50% 6%!important}
 #celebrate .cphoto>img.full[alt="Railyn Fowler"]{object-position:center 38%!important}
 #celebrate .cphoto.cteam{background:radial-gradient(circle at 50% 45%,rgba(255,215,120,.22),rgba(0,0,0,.55) 70%)}
 #celebrate .cphoto.cteam img.medal{object-fit:contain!important;object-position:center!important;padding:6%;box-sizing:border-box;background:transparent!important}
@@ -14626,6 +14631,7 @@ html:not(:has(.cvs.playing)) #celebrate#celebrate#celebrate#celebrate#celebrate#
   box-shadow:none!important;clip-path:none!important;transform:none!important;margin:0!important;padding:0!important;z-index:0!important;
 }
 #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>img.full[alt^="Jackson"]{object-position:56% 24%!important}
+#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>img.full[alt="Cameron Sena"]{object-position:50% 0%!important}
 #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle:not(.is-total) .cphoto>:is(.medal,img.full[data-logo]){
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:16%!important;display:grid!important;place-items:center!important;object-fit:contain!important;clip-path:none!important;background:transparent!important;
