@@ -106,6 +106,25 @@ button{font:inherit;cursor:pointer;border:0}
 .heart[aria-pressed="true"]{color:#ff4d6d;border-color:#ff4d6d;background:rgba(255,77,109,.14)}
 .plays{color:rgba(254,252,232,.62);font-size:12px;margin-top:3px}
 .empty{color:rgba(254,252,232,.7);font-size:14px;line-height:1.5;padding:6px 2px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;
+  max-width:536px;margin:0 auto;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;
+  background:#052e16;border:1.5px solid rgba(61,255,143,.7);box-shadow:0 14px 34px rgba(0,0,0,.55);
+  transform:translateY(140%);transition:transform .28s ease;cursor:pointer}
+.toast.show{transform:translateY(0)}
+.toast.warn{background:#450a0a;border-color:rgba(255,99,71,.75)}
+.toast b{color:var(--gold-bright)}
+.toast .toast-x{float:right;margin-left:10px;opacity:.75;font-weight:800}
+button:active{transform:scale(.97)}
+.add.added{background:#15803d!important;opacity:1!important}
+.add.failed{background:#7f1d1d!important;opacity:1!important}
+.search-btn[disabled],.src[disabled]{opacity:.6}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.heart.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.35)}}
+.pos-chip{flex:0 0 auto;font-weight:800;color:#052e16;background:var(--gold-bright);
+  border-radius:99px;padding:3px 9px;font-size:12px}
 footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:1.6;padding-top:8px}
 </style>
 </head>
@@ -160,6 +179,7 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
     <div class="results" id="results"></div>
   </section>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>Queue only. Nobody can skip songs, pause or turn it up from here.<br>
   Keep it office clean. Roman Empire VTR</footer>
 </main>
@@ -189,6 +209,7 @@ function paintSource() {
 document.querySelectorAll(".src").forEach(function (b) {
   b.addEventListener("click", function () {
     pickSource = b.dataset.source; paintSource();
+    showToast("Source: <b>" + SRC[pickSource].label + "</b>. " + SRC[pickSource].note, "good");
     if (q.value.trim().length >= 2) search();
   });
 });
@@ -224,7 +245,7 @@ function fmtWait(ms) {
 function paintLimit() {
   var wait = limitWaitMs();
   document.querySelectorAll(".add").forEach(function (b) {
-    if (b.textContent === "Added" || b.textContent === "In line") return;
+    if (b.classList.contains("added") || b.classList.contains("failed")) return;
     b.disabled = wait > 0;
     b.textContent = wait > 0 ? fmtWait(wait) : "Add";
   });
@@ -247,29 +268,49 @@ function esc(s) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
+var toastTimer = null;
+function showToast(html, kind, sticky) {
+  var t = document.getElementById("toast");
+  t.className = "toast show " + (kind || "good");
+  t.innerHTML = '<span class="toast-x" aria-hidden="true">✕</span>' + html;
+  clearTimeout(toastTimer);
+  if (!sticky) toastTimer = setTimeout(function () { t.className = "toast"; }, 9000);
+}
+document.getElementById("toast").addEventListener("click", function () {
+  this.className = "toast"; clearTimeout(toastTimer);
+});
 function showMsg(html, kind) {
   msgEl.className = "msg show " + (kind || "good");
   msgEl.innerHTML = html;
+  showToast(html, kind, kind === "warn");
+}
+function etaText(pos) {
+  if (!pos) return "";
+  if (pos === 1) return " It is <b>next</b> after the current song, about 3 minutes.";
+  return " About <b>" + (pos * 3) + " minutes</b> until it plays.";
 }
 function statusText(req) {
   var song = "<b>" + esc(req.title) + "</b> by " + esc(req.artist);
   var srcLabel = SRC[req.pickSource] ? SRC[req.pickSource].label : null;
   if (req.status === "pending" || req.status === "held_no_device") {
-    return song + " is in line on " + (srcLabel || "Spotify") +
-      ". It queues when the office Spotify device is awake. Need it now? Add it from YouTube Music instead.";
+    var spos = req.position ? " Number <b>" + req.position + "</b> in the Spotify line." : "";
+    return "⏳ " + song + " is saved in the Spotify line." + spos +
+      " <b>Not playing yet:</b> the office Spotify device is asleep, so nothing plays until someone opens Spotify in the office." +
+      " Want it on the board now? Add the same song from <b>YouTube Music</b> above.";
   }
   if (req.status === "board_queued" || req.status === "queued") {
-    var pos = req.position ? " Number " + req.position + " in the QR line." : "";
-    return song + " is queued on the board" + (srcLabel ? " via " + srcLabel : "") + "." + pos +
-      (req.boardOnline ? " It plays when the office has a matching audio file."
-                       : " The board is offline. Your request stays in line.");
+    var pos = req.position ? " Number <b>" + req.position + "</b> in line." : "";
+    return "✅ " + song + " is in line on the board" + (srcLabel ? " via " + srcLabel : "") + "." + pos +
+      etaText(req.position) +
+      (req.boardOnline ? "" : " The board has not checked in lately, your spot is saved.");
   }
-  if (req.status === "played") return song + " played on the board.";
+  if (req.status === "played") return "🎵 " + song + " played on the board.";
   if (req.status === "not_found") return "Search did not find a match for " + song + ". Try another version.";
   if (req.status === "expired") return song + " waited too long and dropped off. Add it again if you still want it.";
   if (req.status === "failed" || req.status === "cancelled") return song + " did not play on the board. Try another version.";
   return song + " is in line. Checking the board...";
 }
+var lastStatusKey = "";
 function pollStatus(id, tries) {
   clearTimeout(pollTimer);
   if (tries <= 0) return;
@@ -278,8 +319,12 @@ function pollStatus(id, tries) {
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) return;
-        showMsg(statusText(d.request),
-                d.request.status === "not_found" ? "warn" : "good");
+        var key = d.request.status + ":" + (d.request.position || "");
+        if (key !== lastStatusKey) {
+          lastStatusKey = key;
+          showMsg(statusText(d.request),
+                  d.request.status === "not_found" ? "warn" : "good");
+        }
         loadNow();
         if (d.request.status === "pending" || d.request.status === "held_no_device" || d.request.status === "board_queued") {
           pollStatus(id, tries - 1);
@@ -297,34 +342,40 @@ function loadNow() {
       var note = document.getElementById("nowNote");
       var label = document.getElementById("nowLabel");
       label.textContent = "Office board";
-      if (d.boardOnline) {
+      if (d.nowPlaying && d.nowPlaying.title) {
+        label.textContent = "▶ Now playing";
+        title.textContent = d.nowPlaying.title;
+        artist.textContent = d.nowPlaying.artist || "";
+        note.textContent = d.boardOnline ? "Requests play in line order, then shuffle keeps it going."
+                                         : "Board has not checked in lately.";
+      } else if (d.boardOnline) {
         title.textContent = "Board is live";
         artist.textContent = "";
-        note.textContent = "Add a song request. Matching office files play next.";
+        note.textContent = "Add a song. Requests play in line order, then shuffle keeps it going.";
       } else {
         title.textContent = "Board has not checked in";
         artist.textContent = "";
         note.textContent = "You can still add requests. They wait for the office player.";
       }
       var rows = [];
-      (d.queue || []).forEach(function (t) {
-        rows.push({title: t.title, artist: t.artist, tag: "queued",
-                   cover: t.cover || null, youtubeId: t.youtubeId || null});
-      });
       (d.line || []).forEach(function (r) {
         rows.push({title: r.title, artist: r.artist,
-                   tag: "on board",
+                   tag: r.status === "board_queued" ? "on board" : "Spotify waiting",
                    cover: r.cover || null, youtubeId: r.youtubeId || null});
+      });
+      (d.queue || []).forEach(function (t) {
+        rows.push({title: t.title, artist: t.artist, tag: "Spotify queue",
+                   cover: t.cover || null, youtubeId: t.youtubeId || null});
       });
       var line = document.getElementById("line");
       if (!rows.length) { line.hidden = true; return; }
       line.hidden = false;
-      document.getElementById("lineRows").innerHTML = rows.slice(0, 12).map(function (r) {
+      document.getElementById("lineRows").innerHTML = rows.slice(0, 12).map(function (r, i) {
         var src = r.cover || (r.youtubeId
           ? "https://i.ytimg.com/vi/" + r.youtubeId + "/default.jpg" : null);
         var art = src ? '<img class="art" src="' + esc(src) +
           '" alt="" loading="lazy" onerror="this.remove()">' : '<span class="art">♪</span>';
-        return "<div>" + art + "<p>" + esc(r.title) + " <small>" + esc(r.artist || "") +
+        return "<div><span class=\"pos-chip\">" + (i + 1) + "</span>" + art + "<p>" + esc(r.title) + " <small>" + esc(r.artist || "") +
                "</small></p><span>" + esc(r.tag) + "</span></div>";
       }).join("");
     })
@@ -349,7 +400,7 @@ function unmuteMusicStore() {
 function addSong(song, btn) {
   if (limitWaitMs() > 0) { paintLimit(); return; }
   btn.disabled = true;
-  btn.textContent = "Adding";
+  btn.innerHTML = '<span class="spin"></span>Adding';
   fetch(API + "/request", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
@@ -364,13 +415,15 @@ function addSong(song, btn) {
       if (d.ok) {
         if (!d.duplicate) notePick();
         unmuteMusicStore();
-        btn.textContent = d.duplicate ? "In line" : "Added";
+        btn.className = "add added";
+        btn.textContent = (d.duplicate ? "In line" : "✓ Added") +
+          (d.request.position ? " #" + d.request.position : "");
         showMsg((d.duplicate ? "Already in line. " : "") + statusText(d.request), "good");
         loadNow(); loadMySongs();
-        pollStatus(d.request.id, 36);
+        lastStatusKey = d.request.status + ":" + (d.request.position || ""); pollStatus(d.request.id, 360);
       } else {
-        btn.disabled = false;
-        btn.textContent = "Add";
+        btn.className = "add failed"; btn.textContent = "✕ Failed";
+        setTimeout(function () { btn.disabled = false; btn.className = "add"; btn.textContent = "Add"; }, 1600);
         if (d.error === "rate_limited") {
           if (d.retryAfterSeconds) {
             try { localStorage.setItem("vtr-music-picks", JSON.stringify(
@@ -386,21 +439,25 @@ function addSong(song, btn) {
       }
     })
     .catch(function () {
-      btn.disabled = false;
-      btn.textContent = "Add";
+      btn.className = "add failed"; btn.textContent = "✕ Failed";
+      setTimeout(function () { btn.disabled = false; btn.className = "add"; btn.textContent = "Add"; }, 1600);
       showMsg("The music service did not answer. Try again in a minute.", "warn");
     });
 }
 function search() {
   var term = q.value.trim();
-  if (term.length < 2) return;
-  resultsEl.innerHTML = "";
-  showMsg("Searching...", "good");
+  if (term.length < 2) { showMsg("Type a song or artist first.", "warn"); q.focus(); return; }
+  var sb = document.getElementById("searchBtn");
+  sb.disabled = true; sb.innerHTML = '<span class="spin"></span>Searching';
+  resultsEl.innerHTML = '<p class="empty">Searching ' + SRC[pickSource].label + "…</p>";
+  msgEl.className = "msg";
   fetch(API + "/search?q=" + encodeURIComponent(term) + "&source=" + pickSource)
     .then(function (r) { return r.json().then(function (d) { return {code: r.status, d: d}; }); })
     .then(function (out) {
       var d = out.d;
+      sb.disabled = false; sb.textContent = "Search";
       msgEl.className = "msg";
+      resultsEl.innerHTML = "";
       if (d.error === "rate_limited") {
         showMsg("Searching a little too fast. Wait a few seconds and try again.", "warn");
         return;
@@ -429,7 +486,7 @@ function search() {
       });
       paintLimit();
     })
-    .catch(function () { showMsg("Search did not answer. Try again in a minute.", "warn"); });
+    .catch(function () { sb.disabled = false; sb.textContent = "Search"; resultsEl.innerHTML = ""; showMsg("Search did not answer. Try again in a minute.", "warn"); });
 }
 document.getElementById("searchBtn").addEventListener("click", search);
 q.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
@@ -502,39 +559,53 @@ function loadMySongs() {
     }).catch(function () {});
 }
 function toggleFav(e, btn) {
+  var was = e.favorite;
+  e.favorite = !was;
+  btn.textContent = e.favorite ? "♥" : "♡";
+  btn.setAttribute("aria-pressed", e.favorite ? "true" : "false");
+  btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+  showToast(e.favorite ? "♥ Favorited <b>" + esc(e.title) + "</b>. Shuffle weights it heavier."
+                       : "Removed <b>" + esc(e.title) + "</b> from favorites.", "good");
   btn.disabled = true;
   fetch(API + "/favorite", {method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({device: deviceId(), name: myName(),
-                          key: e.key, favorite: !e.favorite})})
+                          key: e.key, favorite: e.favorite})})
     .then(function (r) { return r.json(); })
     .then(function (d) {
       btn.disabled = false;
       if (d.ok) {
         myData = {history: d.history || [], favorites: d.favorites || []};
-        paintMySongs();
-      }
-    }).catch(function () { btn.disabled = false; });
+        if (myTab === "favorites") paintMySongs();
+      } else { e.favorite = was; btn.textContent = was ? "♥" : "♡";
+               showMsg("Favorite did not save. Try again.", "warn"); }
+    }).catch(function () { btn.disabled = false; e.favorite = was;
+               btn.textContent = was ? "♥" : "♡";
+               showMsg("Favorite did not save. Try again.", "warn"); });
 }
 function replay(e, btn) {
-  btn.disabled = true; btn.textContent = "Adding";
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Adding';
   fetch(API + "/replay", {method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({device: deviceId(), name: myName(), key: e.key})})
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d.ok) {
-        btn.textContent = d.duplicate ? "In line" : "Added";
+        btn.className = "add added";
+        btn.textContent = (d.duplicate ? "In line" : "✓ Added") +
+          (d.request.position ? " #" + d.request.position : "");
         unmuteMusicStore();
         showMsg((d.duplicate ? "Already in line. " : "") +
                 statusText(d.request), "good");
-        loadNow(); loadMySongs(); pollStatus(d.request.id, 36);
+        loadNow(); loadMySongs(); lastStatusKey = d.request.status + ":" + (d.request.position || ""); pollStatus(d.request.id, 360);
       } else {
-        btn.disabled = false; btn.textContent = "Replay";
+        btn.className = "add failed"; btn.textContent = "✕ Failed";
+        setTimeout(function () { btn.disabled = false; btn.className = "add"; btn.textContent = "Replay"; }, 1600);
         showMsg(d.message || "That replay did not go through.", "warn");
       }
     }).catch(function () {
-      btn.disabled = false; btn.textContent = "Replay";
+      btn.className = "add failed"; btn.textContent = "✕ Failed";
+      setTimeout(function () { btn.disabled = false; btn.className = "add"; btn.textContent = "Replay"; }, 1600);
       showMsg("The music service did not answer. Try again in a minute.", "warn");
     });
 }
