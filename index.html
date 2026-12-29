@@ -4068,6 +4068,20 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel:not(.mini)
 html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row button{min-height:40px!important;white-space:normal!important;line-height:1.15!important}
 
 </style>
+
+<style id="vtr-office-dj-style">
+#vtrMusicPanel [hidden]{display:none!important}
+#vtrMusicPanel #vtrDJControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#vtrMusicPanel #vtrDJControls button:first-child{background:linear-gradient(135deg,#f5d88b,#bd792c);color:#211509;border-color:#f5d88b;font-weight:900}
+#vtrMusicPanel #vtrLocalMatch{padding:10px;border:1px solid var(--th-line,#d9b35e);border-radius:12px;gap:8px;background:var(--th-panel-bg,#161d25)}
+#vtrMusicPanel #vtrLocalMatch select{width:100%;padding:10px;border-radius:8px;background:#fff;color:#111}
+#vtrMusicPanel #vtrLocalTime{font-variant-numeric:tabular-nums;font-size:11px;white-space:nowrap}
+#vtrMusicPanel #vtrMusicStatus{min-height:2.4em}
+#vtrMusicPanel :is(#vtrQueueList,#vtrSongList) li{min-height:42px}
+#vtrMusicPanel :is(#vtrQueueList,#vtrSongList) button{white-space:nowrap;min-height:36px;padding:5px 9px}
+#vtrMusicPanel .vm-art{background:linear-gradient(135deg,#cfa65f,#60441d);color:white}
+#vtrMusicPanel #vtrMusicTabs{display:grid;grid-template-columns:1fr 1fr}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div class="glowdrift"></div></div>
@@ -9581,41 +9595,40 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 <div id="vtrAudioDock">
   <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
   <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">⏯️ Music off</button>
-  <button type="button" id="vtrMusicBtn">🎵 Music Queue</button>
+  <button type="button" id="vtrMusicBtn" aria-expanded="false">🎵 Office DJ</button>
 </div>
 <div id="vtrMusicPanel" aria-label="Office music">
   <div class="vm-head">
-    <span class="vm-title">🎄 VTR OFFICE MUSIC</span>
+    <span class="vm-title">VTR OFFICE DJ</span>
     <button type="button" id="vtrMusicMin" title="Collapse the player" aria-label="Collapse the player">−</button>
   </div>
-  <!-- Audio only (Roman, Dec 18, 2026): the YouTube player stays a real
-       laid-out 320x180 frame so playback never stalls, but it is fully
-       transparent and untappable. Music is heard, video is never seen. -->
-  <div id="vtrPlayerWrap" aria-hidden="true"><div id="vtrPlayer"></div></div>
   <div class="vm-body">
-    <div id="vtrPanelQR"><div id="vtrPanelQRCode" aria-label="QR code to pick the next song"></div><div><b>Scan to pick the next song</b><span>No login. QR songs land in this queue.</span></div></div>
-    <div id="vtrMusicStatus">Saved songs cycle while sound is on. Fresh requests play first.</div>
-    <div class="vm-row">
-      <button type="button" id="vtrPlayChristmas">🎄 Christmas music</button>
-      <button type="button" id="vtrPlayPlaylist">▶ VTR playlist</button>
-      <button type="button" id="vtrPlayPause">Play / pause</button>
-      <button type="button" id="vtrSkip">Skip ⏭</button>
+    <div id="vtrPanelQR"><div id="vtrPanelQRCode" aria-label="QR code to request a song"></div><div><b>Request the next song</b><span>Tracks play when available in the office library.</span></div></div>
+    <div id="vtrMusicStatus" role="status" aria-live="polite">Ad-free local playback. Add office-licensed audio files.</div>
+    <div class="vm-row" id="vtrDJControls">
+      <button type="button" id="vtrLocalAdd">＋ Add files</button>
+      <input type="file" id="vtrLocalFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
+      <button type="button" id="vtrPlayPlaylist">▶ Play library</button>
+      <button type="button" id="vtrPlayChristmas" hidden style="display:none!important">Play library</button>
+      <button type="button" id="vtrPlayPause">▶ Play</button>
+      <button type="button" id="vtrSkip">Next ⏭</button>
     </div>
+    <div class="vm-row"><input type="range" id="vtrLocalProgress" min="0" max="1" value="0" aria-label="Playback position" disabled><span id="vtrLocalTime">0:00 / 0:00</span></div>
+    <div id="vtrLocalMatch" class="vm-row" hidden></div>
     <div class="vm-row">
       <span aria-hidden="true">🔊</span>
       <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
       <span id="vtrMusicVolPct" aria-live="polite">100%</span>
     </div>
-    <div class="vm-label">UP NEXT <span id="vtrFreshBadge"></span></div>
-    <ul id="vtrQueueList"></ul>
-    <div id="vtrMusicTabs" role="tablist" aria-label="Song lists">
-      <button type="button" role="tab" data-tab="office" aria-selected="true">Office Playlist</button>
-      <button type="button" role="tab" data-tab="christmas" aria-selected="false">Christmas</button>
-      <button type="button" role="tab" data-tab="vtr" aria-selected="false">VTR</button>
+    <div id="vtrMusicTabs" role="tablist" aria-label="Office DJ">
+      <button type="button" role="tab" data-tab="office" aria-selected="true">Requests</button>
+      <button type="button" role="tab" data-tab="local" aria-selected="false">My library</button>
     </div>
+    <div class="vm-label" id="vtrDJUpNext">UP NEXT <span id="vtrFreshBadge"></span></div>
+    <ul id="vtrQueueList"></ul>
     <div id="vtrListMeta"></div>
     <ul id="vtrSongList"></ul>
-    <div class="vm-note">Every song anyone adds is saved to the office playlist for good. A new song plays right away, then saved songs cycle on shuffle. Skip never deletes. Sale sounds duck the music.</div>
+    <div class="vm-note">Host: add audio files licensed for office playback once. They stay on this device. Requests without a matching file wait; no YouTube playback or ads. Sale sounds remain separate.</div>
   </div>
 </div>
 <!-- Now Playing toast (Roman, Dec 18, 2026): slides in bottom left
@@ -9944,1106 +9957,193 @@ document.addEventListener("pointerdown",function(e){
 },{capture:true});
 /* The dock Test button was removed (Roman, Dec 17, 2026). playSaleSound stays: the sound button and every sale celebration call it. */
 
-/* ---------- YouTube player, fresh requests and the office playlist ----------
-   The server library is the source of truth and songs never disappear.
-   Fresh human requests play first, in request order. When none are waiting
-   the saved office playlist cycles forever while sound is on.
-
-   Exact cycle rule, deterministic, no randomness:
-   - tasteScore comes from the server: 3*requests + 2*completions + plays
-     - 2*skips. Local counts are updated the moment something happens here,
-     so the next pick already knows about it.
-   - weight = 1 + 0.35*tasteScore, held between 0.3 and 5. A loved song
-     counts up to 5 times as much, a skipped song as little as 0.3.
-   - priority = hours since the song last played, times its weight. A song
-     that never played counts as 30 days waiting, so new saves get heard.
-   - Highest priority wins. Ties go to the higher tasteScore, then the
-     longer wait, then YouTube ID, so the same state always picks the same
-     song. The song that just played sits out one pick when any other
-     playable song exists, so nothing plays back to back. Unplayable songs
-     stay visible in the library, marked, and are skipped by the cycle.
-   In plain words: favorites come back sooner, skipped songs wait much
-   longer, everything playable comes around again. */
-var player=null,playerReady=false,apiLoading=false,apiReady=false,pendingSpec=null,initialSpec=null,currentSpec=null,mode="none",ytState=-1,duckTimer=null,ducked=false,retryKey="";
-/* Playback intent. intendedPlaying: we want sound coming out right now.
-   userPaused: a person paused on purpose, nothing may restart it except
-   a person pressing Play, Skip, a song, or a playlist. blocked: the
-   browser refused autoplay, the song is kept and Play is highlighted. */
-var intendedPlaying=false,userPaused=false,blocked=false,playerErrored=false,hasPlayedCurrent=false,pausedRetryDone=false,watchdogTimer=null,watchdogRetried=false;
-var fresh=[],library=[],playlists=null,currentSong=null,lastSongId="",musicDown=false;
-var playlistResume=null,playlistTrackId="",playlistLabel="",doneIds={},activeTab="office",playlistsAt=0;
-var seenFreshIds={},musicPollSeen=false,reloadStartDone=false;
+/* ---------- VTR Office DJ: native, ad-free playback; requests stay on the server ----------
+   Audio files are imported by the office host, kept in this browser's IndexedDB,
+   and never fetched from YouTube, uploaded, or copied to GitHub. QR results
+   are requests only; missing files remain in line and cannot start ads. */
+var panel=$("vtrMusicPanel"),statusEl=$("vtrMusicStatus"),vol=$("vtrMusicVol");
+var musicMuteBtn=$("musicMuteBtn"),localFiles=[],fresh=[],library=[],musicDown=false,activeTab="office";
+var localAudio=null,localURL=null,currentSong=null,localArmed=false,userPaused=true,blocked=false,ducked=false,duckTimer=null,watchdogTimer=null,playerReady=false,ytState=-1,mode="none";
+var intendedPlaying=false,failedFiles=new Set(),doneIds=new Set(),playedBag=[],pendingImportFor=null,dbPromise=null,pollInFlight=null,lastPlayedId="",panelTouched=false;
+var DB="vtr-office-audio-v2",HOST="vtr-office-host-v2",PAUSED="vtr-office-paused-v2";
+try{localArmed=localStorage.getItem(HOST)==="1";}catch(e){}
+var hostActivated=false;userPaused=!localArmed;try{if(localStorage.getItem(PAUSED)==="1")userPaused=true;}catch(e){}
+function setStatus(t){statusEl.textContent=t;statusEl.title=t;}
+function escA(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function validVideoId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{11}$/.test(id);}
-function validListId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(id);}
-var panel=$("vtrMusicPanel"),statusEl=$("vtrMusicStatus");
-/* Queue minimized by default (Roman, Dec 18, 2026): automatic starts
-   bring the player up as the mini strip, never the full panel. Only a
-   person's own tap on the Music Queue or collapse buttons counts as
-   opening it on purpose, and from then on playback keeps it as they
-   left it. */
-var panelTouched=false;
-function showPanelForPlayback(){
-  panel.classList.add("open");
-  if(!panelTouched)panel.classList.add("mini");
+function apiPost(path,body){return fetch(MUSIC_API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw Error("HTTP "+r.status);return r.json().catch(function(){return {ok:true};});});}
+function saveHost(){try{localStorage.setItem(HOST,localArmed?"1":"0");localStorage.setItem(PAUSED,userPaused?"1":"0");}catch(e){}}
+function norm(v){return String(v||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/\b(official\s+(?:music\s+)?(?:video|audio)|lyrics?|visualizer)\b/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function fileTitle(name){return String(name||"Track").replace(/\.[a-z0-9]{2,6}$/i,"").replace(/_/g," ");}
+function findLocal(req){
+  if(!req)return null;
+  var key=req.id||req.youtubeId, match=localFiles.find(function(f){return (f.links||[]).includes(key)&&!failedFiles.has(f.id);});
+  if(match)return match;
+  var opts=[norm(req.title),norm(req.artist+" "+req.title),norm(req.title+" "+req.artist)].filter(Boolean);
+  return localFiles.find(function(f){return !failedFiles.has(f.id)&&opts.includes(norm(f.title));})||null;
 }
-function setStatus(s){statusEl.textContent=s;statusEl.title=s;}
-function escA(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function numA(v){return Number.isFinite(+v)?+v:0;}
-function songTitle(s){return (s&&(s.title||""))||("YouTube video "+((s&&(s.youtubeId||s.id))||""));}
-function apiPost(path,body){
-  return fetch(MUSIC_API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json().catch(function(){return {ok:true};});});
+function makeKey(f){return f.name+"|"+f.size+"|"+f.lastModified;}
+function audioFile(f){return f&&f.size>0&&(f.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm|aif|aiff)$/i.test(f.name));}
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise(function(resolve,reject){
+    if(!window.indexedDB){reject(Error("Storage unavailable"));return;}
+    var r=indexedDB.open(DB,1);
+    r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains("tracks"))r.result.createObjectStore("tracks",{keyPath:"id"});};
+    r.onsuccess=function(){resolve(r.result);};r.onerror=function(){reject(r.error);};r.onblocked=function(){reject(Error("Storage blocked"));};
+  });return dbPromise;
 }
-function freshWaiting(){
-  return fresh.filter(function(r){return !currentSong||r.requestId!==currentSong.requestId;});
+function dbRequest(mode,fn){return openDB().then(function(db){return new Promise(function(resolve,reject){
+  var tx=db.transaction("tracks",mode),r=fn(tx.objectStore("tracks"));tx.oncomplete=function(){resolve(r.result);};tx.onerror=function(){reject(tx.error||r.error);};tx.onabort=function(){reject(tx.error||Error("Storage write aborted"));};
+});});}
+function persist(f){return dbRequest("readwrite",function(s){return s.put(f);}).catch(function(){setStatus("Track is available this session. Browser storage is full or unavailable; re-import after refresh.");return false;});}
+function restoreFiles(){return dbRequest("readonly",function(s){return s.getAll();}).then(function(rows){rows.forEach(function(f){if(f&&f.blob instanceof Blob&&!localFiles.some(function(x){return x.id===f.id;}))localFiles.push(f);});paintMusic();if(!localFiles.length)setStatus("Add office-licensed audio files on this device. No YouTube ads, no automatic streaming.");else{setStatus("Ready · "+localFiles.length+" saved tracks. Tap Play library.");if(hostActivated&&!userPaused&&!state.musicMuted&&!localAudio)advance();}}).catch(function(){paintMusic();setStatus("Add office-licensed audio files. Browser storage is unavailable; files stay in this session.");});}
+function freshWaiting(){return fresh.filter(function(r){return !doneIds.has(r.requestId)&&(!currentSong||currentSong.requestId!==r.requestId);});}
+function clearAudio(){
+  var a=localAudio;localAudio=null;playerReady=false;ytState=-1;
+  if(a){try{a.pause();a.removeAttribute("src");a.load();}catch(e){}}
+  if(localURL){URL.revokeObjectURL(localURL);localURL=null;}
 }
-function librarySong(id){return library.filter(function(s){return s.youtubeId===id;})[0]||null;}
-function tasteOf(s){
-  if(s.tasteScore!=null&&!s._localTaste)return numA(s.tasteScore);
-  return 3*numA(s.requestCount)+2*numA(s.completionCount)+numA(s.playCount)-2*numA(s.skipCount);
+function applyMusicLevel(){if(localAudio){try{localAudio.volume=Math.max(0,Math.min(1,(ducked?Math.min(12,state.volume):state.volume)/100));localAudio.muted=!!state.musicMuted;}catch(e){}}}
+function setMusicMuted(b){state.musicMuted=!!b;save();paintMusicMute();applyMusicLevel();if(state.musicMuted&&localAudio&&!localAudio.paused)localAudio.pause();else if(!state.musicMuted&&localArmed&&!userPaused&&hostActivated)resumeIntended();}
+function setMusicVolume(v){state.volume=Math.max(0,Math.min(100,Number(v)||0));state.volumeFullV2=true;state.volumeFullV3=true;save();vol.value=state.volume;paintVolPct();applyMusicLevel();}
+function paintVolPct(){$("vtrMusicVolPct").textContent=state.volume+"%";}
+function paintMusicMute(){musicMuteBtn.textContent=state.musicMuted?"⏯️ Music off":"⏯️ Music on";musicMuteBtn.setAttribute("aria-pressed",String(state.musicMuted));}
+function paintPlayBtn(){var b=$("vtrPlayPause");b.textContent=localAudio&&!localAudio.paused&&!blocked?"⏸ Pause":"▶ Play";b.classList.toggle("needs-click",blocked);}
+function paintMusicMin(){
+  var open=panel.classList.contains("open"),mini=panel.classList.contains("mini");
+  $("vtrMusicBtn").textContent=open&&!mini?"🎵 Hide DJ":"🎵 Office DJ";
+  $("vtrMusicBtn").setAttribute("aria-expanded",String(open&&!mini));
+  $("vtrMusicMin").textContent=mini?"+":"−";$("vtrMusicMin").title=mini?"Expand player":"Collapse player";$("vtrMusicMin").setAttribute("aria-label",$("vtrMusicMin").title);
 }
-function cycleWeight(s){return Math.max(.3,Math.min(5,1+.35*tasteOf(s)));}
-function songTime(v){
-  /* Mini service stores epoch seconds. Tests and older rows may be ISO. */
-  if(typeof v==="number"&&Number.isFinite(v))return v<1e12?v*1000:v;
-  var t=v?Date.parse(v):NaN;return Number.isFinite(t)?t:0;
-}
-function waitHours(s,now){
-  var t=songTime(s.lastPlayedAt)||NaN;
-  if(!Number.isFinite(t))return 24*30; /* never played: 30 days waiting */
-  return Math.max(0,(now-t)/3600000);
-}
-function cyclePriority(s,now){return waitHours(s,now)*cycleWeight(s);}
-function playableLibrary(){return library.filter(function(s){return validVideoId(s.youtubeId)&&!s.unplayable;});}
-/* Office cycle order (Roman, Dec 18, 2026): SHUFFLE. The saved
-   songs play from a shuffled bag, so the board does not start on the
-   same song every launch and no song repeats until the whole pool
-   has cycled. When the bag empties it reshuffles, never opening with
-   the song that just played. This replaces the Dec 16 deterministic
-   priority rule below (kept only because older test tooling imports
-   it), which kept opening on the same song. Fresh requests still
-   jump the line in arrival order, and a tap on a song plays it now. */
-var cycleBag=[];
-function refillCycleBag(excludeId){
-  var ids=playableLibrary().map(function(s){return s.youtubeId;});
-  for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ids[i];ids[i]=ids[j];ids[j]=t;}
-  if(ids.length>1&&excludeId&&ids[0]===excludeId)ids.push(ids.shift());
-  cycleBag=ids;
-}
-function pickCycleSong(excludeId){
-  cycleBag=cycleBag.filter(function(id){var s=librarySong(id);return s&&validVideoId(s.youtubeId)&&!s.unplayable;});
-  if(!cycleBag.length)refillCycleBag(excludeId);
-  if(!cycleBag.length)return null;
-  var id=cycleBag.shift();
-  if(id===excludeId&&cycleBag.length){cycleBag.push(id);id=cycleBag.shift();}
-  return librarySong(id);
-}
-/* The reload opener (Dec 18, 2026): only a song somebody just
-   requested earns the first slot, newest first. With nothing fresh
-   waiting, the opener comes from the shuffle bag like everything
-   else, so a plain relaunch never starts on the same song twice.
-   This replaces the Dec 16 last-added-library opener rule. */
-function firstFreshSong(){
-  var waiting=freshWaiting().filter(function(r){var s=librarySong(r.id);return !s||!s.unplayable;});
-  if(!waiting.length)return null;
-  return waiting.slice().sort(function(a,b){return (songTime(b.createdAt)-songTime(a.createdAt))||(waiting.indexOf(b)-waiting.indexOf(a));})[0];
-}
-function lastAddedSong(){
-  /* Roman Dec 16, 2026: a reload starts with the last song someone
-     added, never the same deterministic cycle opener. Server truth:
-     newest waiting fresh request by createdAt, else newest playable
-     library song by lastRequestedAt (QR, manual and listed adds all
-     stamp it). Unplayable songs never open the board. */
-  var waiting=freshWaiting().filter(function(r){var s=librarySong(r.id);return !s||!s.unplayable;});
-  if(waiting.length)return waiting.slice().sort(function(a,b){
-    return (songTime(b.createdAt)-songTime(a.createdAt))||waiting.indexOf(b)-waiting.indexOf(a);})[0];
-  var pool=playableLibrary();if(!pool.length)return null;
-  var s=pool.slice().sort(function(a,b){
-    return (songTime(b.lastRequestedAt||b.firstAddedAt)-songTime(a.lastRequestedAt||a.firstAddedAt))||
-      String(a.youtubeId).localeCompare(String(b.youtubeId));})[0];
-  return {id:s.youtubeId,youtubeId:s.youtubeId,title:songTitle(s),artist:s.artist||""};
-}
-function touchLibrary(id,fn){
-  var s=librarySong(id);
-  if(!s){s={youtubeId:id,title:"",artist:"",requestCount:0,playCount:0,completionCount:0,skipCount:0,lastPlayedAt:null,unplayable:false};library.push(s);}
-  fn(s);s._localTaste=true;s.tasteScore=tasteOf(s);return s;
-}
-/* ---------- music UI ---------- */
-function paintTabs(){
-  var counts={office:library.length,
-    christmas:playlists&&playlists.christmas?numA(playlists.christmas.count):null,
-    vtr:playlists&&playlists.vtr?numA(playlists.vtr.count):null};
-  var labels={office:"Office Playlist",christmas:"Christmas",vtr:"VTR"};
-  document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){
-    var k=b.dataset.tab;
-    b.setAttribute("aria-selected",k===activeTab?"true":"false");
-    b.textContent=labels[k]+(counts[k]==null?"":" ("+counts[k]+")");
-  });
-}
-function playlistMeta(p){
-  if(!p)return "List not loaded yet.";
-  var bits=[numA(p.count)+" songs"];
-  if(p.returned!=null&&numA(p.returned)!==numA(p.count))bits.push(numA(p.returned)+" shown");
-  if(p.partial)bits.push("partial list");
-  if(p.stale)bits.push("stale");
-  if(p.fetchedAt){var d=new Date(p.fetchedAt);if(!isNaN(d))bits.push("fetched "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}));}
-  if(p.error)bits.push("error: "+p.error);
-  return bits.join(" · ");
-}
-function paintSongList(){
-  paintTabs();
-  var ul=$("vtrSongList"),meta=$("vtrListMeta");
-  if(activeTab==="office"){
-    meta.textContent=musicDown?"Music service is down. The board is fine, retrying every 5 seconds."
-      :library.length+" saved songs. Songs never disappear. Saved songs play on shuffle.";
-    if(!library.length){ul.innerHTML='<li class="vm-empty">No saved songs yet. Scan the QR or pick from a YouTube list.</li>';return;}
-    var next=freshWaiting()[0]||null;
-    var cycleNext=next?null:pickCycleSong(currentSong?currentSong.id:lastSongId);
-    ul.innerHTML=library.slice().sort(function(a,b){
-      return (tasteOf(b)-tasteOf(a))||(numA(b.requestCount)-numA(a.requestCount))||songTitle(a).localeCompare(songTitle(b));
-    }).map(function(s){
-      var now=currentSong&&currentSong.id===s.youtubeId;
-      var up=(next&&next.id===s.youtubeId)||(cycleNext&&cycleNext.youtubeId===s.youtubeId);
-      return '<li class="'+(now?"vm-now ":"")+(s.unplayable?"vm-dead":"")+'">'+artTile(queueArt(s))+'<span class="vm-song"><b>'+escA(songTitle(s))+'</b><span>'+
-        escA([s.artist,now?"playing now":up?"up next":"",s.unplayable?"":""].filter(Boolean).join(" · "))+
-        (s.unplayable?' <em class="vm-dead-tag">unplayable here</em>':"")+'</span></span>'+
-        '<span class="vm-counts"><b>'+numA(s.requestCount)+'</b> req<br><b>'+numA(s.playCount)+'</b> plays'+
-        (numA(s.skipCount)?"<br>"+numA(s.skipCount)+" skips":"")+'</span>'+
-        (s.unplayable?"":'<button type="button" data-request="'+escA(s.youtubeId)+'" title="Request this song">▶</button>')+'</li>';
-    }).join("");
-    ul.querySelectorAll("[data-request]").forEach(function(b){b.addEventListener("click",function(){
-      var s=librarySong(b.dataset.request);
-      if(s)addSong({youtubeId:s.youtubeId,title:s.title||undefined,artist:s.artist||undefined,source:"manual",fresh:true});
-    });});
-    return;
-  }
-  var p=playlists?playlists[activeTab]:null;
-  meta.textContent=playlistMeta(p);
-  var songs=p&&Array.isArray(p.songs)?p.songs:[];
-  if(!songs.length){
-    ul.innerHTML='<li class="vm-empty">'+escA(p&&p.error?"This YouTube list could not be loaded. The playlist play button above still works.":"Loading the YouTube list…")+'</li>';
-    return;
-  }
-  ul.innerHTML=songs.map(function(s,i){
-    return '<li>'+artTile(queueArt(s))+'<span class="vm-song"><b>'+escA(songTitle(s))+'</b>'+(s.artist?'<span>'+escA(s.artist)+'</span>':"")+'</span>'+
-      '<button type="button" data-listed="'+i+'" title="Save it and play it in line">▶</button></li>';
-  }).join("");
-  ul.querySelectorAll("[data-listed]").forEach(function(b){b.addEventListener("click",function(){
-    var s=songs[Number(b.dataset.listed)];
-    if(s)addSong({youtubeId:s.youtubeId,title:s.title||undefined,artist:s.artist||undefined,source:"playlist",fresh:true});
-  });});
-}
-/* Song row art (Roman, Dec 18, 2026): the artwork the service
-   holds for the song when it sent one, else the YouTube video
-   thumbnail. A tile with a note sits underneath either way, so a
-   missing or failed image leaves a neat square, never a broken row.
-   Started on the queue rows; Roman extended it the same evening to
-   every song row in the panel, library and playlist tabs alike. */
-function queueArt(it){
-  if(it&&it.cover)return it.cover;
-  var id=it&&(it.youtubeId||it.id);
-  return validVideoId(id)?"https://i.ytimg.com/vi/"+id+"/default.jpg":null;
-}
-function artTile(src){
-  return '<span class="vm-art">♪'+(src?'<img src="'+escA(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>';
-}
+function showPanelForPlayback(){panel.classList.add("open");if(!panelTouched)panel.classList.add("mini");}
+function shrinkPanel(){if(localAudio&&!localAudio.paused)panel.classList.add("mini");else panel.classList.remove("open");}
+function panelState(){return !panel.classList.contains("open")?"closed":panel.classList.contains("mini")?"mini":"open";}
+function setPanel(m){panel.classList.toggle("open",m!=="closed");panel.classList.toggle("mini",m==="mini");paintMusicMin();}
+function pubPanel(){if(window.__vtrControlPublish)window.__vtrControlPublish({panel:panelState()});}
+function art(){return '<span class="vm-art" aria-hidden="true">♪</span>';}
 function paintQueue(){
-  var ul=$("vtrQueueList"),waiting=freshWaiting();
-  var badge=$("vtrFreshBadge");
-  badge.textContent=waiting.length+" fresh waiting";
-  badge.classList.toggle("on",waiting.length>0);
-  var rows=waiting.map(function(it,i){
-    return '<li><span>'+(i+1)+'.</span>'+artTile(queueArt(it))+'<span class="vm-qtitle" title="'+escA(it.title)+'">'+escA(it.title)+'</span>'+
-      '<span class="vm-kind">FRESH</span><button type="button" data-remove="'+escA(it.requestId)+'" title="Remove from up next. The song stays saved.">✕</button></li>';
-  });
-  var cycle=pickCycleSong(currentSong?currentSong.id:lastSongId);
-  if(cycle&&!waiting.some(function(r){return r.id===cycle.youtubeId;}))
-    rows.push('<li><span>↻</span>'+artTile(queueArt(cycle))+'<span class="vm-qtitle" title="'+escA(songTitle(cycle))+'">'+escA(songTitle(cycle))+'</span><span class="vm-kind">CYCLE</span></li>');
-  ul.innerHTML=rows.length?rows.join("")
-    :'<li id="vtrQueueEmpty" style="background:none;border:0;padding-left:2px">'+
-      (musicDown?"Music service is down. Retrying.":"Nothing waiting. Saved songs cycle here.")+'</li>';
-  ul.querySelectorAll("[data-remove]").forEach(function(b){b.addEventListener("click",function(){
-    var id=b.dataset.remove;
-    /* Out of up next only. The song stays in the office playlist. */
-    doneIds[id]=true;fresh=fresh.filter(function(r){return r.requestId!==id;});
-    apiPost("/board/done",{id:id,accounted:true,removed:true}).catch(function(){});
-    paintMusic();
-  });});
+  var waiting=freshWaiting(),ul=$("vtrQueueList");
+  $("vtrFreshBadge").textContent=waiting.length+(waiting.length===1?" request":" requests");
+  $("vtrFreshBadge").classList.toggle("on",waiting.length>0);
+  ul.innerHTML=waiting.length?waiting.map(function(r,i){
+    var f=findLocal(r),id=escA(r.requestId);
+    return '<li style="flex-wrap:wrap"><span>'+(i+1)+'.</span>'+art()+'<span class="vm-qtitle" title="'+escA(r.title)+'">'+escA(r.title)+'</span><span class="vm-kind">'+(f?"READY":"NEEDS FILE")+'</span>'+
+      (f?'<button type="button" data-play-request="'+id+'">Play</button>':'<button type="button" data-match="'+id+'">Match</button>')+
+      '<button type="button" data-remove="'+id+'" aria-label="Remove request">✕</button></li>';
+  }).join(""):'<li id="vtrQueueEmpty" style="background:none;border:0">'+(musicDown?"Request service unavailable. Local playback still works.":"No requests waiting.")+'</li>';
+  ul.querySelectorAll("[data-play-request]").forEach(function(b){b.onclick=function(){var r=freshWaiting().find(function(x){return String(x.requestId)===b.dataset.playRequest;});if(r)startTrack(findLocal(r),r,true);};});
+  ul.querySelectorAll("[data-match]").forEach(function(b){b.onclick=function(){var r=freshWaiting().find(function(x){return String(x.requestId)===b.dataset.match;});if(!r)return;showMatch(r);};});
+  ul.querySelectorAll("[data-remove]").forEach(function(b){b.onclick=function(){var r=freshWaiting().find(function(x){return String(x.requestId)===b.dataset.remove;});if(!r)return;doneIds.add(r.requestId);apiPost("/board/done",{id:r.requestId,accounted:true,removed:true}).catch(function(){doneIds.delete(r.requestId);setStatus("Request could not be removed. Try again.");paintMusic();});paintMusic();};});
 }
-function paintMusic(){paintQueue();paintSongList();}
-function specKey(spec){return spec?spec.type+":"+spec.id+":"+(spec.index||0):"";}
-function paintPlayBtn(){
-  var b=$("vtrPlayPause");if(!b)return;
-  if(blocked){b.textContent="▶ Play";b.classList.add("needs-click");}
-  else if(userPaused){b.textContent="▶ Play";b.classList.remove("needs-click");}
-  else{b.textContent="Play / pause";b.classList.remove("needs-click");}
+function showMatch(req){
+  var zone=$("vtrLocalMatch");zone.hidden=false;zone.replaceChildren();
+  var title=document.createElement("div");title.textContent="Match a file for "+req.title;zone.append(title);
+  var select=document.createElement("select");select.setAttribute("aria-label","Choose saved audio file");
+  var blank=document.createElement("option");blank.value="";blank.textContent="Choose a saved track";select.append(blank);
+  localFiles.forEach(function(f){var o=document.createElement("option");o.value=f.id;o.textContent=f.title;select.append(o);});
+  var btn=document.createElement("button");btn.textContent="Match & play";btn.type="button";btn.onclick=function(){var f=localFiles.find(function(x){return x.id===select.value;});if(!f){setStatus("Choose a saved file or import one.");return;}linkTrack(f,req);zone.hidden=true;startTrack(f,req,true);};
+  var add=document.createElement("button");add.type="button";add.textContent="Import matching file";add.onclick=function(){pendingImportFor=req;$("vtrLocalFiles").click();};
+  var cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=function(){zone.hidden=true;pendingImportFor=null;};
+  zone.append(select,btn,add,cancel);
 }
-function tryPlay(){
-  if(!playerReady||!player||!intendedPlaying||userPaused||muted||blocked)return false;
-  try{player.playVideo();return true;}catch(e){return false;}
+function linkTrack(f,r){if(!f||!r)return;f.links=Array.from(new Set((f.links||[]).concat(r.id)));failedFiles.delete(f.id);persist(f);paintMusic();}
+function paintSongList(){
+  var ul=$("vtrSongList"),m=$("vtrListMeta");m.textContent=localFiles.length+" files on this device · no ads";
+  ul.innerHTML=localFiles.length?localFiles.map(function(f){var playing=currentSong&&currentSong.fileId===f.id;return '<li>'+art()+'<span class="vm-qtitle" title="'+escA(f.title)+'">'+escA(f.title)+'</span>'+(playing?'<span class="vm-kind">NOW</span>':failedFiles.has(f.id)?'<span class="vm-kind">FAILED</span>':'')+'<button type="button" data-local-play="'+escA(f.id)+'">▶</button><button type="button" data-local-remove="'+escA(f.id)+'" aria-label="Remove local file">✕</button></li>';}).join(""):'<li class="vm-empty">No tracks yet. Add audio files you are authorized to play in the office.</li>';
+  ul.querySelectorAll("[data-local-play]").forEach(function(b){b.onclick=function(){var f=localFiles.find(function(x){return x.id===b.dataset.localPlay;});if(f){failedFiles.delete(f.id);startTrack(f,null,true);}};});
+  ul.querySelectorAll("[data-local-remove]").forEach(function(b){b.onclick=function(){var f=localFiles.find(function(x){return x.id===b.dataset.localRemove;});if(!f)return;if(!window.confirm("Remove "+f.title+" from this device's music library?"))return;localFiles=localFiles.filter(function(x){return x.id!==f.id;});playedBag=playedBag.filter(function(x){return x!==f.id;});dbRequest("readwrite",function(s){return s.delete(f.id);}).catch(function(){setStatus("Storage could not be updated. The file may return after refresh.");});if(currentSong&&currentSong.fileId===f.id){clearAudio();currentSong=null;advance();}paintMusic();};});
 }
-function showBlocked(){
-  /* Autoplay refused. Keep the song exactly where it is, never mark a
-     request done or failed, and give one obvious tap that will work. */
-  blocked=true;clearTimeout(watchdogTimer);
-  panel.classList.add("open");panel.classList.remove("mini");
-  setStatus("⏸ Browser blocked autoplay. Song kept. Tap ▶ Play.");
-  paintPlayBtn();
-}
-function watchdogCheck(){
-  watchdogTimer=null;
-  if(!intendedPlaying||userPaused||muted||blocked||!playerReady||!player)return;
-  try{if(player.getPlayerState)ytState=player.getPlayerState();}catch(e){}
-  if(ytState===1||ytState===3||ytState===0)return;
-  if(!watchdogRetried){
-    watchdogRetried=true;
-    try{player.playVideo();}catch(e){}
-    watchdogTimer=setTimeout(watchdogCheck,3500);
-    return;
-  }
-  showBlocked();
-}
-function armWatchdog(){
-  clearTimeout(watchdogTimer);watchdogTimer=null;
-  if(!intendedPlaying||userPaused||muted||blocked||!playerReady)return;
-  watchdogTimer=setTimeout(watchdogCheck,4500);
-}
-function beginAttempt(){
-  intendedPlaying=true;userPaused=false;blocked=false;playerErrored=false;
-  hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
-  paintPlayBtn();
-}
-function ensureIframeAllow(){
-  var f=null;
-  try{if(player&&player.getIframe)f=player.getIframe();}catch(e){}
-  if(!f){var w=$("vtrPlayerWrap");f=w?w.querySelector("iframe"):null;}
-  if(!f)return;
-  var allow=f.getAttribute("allow")||"";
-  ["autoplay","encrypted-media","picture-in-picture"].forEach(function(a){
-    if(allow.indexOf(a)<0)allow+=(allow?"; ":"")+a;
-  });
-  f.setAttribute("allow",allow);
-}
-function applySpec(spec){
-  if(!playerReady||!player||!spec)return;
-  if(spec.type==="video"&&validVideoId(spec.id))player.loadVideoById({videoId:spec.id});
-  else if(spec.type==="playlist"&&validListId(spec.id)){
-    var o={list:spec.id,listType:"playlist"};
-    if(spec.index!=null)o.index=spec.index;
-    player.loadPlaylist(o);
-  }
-  else return;
-  currentSpec=spec;playerErrored=false;hasPlayedCurrent=false;pausedRetryDone=false;watchdogRetried=false;
-  applyMusicLevel();
-  tryPlay();
-  armWatchdog();
-}
-function createPlayer(){
-  if(player||!apiReady||!pendingSpec)return;
-  var first=pendingSpec;
-  var vars={autoplay:1,playsinline:1,rel:0,enablejsapi:1};
-  if(state.musicMuted)vars.mute=1; /* music off: start truly muted so autoplay is allowed and the song still starts by itself */
-  if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
-  var opts={width:640,height:360,playerVars:vars,
-    events:{onReady:function(e){
-        playerReady=true;ensureIframeAllow();
-        try{if(state.musicMuted)e.target.mute();else{e.target.unMute();e.target.setVolume(effVol(ducked?Math.min(12,state.volume):state.volume));}}catch(x){}
-        var a=pendingSpec;pendingSpec=null;
-        if(a&&specKey(a)!==specKey(initialSpec))applySpec(a);
-        else{currentSpec=initialSpec;tryPlay();armWatchdog();}
-      },
-      onStateChange:onYTState,onError:onYTError}};
-  if(first.type==="video"&&validVideoId(first.id))opts.videoId=first.id;
-  else if(first.type==="playlist"&&validListId(first.id)){vars.listType="playlist";vars.list=first.id;if(first.index!=null)vars.index=first.index;}
-  else return;
-  initialSpec=first;
-  player=new YT.Player("vtrPlayer",opts);
-  ensureIframeAllow();
-}
-function preloadYouTubeAPI(){
-  if(window.YT&&window.YT.Player){apiReady=true;return;}
-  if(apiLoading)return;
-  apiLoading=true;
-  var prev=window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady=function(){
-    if(prev)try{prev();}catch(e){}
-    apiReady=true;apiLoading=false;
-    createPlayer();
-  };
-  var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";
-  sc.onerror=function(){apiLoading=false;setStatus("YouTube did not load. Check the office internet, then reopen Music.");};
-  document.head.appendChild(sc);
-}
-function loadAPI(spec){
-  /* Never create a YouTube player with no video or playlist. */
-  if(spec){pendingSpec=spec;currentSpec=spec;}
-  if(playerReady){var a=pendingSpec;pendingSpec=null;applySpec(a);return;}
-  if(!pendingSpec)return;
-  if(player)return;
-  if(apiReady)createPlayer();
-  else preloadYouTubeAPI();
-}
-/* ---------- shared playback (Dec 18, 2026) ----------
-   Every screen on the link plays the same song at the same spot.
-   A local clock stamps each track start; starts, pauses and
-   resumes publish the stamp to the control hub, and every other
-   screen loads or aligns the same track from it. Position comes
-   from the stamps, never from polling the player, so screens sit
-   within a couple of seconds of each other. A song this screen
-   adopted from the hub never re-publishes its own start. */
-var playClock=null; /* {id, base (seconds at stamp), since (ms), playing} */
-var pendingPauseSeek=null; /* {id, pos}: an adopted paused state to land on */
-function playPosNow(){
-  if(!playClock)return 0;
-  return playClock.playing
-    ?Math.max(0,playClock.base+(Date.now()-playClock.since)/1000)
-    :playClock.base;
-}
-function currentTrackId(){
-  if(mode==="queue"&&currentSong)return currentSong.id;
-  if(mode==="playlist")return playlistTrackId||null;
-  return null;
-}
-function pubPlayback(){
-  if(!playClock||!window.__vtrControlPublish)return;
-  var pos=playPosNow();
-  window.__vtrControlPublish({playback:{id:playClock.id,playing:playClock.playing,
-    at:Date.now()-Math.round(pos*1000),pos:Math.round(pos*10)/10}});
-}
-function noteTrackStart(id,publish,keepPos){
-  if(keepPos&&playClock&&playClock.id===id){
-    playClock.playing=true;playClock.since=Date.now();
-    if(playClock.base>3&&playerReady&&player&&player.seekTo){
-      try{player.seekTo(playClock.base,true);}catch(x){}
-    }
-  }else{
-    playClock={id:id,base:0,since:Date.now(),playing:true};
-  }
-  if(publish)pubPlayback();
-  npDetect(id,playClock?playClock.since-Math.round(playClock.base*1000):0,true);
-}
-/* Adopt the hub's playback if the hub has one. Used where this
-   screen would otherwise start a song of its own from idle, so a
-   screen that joins late joins the office song instead of
-   starting a different one. */
-function adoptHubPlayback(){
-  var C=window.__vtrControl;
-  if(!C||!C.playback)return false;
-  var pb=C.playback();
-  if(!pb||!pb.id)return false;
-  applyPlayback(pb);
-  return true;
-}
-function applyPlayback(pb){
-  if(!pb||!validVideoId(pb.id))return;
-  npDetect(pb.id,numA(pb.at),!!pb.playing);
-  var hubPos=pb.playing
-    ?Math.max(0,(Date.now()-numA(pb.at))/1000)
-    :(typeof pb.pos==="number"?pb.pos:0);
-  if(currentTrackId()!==pb.id){
-    if(!pb.playing)pendingPauseSeek={id:pb.id,pos:hubPos};
-    playSong({id:pb.id,youtubeId:pb.id,title:"Shared song",artist:"",hubAdopted:true},"cycle");
-    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:!!pb.playing};
-    return;
-  }
-  /* Same track: match play or pause, then align the position. */
-  if(pb.playing&&playClock&&!playClock.playing){
-    userPaused=false;blocked=false;intendedPlaying=true;
-    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:true};
-    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
-    else if(mode==="queue"&&currentSong)loadAPI({type:"video",id:currentSong.id});
-    paintPlayBtn();
-  }
-  else if(!pb.playing&&playClock&&playClock.playing){
-    userPaused=true;intendedPlaying=false;
-    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:false};
-    clearTimeout(watchdogTimer);watchdogTimer=null;
-    if(playerReady)try{player.pauseVideo();}catch(x){}
-    paintPlayBtn();
-  }
-  else if(pb.playing&&Math.abs(hubPos-playPosNow())>3){
-    playClock={id:pb.id,base:hubPos,since:Date.now(),playing:true};
-    if(playerReady&&player&&player.seekTo)try{player.seekTo(hubPos,true);}catch(x){}
-  }
-  else if(!pb.playing&&typeof pb.pos==="number"&&Math.abs(pb.pos-playPosNow())>2){
-    playClock={id:pb.id,base:pb.pos,since:Date.now(),playing:false};
-    if(playerReady&&player&&player.seekTo)try{player.seekTo(pb.pos,true);}catch(x){}
+function paintMusic(){paintQueue();paintSongList();paintPlayBtn();}
+function paintProgress(){var a=localAudio,elapsed=a?Math.max(0,Math.floor(a.currentTime||0)):0,dur=a&&Number.isFinite(a.duration)?Math.floor(a.duration):0;var fmt=function(x){return Math.floor(x/60)+":"+String(x%60).padStart(2,"0");};$("vtrLocalTime").textContent=fmt(elapsed)+" / "+fmt(dur);$("vtrLocalProgress").max=dur||1;$("vtrLocalProgress").value=Math.min(elapsed,dur);$("vtrLocalProgress").disabled=!(dur>0);}
+function paintNow(){var el=$("vtrNowPlaying");if(!el||!currentSong)return;var title=el.querySelector(".np-title"),sub=el.querySelector(".np-sub"),aa=el.querySelector(".np-art");if(title)title.textContent=currentSong.title;if(sub)sub.textContent="Office DJ · local audio";if(aa)aa.textContent="♪";}
+function npState(){return {id:currentSong&&(currentSong.id||currentSong.fileId),title:currentSong&&currentSong.title,playing:!!localAudio&&!localAudio.paused};}
+function notifyPlayed(it,kind){
+  if(!it||!it.requestId)return;
+  if(kind==="completed"||kind==="skipped"){
+    if(validVideoId(it.id))apiPost("/library/event",{youtubeId:it.id,event:kind}).catch(function(){});
+    doneIds.add(it.requestId);
+    apiPost("/board/done",{id:it.requestId,accounted:true}).catch(function(){doneIds.delete(it.requestId);});
   }
 }
-/* ---------- Now Playing toast (Roman, Dec 18, 2026, 7:17 PM) ----------
-   "People wanna know the song playing when it starts." When a new
-   song actually starts, a card slides in at the bottom left with the
-   album art, title and artist, holds 7 seconds, then fades out.
-   The trigger is the shared playback clock the board already keeps:
-   a local start stamps it in noteTrackStart, and every other screen
-   sees the same stamp land through applyPlayback, so the toast fires
-   on every screen at the same moment, exactly once per start. The
-   (song, start stamp) signature dedupes the two paths and every
-   later poll; a re-stamp of the same song inside a minute (a pause
-   and resume shifts the stamp) never re-toasts. A start is only news
-   while fresh: 30 seconds on detection, so a screen that loads
-   mid-song stays quiet unless the song just started, and polls or
-   reconnects for a song already playing never fire it. If a sale or
-   milestone celebration owns the screen, the toast waits for it to
-   clear and gives up once the song is 20 seconds old. A manual play
-   or skip is a start like any other and toasts the same way. */
-var NP_HOLD_MS=7000,NP_FRESH_MS=30000,NP_STALE_MS=20000,NP_META_WAIT_MS=4000,NP_SAME_SONG_MS=60000;
-var npSig="",npSongId="",npSongAt=0,npPending=null,npTick=null,npHideT=null,npOutT=null,npShows=0;
-function npDetect(id,startStamp,playing){
-  if(!validVideoId(id)||!playing)return;
-  if(!(startStamp>0)||isNaN(startStamp))return;
-  var now=Date.now(),elapsed=now-startStamp;
-  if(elapsed<0||elapsed>NP_FRESH_MS)return;
-  var sig=id+"@"+Math.round(startStamp/1000);
-  if(sig===npSig)return;
-  if(id===npSongId&&now-npSongAt<NP_SAME_SONG_MS)return;
-  npSig=sig;npSongId=id;npSongAt=now;
-  npPending={id:id,at:startStamp,seen:now};
-  if(!npTick){npTick=setInterval(npTry,350);npTry();}
+function chooseFile(){
+  var ready=localFiles.filter(function(f){return !failedFiles.has(f.id);});
+  if(!ready.length)return null;
+  playedBag=playedBag.filter(function(id){return ready.some(function(f){return f.id===id;});});
+  if(!playedBag.length){playedBag=ready.map(function(f){return f.id;});for(var i=playedBag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=playedBag[i];playedBag[i]=playedBag[j];playedBag[j]=t;}if(playedBag.length>1&&playedBag[0]===lastPlayedId)playedBag.push(playedBag.shift());}
+  var nextId=playedBag.shift();return ready.find(function(f){return f.id===nextId;})||null;
 }
-function npCelebUp(){
-  if(typeof celebState!=="undefined"&&celebState)return true;
-  var el=document.getElementById("celebrate");
-  return !!(el&&el.classList.contains("on"));
-}
-function npTry(){
-  if(!npPending){clearInterval(npTick);npTick=null;return;}
-  if(npCelebUp())return; /* the celebration owns the screen; keep waiting */
-  var now=Date.now(),p=npPending;
-  if(now-p.at>NP_STALE_MS){npPending=null;clearInterval(npTick);npTick=null;return;}
-  var meta=npMeta(p.id);
-  if(meta.placeholder&&now-p.seen<NP_META_WAIT_MS)return; /* let a real title land first */
-  npPending=null;clearInterval(npTick);npTick=null;
-  npShow(meta);
-}
-/* Best metadata this screen has for a video id: the song object
-   playing here, the fresh queue, the saved library, the loaded
-   YouTube lists, then the player's own title. "Requested by" is
-   read only when the data actually carries it; the queue and
-   library payloads carry no requester name today, so the line
-   simply stays off rather than inventing one. */
-function npMeta(id){
-  var title="",artist="",cover=null,by="",placeholder=false;
-  function take(o,freshStyle){
-    if(!o)return;
-    var t=o.title||"";
-    /* The hub-adopted stub is literally titled "Shared song"; it
-       must never poison the toast when the queue or library knows
-       the real title. */
-    if(t==="Shared song")t="";
-    if(freshStyle&&o.artist&&t&&t.slice(-(o.artist.length+3))===" - "+o.artist)
-      t=t.slice(0,-(o.artist.length+3));
-    if(!title&&t)title=t;
-    if(!artist&&o.artist)artist=o.artist;
-    if(!cover&&o.cover)cover=o.cover;
-    if(!by&&(o.requestedBy||o.requester))by=o.requestedBy||o.requester;
-  }
-  if(currentSong&&currentSong.id===id)take(currentSong,false);
-  for(var i=0;i<fresh.length;i++)if(fresh[i].id===id)take(fresh[i],true);
-  var lib=librarySong(id);
-  if(lib){if(!title)title=songTitle(lib);if(!artist&&lib.artist)artist=lib.artist;if(!cover&&lib.cover)cover=lib.cover;}
-  if(playlists)for(var k in playlists){
-    var ss=(playlists[k]&&playlists[k].songs)||[];
-    for(var j=0;j<ss.length;j++)if(ss[j].youtubeId===id){
-      if(!title)title=songTitle(ss[j]);if(!artist&&ss[j].artist)artist=ss[j].artist;}
-  }
-  if(playerReady&&player&&player.getVideoData){
-    try{var d=player.getVideoData();
-      if(d&&d.video_id===id&&d.title&&(!title||title==="Shared song"))title=d.title;
-    }catch(x){}
-  }
-  if(!title||title==="Shared song"||title.indexOf("YouTube video ")===0)placeholder=true;
-  if(!title)title="♪ Now playing";
-  return {id:id,title:title,artist:artist,cover:cover,by:by,placeholder:placeholder};
-}
-function npShow(meta){
-  var el=document.getElementById("vtrNowPlaying");if(!el)return;
-  el.querySelector(".np-art").innerHTML=artTile(queueArt({youtubeId:meta.id,cover:meta.cover}));
-  el.querySelector(".np-title").textContent=meta.title;
-  var sub=meta.artist||"";
-  if(meta.by)sub=(sub?sub+" · ":"")+"requested by "+meta.by;
-  var subEl=el.querySelector(".np-sub");
-  subEl.textContent=sub;subEl.style.display=sub?"":"none";
-  clearTimeout(npHideT);clearTimeout(npOutT);
-  el.classList.remove("out");el.classList.add("on");
-  el.setAttribute("aria-hidden","false");
-  npShows++;
-  npHideT=setTimeout(function(){
-    el.classList.add("out");el.classList.remove("on");
-    npOutT=setTimeout(function(){el.setAttribute("aria-hidden","true");},650);
-  },NP_HOLD_MS);
-}
-function npState(){
-  var el=document.getElementById("vtrNowPlaying");
-  return {shows:npShows,sig:npSig,pending:!!npPending,
-    visible:!!(el&&el.classList.contains("on")),
-    title:el?el.querySelector(".np-title").textContent:""};
-}
-/* The control poller feeds every hub playback stamp here, applied
-   or not (see handle() in the control script): the same detector,
-   the same signature dedupe. */
-function npDetectFromHub(pb){
-  if(!pb)return;
-  npDetect(pb.id,numA(pb.at),!!pb.playing);
-}
-/* ---------- playback order ---------- */
-function playSong(song,kind){
-  if(!song||!validVideoId(song.id)){setStatus("Bad YouTube video ID. Song not played.");return false;}
-  reloadStartDone=true;
-  mode="queue";currentSong=song;currentSong.kind=kind;currentSong.startedSent=false;retryKey="";
-  beginAttempt();
-  showPanelForPlayback();
-  setStatus("♪ "+song.title+(kind==="cycle"?" · office playlist":""));
-  paintMusic();
-  loadAPI({type:"video",id:song.id});
+function startTrack(f,req,manual){
+  if(!f||!f.blob)return false;
+  if(manual){hostActivated=true;localArmed=true;userPaused=false;saveHost();state.musicMuted=false;save();paintMusicMute();}
+  if(!hostActivated||!localArmed||userPaused)return false;
+  if(!manual&&state.musicMuted)return false;
+  clearAudio();currentSong={fileId:f.id,id:req?req.id:null,requestId:req?req.requestId:null,title:req?req.title:f.title,started:false};
+  localAudio=new Audio();var a=localAudio;localURL=URL.createObjectURL(f.blob);a.preload="auto";a.src=localURL;playerReady=true;mode="local";intendedPlaying=true;blocked=false;lastPlayedId=f.id;playedBag=playedBag.filter(function(id){return id!==f.id;});
+  a.addEventListener("timeupdate",function(){if(a===localAudio)paintProgress();});
+  a.addEventListener("loadedmetadata",function(){if(a===localAudio)paintProgress();});
+  a.addEventListener("playing",function(){if(a!==localAudio||!currentSong)return;ytState=1;blocked=false;setStatus("Now playing · "+currentSong.title);if(!currentSong.started){currentSong.started=true;if(currentSong.requestId&&validVideoId(currentSong.id))apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}paintNow();paintMusic();});
+  a.addEventListener("pause",function(){if(a===localAudio){ytState=2;paintPlayBtn();}});
+  a.addEventListener("ended",function(){if(a!==localAudio)return;var it=currentSong;clearAudio();currentSong=null;notifyPlayed(it,"completed");advance();});
+  a.addEventListener("error",function(){if(a!==localAudio)return;failedFiles.add(f.id);clearAudio();currentSong=null;setStatus("Could not play "+f.title+". The request is kept; try a compatible audio file.");paintMusic();advance();});
+  applyMusicLevel();showPanelForPlayback();paintProgress();paintMusic();setStatus("Loading · "+currentSong.title);
+  a.play().catch(function(){if(a!==localAudio)return;if(a.error)return;blocked=true;intendedPlaying=false;setStatus("Tap Play to start audio on this device.");panel.classList.add("open");panel.classList.remove("mini");paintPlayBtn();});
   return true;
 }
 function advance(){
-  if(!ctx||muted||userPaused)return false; /* sound off never advances */
-  if(!reloadStartDone){
-    reloadStartDone=true;
-    var first=firstFreshSong();
-    if(first)return playSong(first,"fresh");
-  }
-  var waiting=freshWaiting();
-  if(waiting.length)return playSong(waiting[0],"fresh");
-  if(playlistResume){
-    var r=playlistResume;playlistResume=null;
-    mode="playlist";currentSong=null;playlistTrackId="";beginAttempt();
-    setStatus("Back to "+(r.label||"the playlist")+"…");
-    loadAPI(r.spec);paintMusic();return true;
-  }
-  var s=pickCycleSong(lastSongId);
-  if(s)return playSong({id:s.youtubeId,youtubeId:s.youtubeId,title:songTitle(s),artist:s.artist||""},"cycle");
-  mode="none";currentSong=null;currentSpec=null;intendedPlaying=false;blocked=false;
-  clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();paintMusic();
-  setStatus(musicDown?"Music service is down. The board is fine, retrying every 5 seconds."
-    :"No playable saved songs yet. Scan the QR or pick from a YouTube list.");
-  return false;
+  if(!hostActivated||!localArmed||userPaused||state.musicMuted)return false;
+  var r=freshWaiting().find(function(q){return !!findLocal(q);});if(r)return startTrack(findLocal(r),r,false);
+  var f=chooseFile();if(f)return startTrack(f,null,false);
+  clearAudio();currentSong=null;mode="none";intendedPlaying=false;paintMusic();setStatus(localFiles.length?"No compatible tracks left. Re-import or select another file.":"No local tracks yet. Add office-licensed files to start the ad-free player.");return false;
 }
-function finishCurrent(kind,code){
-  var it=currentSong;if(!it)return;
-  lastSongId=it.id;currentSong=null;
-  touchLibrary(it.id,function(s){
-    if(!s.title&&it.title&&it.title.indexOf("YouTube video ")!==0)s.title=it.title;
-    if(kind==="completed")s.completionCount=numA(s.completionCount)+1;
-    if(kind==="skipped")s.skipCount=numA(s.skipCount)+1;
-    if(kind==="error"){s.unplayable=true;s.errorState=code;}
-  });
-  var body={youtubeId:it.id,event:kind};if(code!=null)body.code=code;
-  apiPost("/library/event",body).catch(function(){});
-  if(it.requestId){
-    doneIds[it.requestId]=true;
-    fresh=fresh.filter(function(r){return r.requestId!==it.requestId;});
-    var done={id:it.requestId,accounted:true};if(kind==="error")done.failed=true;
-    apiPost("/board/done",done).catch(function(){});
-  }
-}
-/* Roman Dec 15, 2026: a newly added song plays immediately. It is saved
-   permanently first, then takes over from the cycle, a playlist, or the
-   previous add. The interrupted song stays in the library and gets no
-   skip or completion event. After the added song, the cycle resumes. */
-function interruptCurrent(){
-  var it=currentSong;currentSong=null;playlistResume=null;playlistTrackId="";
-  if(it){
-    lastSongId=it.id;
-    if(it.requestId){
-      doneIds[it.requestId]=true;
-      fresh=fresh.filter(function(r){return r.requestId!==it.requestId;});
-      apiPost("/board/done",{id:it.requestId,accounted:true}).catch(function(){});
-    }
-  }
-}
-function takeover(song){
-  if(!song)return false;
-  if(currentSong&&currentSong.requestId===song.requestId)return false;
-  interruptCurrent();
-  userPaused=false;blocked=false;
-  if(ctx&&!muted)return playSong(song,"fresh");
-  /* Browsers block sound before the first tap. Put it front, show Play. */
-  mode="queue";currentSong=song;currentSong.kind="fresh";currentSong.startedSent=false;
-  blocked=true;intendedPlaying=false;
-  panel.classList.add("open");panel.classList.remove("mini");
-  setStatus("▶ "+song.title+" is up. Tap Sound on to play it.");
-  paintPlayBtn();paintMusic();
-  return true;
-}
-function resumeIntended(){
-  /* Sound just came on inside a click. Resume what is loaded, or start
-     fresh requests, or the office cycle. A deliberate pause stays paused. */
-  if(!ctx||muted||userPaused)return;
-  if(mode==="queue"&&currentSong){
-    intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
-    showPanelForPlayback();
-    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
-    else loadAPI({type:"video",id:currentSong.id});
-  }
-  else if(mode==="playlist"&&currentSpec){
-    intendedPlaying=true;blocked=false;watchdogRetried=false;paintPlayBtn();
-    showPanelForPlayback();
-    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
-    else loadAPI(currentSpec);
-  }
-  else if(mode==="none"&&(freshWaiting().length||playableLibrary().length)){
-    if(!adoptHubPlayback()){showPanelForPlayback();advance();}
-  }
-}
-function savePlaylistResume(nextIndex){
-  var idx=nextIndex;
-  if(idx==null){try{idx=player&&player.getPlaylistIndex?player.getPlaylistIndex():null;}catch(e){idx=null;}}
-  if(currentSpec&&currentSpec.type==="playlist")
-    playlistResume={spec:{type:"playlist",id:currentSpec.id,index:idx==null?undefined:idx},label:playlistLabel};
-}
-function onYTState(e){
-  ytState=e.data;
-  if(e.data===1){ /* playing */
-    if(pendingPauseSeek&&pendingPauseSeek.id===currentTrackId()){
-      /* This start is an adopted paused song: land on the shared
-         position and stay paused. */
-      var pps=pendingPauseSeek;pendingPauseSeek=null;
-      if(player&&player.seekTo)try{player.seekTo(pps.pos,true);}catch(x){}
-      userPaused=true;intendedPlaying=false;
-      try{player.pauseVideo();}catch(x){}
-      applyMusicLevel();paintPlayBtn();
-      return;
-    }
-    if(pendingPauseSeek)pendingPauseSeek=null;
-    hasPlayedCurrent=true;blocked=false;userPaused=false;intendedPlaying=true;
-    if(!ducked)try{player.setVolume(effVol(state.volume));}catch(x){} /* never inherit a duck or YouTube remembered level */
-    clearTimeout(watchdogTimer);watchdogTimer=null;paintPlayBtn();
-    var d={};try{d=player.getVideoData()||{};}catch(x){}
-    if(mode==="playlist"){
-      /* YouTube auto-advances inside a playlist. A new track starting is
-         the moment a fresh request takes its turn, then the playlist
-         resumes at that track. The current song is never cut off. */
-      if(playlistTrackId&&d.video_id&&d.video_id!==playlistTrackId&&freshWaiting().length){
-        savePlaylistResume(null);
-        if(advance())return;
-      }
-      if(d.video_id&&d.video_id!==playlistTrackId){
-        playlistTrackId=d.video_id;
-        noteTrackStart(d.video_id,true,false);
-      }
-    }
-    if(mode==="queue"&&currentSong){
-      if(d.title)currentSong.title=d.title;
-      if(!currentSong.startedSent){
-        currentSong.startedSent=true;
-        var id=currentSong.id;
-        touchLibrary(id,function(s){s.playCount=numA(s.playCount)+1;s.lastPlayedAt=new Date(Date.now()).toISOString();
-          if(d.title)s.title=d.title;});
-        apiPost("/library/event",{youtubeId:id,event:"started"}).catch(function(){});
-        noteTrackStart(id,!currentSong.hubAdopted,!!currentSong.hubAdopted);
-        paintMusic();
-      }
-    }
-    setStatus("♪ "+(d.title||(currentSong&&currentSong.title)||"Playing")+
-      (currentSong&&currentSong.kind==="cycle"?" · office playlist":""));
-  }
-  else if(e.data===5||e.data===-1){
-    if(intendedPlaying&&!userPaused&&!muted&&!blocked){tryPlay();armWatchdog();}
-  }
-  else if(e.data===2){ /* paused */
-    if(playClock&&playClock.playing&&(!currentTrackId()||currentTrackId()===playClock.id)){
-      playClock.base=playPosNow();playClock.playing=false;playClock.since=Date.now();
-    }
-    if(userPaused){clearTimeout(watchdogTimer);watchdogTimer=null;}
-    else if(hasPlayedCurrent){
-      userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
-      setStatus("⏸ Paused. Tap ▶ Play to resume.");paintPlayBtn();
-    }
-    else if(intendedPlaying&&!muted&&!blocked&&!pausedRetryDone){
-      pausedRetryDone=true;tryPlay();armWatchdog();
-    }
-  }
-  if(e.data===0){
-    if(mode==="queue"&&currentSong){finishCurrent("completed");advance();}
-    else if(mode==="playlist"&&freshWaiting().length){
-      var idx=null;try{idx=player.getPlaylistIndex?player.getPlaylistIndex()+1:null;}catch(x){}
-      savePlaylistResume(idx);advance();
-    }
-    else if(mode!=="playlist"){intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;}
-  }
-}
-function onYTError(e){
-  var code=Number(e.data);
-  playerErrored=true;clearTimeout(watchdogTimer);watchdogTimer=null;
-  if(code===2||code===5){
-    /* 2 invalid parameter, 5 HTML5 player error. Never consume a song. */
-    if(mode==="queue"&&currentSong&&validVideoId(currentSong.id)){
-      var key=currentSong.id+":"+code;
-      if(retryKey!==key){retryKey=key;setStatus("YouTube hiccup, error "+code+". Retrying "+currentSong.title+" once.");
-        setTimeout(function(){if(mode==="queue"&&currentSong)applySpec({type:"video",id:currentSong.id});},800);}
-      else{blocked=true;setStatus("YouTube error "+code+" again. Song kept in line. Tap ▶ Play to retry.");paintPlayBtn();}
-      return;
-    }
-    if(mode==="playlist"){mode="none";intendedPlaying=false;setStatus("That playlist would not load, YouTube error "+code+". Scan the QR or pick a song from a list.");return;}
-    setStatus("YouTube error "+code+". Pick a song to play.");return;
-  }
-  if(code!==100&&code!==101&&code!==150){
-    blocked=true;setStatus("YouTube error "+code+". Song kept. Tap ▶ Play to retry.");paintPlayBtn();return;
-  }
-  var why=code===100?"That video was not found or is private":"That video blocks playing here";
-  setStatus(why+" (YouTube error "+code+"). It stays saved, marked unplayable.");
-  setTimeout(function(){
-    if(mode==="queue"&&currentSong){finishCurrent("error",code);advance();}
-    else if(mode==="playlist"&&playerReady){beginAttempt();try{player.nextVideo();}catch(x){}tryPlay();armWatchdog();}
-  },600);
-}
-function playPlaylist(listId,label){
-  var id=listId||PLAYLIST_ID;
-  if(!validListId(id)){setStatus("Bad YouTube playlist ID.");return;}
-  reloadStartDone=true;enableSound();
-  mode="playlist";currentSong=null;playlistResume=null;playlistTrackId="";
-  playlistLabel=label||"the VTR playlist";beginAttempt();
-  setStatus("Loading "+playlistLabel+"…"+(freshWaiting().length?" Fresh requests play next.":""));
-  paintMusic();
-  loadAPI({type:"playlist",id:id});
-}
-function playChristmas(){
-  enableSound();
-  panel.classList.add("open");panel.classList.remove("mini");
-  playPlaylist(CHRISTMAS_PLAYLIST_ID,"Christmas music");
-}
-function addSong(body){
-  if(!validVideoId(body.youtubeId)){setStatus("Bad YouTube video ID. Song not saved.");return Promise.resolve(false);}
-  return apiPost("/library/add",body).then(function(){
-    unmuteMusicForPick(); /* the picker on this client hears their pick */
-    return pollMusic();
-  }).then(function(){
-    if(mode==="none"&&ctx&&!muted&&!userPaused)advance();
-    else if(!ctx||muted)setStatus("Saved to the office playlist. Tap Sound on to play it.");
-    else if(mode!=="none")setStatus("Saved to the office playlist.");
-    paintMusic();
-    return true;
-  }).catch(function(){
-    musicDown=true;paintMusic();
-    setStatus("Music service is down, so that song was not saved yet. The board is fine, retrying every 5 seconds.");
-    return false;
-  });
-}
-function duckMusic(ms){
-  if(ytState!==1&&!intendedPlaying)return;
-  ducked=true;
-  if(playerReady&&player)try{player.setVolume(effVol(Math.min(12,state.volume)));}catch(e){}
-  clearTimeout(duckTimer);
-  /* the cha-ching runs about 1.6 seconds, so the music dips for the
-     register and always comes back, even if the song changed mid duck */
-  duckTimer=setTimeout(function(){ducked=false;duckTimer=null;
-    if(playerReady&&player)try{player.setVolume(effVol(state.volume));}catch(e){}},ms||2400);
-}
-$("vtrMusicBtn").addEventListener("click",function(){
-  panelTouched=true;
-  if(panel.classList.contains("open")&&!panel.classList.contains("mini")){shrinkPanel();paintMusicMin();pubPanel();return;}
-  panel.classList.add("open");panel.classList.remove("mini");preloadYouTubeAPI();
-  if(Date.now()-playlistsAt>60000)loadPlaylists();
-  paintMusic();paintMusicMin();pubPanel();
-});
-function shrinkPanel(){
-  if(ytState===1||ytState===3)panel.classList.add("mini");
-  else panel.classList.remove("open");
-}
-/* Corner toggle (Roman, Dec 17, 2026): a plus while the player is
-   collapsed to mini, a minus while it is full size. The glyph follows
-   the panel class wherever it changes (the dock Music button, the
-   blocked-autoplay expand, this toggle), watched here so it can
-   never drift out of sync. */
-function paintMusicMin(){
-  var qb=$("vtrMusicBtn");
-  if(qb){var qopen=panel.classList.contains("open")&&!panel.classList.contains("mini");
-    qb.setAttribute("aria-expanded",qopen?"true":"false");
-    qb.textContent=qopen?"🎵 Hide Queue":"🎵 Music Queue";}
-  var b=$("vtrMusicMin");if(!b)return;
-  var mini=panel.classList.contains("mini");
-  b.textContent=mini?"+":"−";
-  b.title=mini?"Expand the player":"Collapse the player";
-  b.setAttribute("aria-label",b.title);
-}
-new MutationObserver(paintMusicMin).observe(panel,{attributes:true,attributeFilter:["class"]});
-paintMusicMin();
-$("vtrMusicMin").addEventListener("click",function(){
-  panelTouched=true;
-  if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();
-  pubPanel();
-});
-document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){
-  b.addEventListener("click",function(){activeTab=b.dataset.tab;paintSongList();
-    if(window.__vtrControlPublish)window.__vtrControlPublish({panelTab:b.dataset.tab});});
-});
-$("vtrPlayChristmas").addEventListener("click",function(){playChristmas();});
-$("vtrPlayPlaylist").addEventListener("click",function(){playPlaylist();});
-$("vtrPlayPause").addEventListener("click",function(){
-  if(playerReady&&(ytState===1||ytState===3)&&!blocked){
-    userPaused=true;intendedPlaying=false;clearTimeout(watchdogTimer);watchdogTimer=null;
-    try{player.pauseVideo();}catch(e){}
-    /* The pause lands on every screen: freeze the shared clock at
-       this spot and publish it. */
-    if(playClock){playClock.base=playPosNow();playClock.playing=false;playClock.since=Date.now();pubPlayback();}
-    setStatus("⏸ Paused. Tap ▶ Play to resume.");paintPlayBtn();return;
-  }
-  enableSound();
-  userPaused=false;blocked=false;watchdogRetried=false;paintPlayBtn();
-  if(mode==="queue"&&currentSong){
-    intendedPlaying=true;
-    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
-    else{retryKey="";playerErrored=false;loadAPI({type:"video",id:currentSong.id});}
-  }
-  else if(mode==="playlist"&&currentSpec){
-    intendedPlaying=true;
-    if(playerReady&&!playerErrored){tryPlay();armWatchdog();}
-    else{playerErrored=false;loadAPI(currentSpec);}
-  }
-  else if(!advance())playPlaylist();
-  /* Resuming publishes the resumed stamp so every screen resumes
-     together. A brand new song started by advance() already
-     published its own start; this just re-stamps the same clock. */
-  if(playClock&&!playClock.playing){playClock.since=Date.now();playClock.playing=true;}
-  pubPlayback();
-});
-function skipSong(){
-  enableSound();userPaused=false;blocked=false;
-  if(mode==="queue"&&currentSong){finishCurrent("skipped");advance();} /* skip never deletes */
-  else if(mode==="playlist"&&playerReady){
-    beginAttempt();
-    try{player.nextVideo();}catch(e){}
-    tryPlay();armWatchdog();
-  }
-  else advance();
-}
-$("vtrSkip").addEventListener("click",skipSong);
-panel.addEventListener("keydown",function(e){e.stopPropagation();});
-var vol=$("vtrMusicVol");vol.value=state.volume;
-function paintVolPct(){var el=$("vtrMusicVolPct");if(el)el.textContent=state.volume+"%";}
-paintVolPct();
-/* Music on/off button in the audio dock, right beside the sound
-   button (Roman, Dec 17, 2026). Label is "⏯️ Music on" or
-   "⏯️ Music off" (Roman, Dec 17, 2026: the button carries the
-   ⏯️ icon). It flips state.musicMuted in the same local store as
-   the volume, applies the level to the player right away, and
-   touches nothing else: the sale sound chain (vtrSoundBtn,
-   playSaleSound, the cha-ching) is separate and keeps playing over
-   muted music. Fresh visitors start MUTED (Roman, Dec 17, 2026,
-   later order): the button reads Music off until someone turns the
-   music on, and a saved choice in the store wins either way. */
-var musicMuteBtn=$("musicMuteBtn");
-function paintMusicMute(){
-  if(!musicMuteBtn)return;
-  musicMuteBtn.textContent=state.musicMuted?"⏯️ Music off":"⏯️ Music on";
-  musicMuteBtn.setAttribute("aria-pressed",state.musicMuted?"true":"false");
-}
-/* Picking a song unmutes the music (Roman, Dec 17, 2026, later
-   order): a person who just chose a song on THIS client wants to
-   hear it, so a successful addSong here flips musicMuted off in
-   the store, repaints the dock button, and unmutes the player
-   right away. A QR pick on a phone wakes this board too, through
-   applyQrPick below (Roman, Dec 17, 2026, 10:21 PM order). */
-function unmuteMusicForPick(){
-  if(!state.musicMuted)return;
-  state.musicMuted=false;save();paintMusicMute();applyMusicLevel();
-  /* Local only, never published (Dec 18, 2026, universal control
-     stomp fix): a pick unmutes THIS board, the one the pick was
-     aimed at. Audio fields reach the shared hub only from a tap
-     on the Music or Sound button or the volume slider, so a poll
-     landing here can no longer flip every other screen's music. */
-}
-/* QR pick wake (Roman, Dec 17, 2026, 10:21 PM order): when a song
-   is picked on the QR music page, the service stamps the pick
-   {seq, at, requestId} and pollMusic sees it as d.lastPick in the
-   /board payload. A pick this board has not applied yet unmutes
-   the music here, so the picked song plays out loud on the TV.
-   The seq is saved BEFORE anything else, so each pick applies at
-   most once: a refresh never re-fires an old pick, and a manual
-   Music off tapped after the pick sticks until the NEXT new pick.
-   Only fresh picks wake the board: freshness is measured against
-   the server clock riding in the same payload (d.serverTime), so
-   browser clock skew cannot matter, and a pick older than
-   PICK_FRESH_MS is marked seen and does nothing, so opening the
-   board later never blasts sound over a stale pick. Board-local
-   picks never arrive here: addSong posts /library/add, which
-   stamps no pick event, and unmuteMusicForPick already handled
-   them directly. Playlist plays stamp no pick either. */
-var PICK_FRESH_MS=120000; /* 2 minutes: the board polls every 5s, so a live board sees a pick almost at once; 2 minutes only absorbs a busy or throttled tab */
-function applyQrPick(d){
-  var lp=d&&d.lastPick;
-  if(!lp||typeof lp.seq!=="number"||!(lp.seq>(state.lastPickSeq||0)))return;
-  state.lastPickSeq=lp.seq;save();
-  var age=songTime(d.serverTime)-songTime(lp.at);
-  if(age>=0&&age<=PICK_FRESH_MS)unmuteMusicForPick();
-}
-paintMusicMute();
-if(musicMuteBtn)musicMuteBtn.addEventListener("click",function(){
-  state.musicMuted=!state.musicMuted;save();paintMusicMute();applyMusicLevel();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});
-});
-vol.addEventListener("change",function(){
-  if(window.__vtrControlPublish)window.__vtrControlPublish({musicVolume:state.volume});
-});
-vol.addEventListener("input",function(){
-  state.volume=Number(vol.value);state.volumeFullV2=true;state.volumeFullV3=true;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
-  if(playerReady)try{player.setVolume(effVol(state.volume));}catch(e){}
-});
-paintMusic();paintSound(); /* YouTube loads only when music is opened or played */
-(function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
-
-/* Server state, every 5 seconds. Fresh QR, manual and playlist requests in
-   request order, plus the permanent library. A down service only pauses
-   music, the board keeps polling on its own clock. */
-var pollInFlight=null;
-function mergeLibrary(incoming){
-  var local={};library.forEach(function(s){local[s.youtubeId]=s;});
-  library=(incoming||[]).filter(function(s){return s&&validVideoId(s.youtubeId);}).map(function(s){
-    var l=local[s.youtubeId];
-    if(l&&l._localTaste){
-      /* An event from this tab may still be in flight. Never let a poll
-         rewind counts or the last played time this tab just caused. */
-      ["requestCount","playCount","completionCount","skipCount"].forEach(function(k){s[k]=Math.max(numA(s[k]),numA(l[k]));});
-      if(l.lastPlayedAt&&(!s.lastPlayedAt||Date.parse(l.lastPlayedAt)>Date.parse(s.lastPlayedAt)))s.lastPlayedAt=l.lastPlayedAt;
-      if(l.unplayable)s.unplayable=true;
-      s._localTaste=true;s.tasteScore=tasteOf(s);
-    }
-    return s;
-  });
-  /* A song this tab just saved may not be in this snapshot yet. Keep it. */
-  Object.keys(local).forEach(function(id){
-    if(local[id]._localTaste&&!librarySong(id))library.push(local[id]);
-  });
-}
+function resumeIntended(){if(!localArmed||userPaused||state.musicMuted)return;hostActivated=true;if(localAudio){if(localAudio.paused)localAudio.play().catch(function(){blocked=true;paintPlayBtn();});}else advance();}
+function playPlaylist(){hostActivated=true;localArmed=true;userPaused=false;saveHost();state.musicMuted=false;save();paintMusicMute();if(localAudio){applyMusicLevel();resumeIntended();}else advance();}
+function playChristmas(){playPlaylist();}
+function skipSong(){if(currentSong){var it=currentSong;clearAudio();currentSong=null;notifyPlayed(it,"skipped");}hostActivated=true;localArmed=true;saveHost();userPaused=false;state.musicMuted=false;save();paintMusicMute();advance();}
+function duckMusic(ms){if(!localAudio||localAudio.paused)return;ducked=true;applyMusicLevel();clearTimeout(duckTimer);duckTimer=setTimeout(function(){ducked=false;duckTimer=null;applyMusicLevel();},ms||2400);}
 function pollMusic(){
   if(pollInFlight)return pollInFlight;
-  pollInFlight=fetch(MUSIC_API+"/board",{cache:"no-store"})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(function(d){
-      if(!d||!d.ok)throw new Error("bad board");
-      var wasDown=musicDown;musicDown=false;
-      var before=freshWaiting().length;
-      fresh=(Array.isArray(d.queue)?d.queue:[]).filter(function(r){
-        return r&&validVideoId(r.youtubeId)&&!doneIds[r.id];
-      }).map(function(r){
-        return{id:r.youtubeId,youtubeId:r.youtubeId,requestId:r.id,source:r.source||"qr",createdAt:r.createdAt,cover:r.cover||null,
-          artist:r.artist||"",title:r.title?(r.artist?r.title+" - "+r.artist:r.title):("YouTube video "+r.youtubeId)};
-      });
-      if(Array.isArray(d.library))mergeLibrary(d.library);
-      applyQrPick(d); /* a fresh QR pick unmutes this board (Dec 17, 2026, 10:21 PM order) */
-      var newFresh=fresh.filter(function(r){return !seenFreshIds[r.requestId];});
-      fresh.forEach(function(r){seenFreshIds[r.requestId]=true;});
-      var firstPoll=!musicPollSeen;musicPollSeen=true;
-      paintMusic();
-      if(!firstPoll&&newFresh.length){
-        /* Genuinely new arrival, not the queue that was already there at
-           load. Newest add wins, same song never restarts on later polls. */
-        takeover(newFresh[newFresh.length-1]);
-        return true;
-      }
-      if(mode==="none"&&ctx&&!muted&&!userPaused&&(freshWaiting().length||playableLibrary().length)){
-        if(!adoptHubPlayback()){panel.classList.add("open");advance();}
-      }
-      else if(freshWaiting().length>before){
-        setStatus("📱 Fresh song queued: "+freshWaiting()[freshWaiting().length-1].title+
-          ((!ctx||muted)?". Tap Turn sound on to play it.":"."));
-      }
-      else if(wasDown&&mode==="none")setStatus("Music is back. Saved songs cycle while sound is on.");
-      return true;
-    })
-    .catch(function(){
-      musicDown=true;paintMusic();
-      if(mode==="none")setStatus("Music service is down. The board is fine, retrying every 5 seconds.");
-      return false;
-    })
-    .then(function(v){pollInFlight=null;return v;});
-  return pollInFlight;
+  pollInFlight=fetch(MUSIC_API+"/board",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("Request service unavailable");return r.json();}).then(function(d){
+    if(!d||!d.ok)throw Error("Bad response");musicDown=false;fresh=(Array.isArray(d.queue)?d.queue:[]).filter(function(r){return r&&validVideoId(r.youtubeId)&&r.id!=null&&!doneIds.has(r.id);}).map(function(r){return{id:r.youtubeId,requestId:r.id,title:r.title||"Requested track",artist:r.artist||"",source:r.source||"qr"};});library=Array.isArray(d.library)?d.library:library;
+    paintMusic();if(hostActivated&&localArmed&&!userPaused&&!state.musicMuted&&!localAudio)advance();return true;
+  }).catch(function(){musicDown=true;paintQueue();return false;}).then(function(v){pollInFlight=null;return v;});return pollInFlight;
 }
-function loadPlaylists(){
-  playlistsAt=Date.now();
-  return fetch(MUSIC_API+"/playlists",{cache:"no-store"})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(function(d){
-      playlists=d&&d.playlists?d.playlists:{};
-      paintSongList();return true;
-    })
-    .catch(function(){
-      playlists={christmas:{count:0,returned:0,songs:[],error:"music service down"},
-                 vtr:{count:0,returned:0,songs:[],error:"music service down"}};
-      paintSongList();return false;
-    });
-}
-/* One time move of this browser's old local queue into the server library.
-   Attempted once per load, only while unmerged legacy songs exist. After
-   that the local queue owns nothing, volume is all this browser keeps. */
-function mergeLegacy(){
-  var songs=state.legacy||[];
-  if(state.libraryMerged||!songs.length)return Promise.resolve(false);
-  return apiPost("/library/merge",{songs:songs}).then(function(){
-    state.libraryMerged=true;delete state.legacy;save();return true;
-  }).catch(function(){return false;});
-}
-mergeLegacy().then(function(){pollMusic();}); /* playlists load when the music panel opens */
-setInterval(pollMusic,5000);
-
-/* Board hook. kind: "sale" real new sale, "replay" clicked picture.
-   Anything else, including the first-load test view, stays silent. */
-/* Universal control setters (Roman, Dec 18, 2026). The shared-state
-   poller at the end of the page calls these when another screen
-   changed something. They move local state exactly like the matching
-   button would, but they never publish, so nothing echoes back. */
-function panelState(){
-  return !panel.classList.contains("open")?"closed"
-    :panel.classList.contains("mini")?"mini":"open";
-}
-function pubPanel(){
-  if(window.__vtrControlPublish)window.__vtrControlPublish({panel:panelState()});
-}
-function setSound(on){
-  if(on){soundWanted=true;enableSound();resumeIntended();}
-  else{soundWanted=false;muted=true;clearTimeout(watchdogTimer);paintSound();}
-}
-function setMusicMuted(b){
-  b=!!b;
-  if(state.musicMuted!==b){state.musicMuted=b;save();}
-  paintMusicMute();applyMusicLevel();
-}
-function setMusicVolume(v){
-  v=Math.max(0,Math.min(100,Math.round(+v)||0));
-  state.volume=v;state.volumeFullV2=true;state.volumeFullV3=true;
-  vol.value=v;ducked=false;clearTimeout(duckTimer);save();paintVolPct();
-  if(playerReady)try{player.setVolume(effVol(v));}catch(e){}
-}
-function setPanel(mode){
-  if(mode==="closed")panel.classList.remove("open","mini");
-  else if(mode==="mini")panel.classList.add("open","mini");
-  else if(mode==="open")panel.classList.remove("mini"),panel.classList.add("open");
-  paintMusicMin();
-}
+function addSong(body){if(!body||!validVideoId(body.youtubeId))return Promise.resolve(false);return apiPost("/library/add",body).then(function(){return pollMusic();}).catch(function(){setStatus("Request service unavailable. Try again.");return false;});}
+function mergeLegacy(){var songs=state.legacy||[];if(state.libraryMerged||!songs.length)return Promise.resolve(false);return apiPost("/library/merge",{songs:songs}).then(function(){state.libraryMerged=true;delete state.legacy;save();return true;}).catch(function(){return false;});}
+$("vtrLocalAdd").onclick=function(){pendingImportFor=null;$("vtrLocalFiles").click();};
+$("vtrLocalFiles").addEventListener("change",function(e){
+  var req=pendingImportFor;pendingImportFor=null;var accepted=Array.from(e.target.files||[]).filter(audioFile),first=null;
+  accepted.forEach(function(f){var id=makeKey(f),row=localFiles.find(function(x){return x.id===id;});if(!row){row={id:id,title:fileTitle(f.name),blob:f,links:[]};localFiles.push(row);}failedFiles.delete(row.id);if(!first)first=row;persist(row);});
+  e.target.value="";if(req&&first){linkTrack(first,req);$("vtrLocalMatch").hidden=true;startTrack(first,req,true);}
+  else if(accepted.length){setStatus(accepted.length+" audio file"+(accepted.length===1?"":"s")+" added. Tap Play library.");paintMusic();}else{setStatus("No compatible audio files selected.");}
+});
+$("vtrMusicBtn").addEventListener("click",function(){panelTouched=true;if(panel.classList.contains("open")&&!panel.classList.contains("mini"))shrinkPanel();else{panel.classList.add("open");panel.classList.remove("mini");paintMusic();}paintMusicMin();pubPanel();});
+$("vtrMusicMin").addEventListener("click",function(){panelTouched=true;if(panel.classList.contains("mini"))panel.classList.remove("mini");else shrinkPanel();paintMusicMin();pubPanel();});
+$("vtrPlayPlaylist").onclick=playPlaylist;$("vtrPlayChristmas").onclick=playChristmas;
+$("vtrPlayPause").onclick=function(){if(localAudio&&!localAudio.paused){userPaused=true;saveHost();intendedPlaying=false;localAudio.pause();setStatus("Paused · "+currentSong.title);paintPlayBtn();}else playPlaylist();};
+$("vtrSkip").onclick=skipSong;
+musicMuteBtn.onclick=function(){setMusicMuted(!state.musicMuted);if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});};
+vol.value=state.volume;vol.oninput=function(){setMusicVolume(vol.value);};vol.onchange=function(){if(window.__vtrControlPublish)window.__vtrControlPublish({musicVolume:state.volume});};
+$("vtrLocalProgress").oninput=function(e){if(localAudio&&Number.isFinite(localAudio.duration))localAudio.currentTime=Number(e.target.value);};
+panel.addEventListener("keydown",function(e){e.stopPropagation();});
+function setTab(k){activeTab=k==="office"?"office":"local";$("vtrQueueList").hidden=activeTab!=="office";$("vtrDJUpNext").hidden=activeTab!=="office";$("vtrSongList").hidden=activeTab!=="local";$("vtrListMeta").hidden=activeTab!=="local";document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===activeTab));});}
+document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){b.onclick=function(){setTab(b.dataset.tab);};});
+function setSound(on){if(on){soundWanted=true;enableSound();resumeIntended();}else{soundWanted=false;muted=true;paintSound();}}
+function loadPlaylists(){return Promise.resolve(true);}
+function applyPlayback(){/* old YouTube playback stamps never start native audio */}
+function npDetectFromHub(){/* no claims of playing external video */}
+function pickCycleSong(){return localFiles.find(function(f){return !failedFiles.has(f.id);})||null;}
+function lastAddedSong(){return localFiles[localFiles.length-1]||null;}
+paintMusic();paintSound();paintMusicMute();paintVolPct();paintMusicMin();paintProgress();setTab("office");
+(function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
+restoreFiles();mergeLegacy().then(pollMusic);setInterval(pollMusic,5000);
 window.VTR_AUDIO={
-  onCelebration:function(kind,count,fnb){
-    if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}
-    if(kind!=="milestone"&&kind!=="total")return;
-    var n=Math.max(1,Math.min(4,Math.round(count)||1));
-    if(playSaleSound(n,false))duckMusic(3200);
-  },
-  whenGongReady:function(cb){
-    if(gongBuffer){cb(true);return;}
-    var done=false;
-    gongWaiters.push(function(r){if(!done){done=true;cb(r);}});
-    setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);
-  },
+  onCelebration:function(kind,count,fnb){if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}if(kind!=="milestone"&&kind!=="total")return;if(playSaleSound(Math.max(1,Math.min(4,Math.round(count)||1)),false))duckMusic(3200);},
+  whenGongReady:function(cb){if(gongBuffer){cb(true);return;}var done=false;gongWaiters.push(function(r){if(!done){done=true;cb(r);}});setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);},
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
-  applyPlayback:applyPlayback,
-  npState:npState,
-  npDetectFromHub:npDetectFromHub,
-  christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,
-  pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,
-  pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,cycleWeight:cycleWeight,cyclePriority:cyclePriority,tasteOf:tasteOf,
-  setTab:function(k){activeTab=k;paintSongList();},
-  state:function(){return{soundOn:!!ctx,soundWanted:soundWanted,muted:muted,soundsPlayed:soundsPlayed,
-    ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,
-    gong:{ready:!!gongBuffer,pending:gongPending?gongPending.n:0,voices:voices.length,turn:soundTurn},chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,
-      duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,
-    queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),
-    playlists:playlists,current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,lastPickSeq:state.lastPickSeq||0,ducked:ducked,musicDown:musicDown,
-    lastSongId:lastSongId,playlistResume:playlistResume,activeTab:activeTab,
-    playPos:playPosNow(),playId:currentTrackId(),
-    intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,apiReady:apiReady};}
+  applyPlayback:applyPlayback,npState:npState,npDetectFromHub:npDetectFromHub,christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,setTab:setTab,
+  state:function(){return{soundOn:!!ctx,soundWanted:soundWanted,muted:muted,soundsPlayed:soundsPlayed,ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,gong:{ready:!!gongBuffer,pending:gongPending?gongPending.n:0,voices:voices.length,turn:soundTurn},chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,ducked:ducked,musicDown:musicDown,activeTab:activeTab,playPos:localAudio?localAudio.currentTime:0,playId:currentSong&&(currentSong.id||currentSong.fileId),intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,localTracks:localFiles.length};}
 };
 })();
 </script>
@@ -11079,7 +10179,7 @@ function applyTheme(name,persist){
   var mast=document.querySelector(".ticker .mast");if(mast)mast.textContent=d.mast;
   var ticker=document.querySelector(".ticker");if(ticker)ticker.setAttribute("aria-label",d.gazette+" ticker");
   var sub=document.querySelector(".music-sub");if(sub)sub.textContent=d.musicSub;
-  var pt=document.querySelector("#vtrMusicPanel .vm-title");if(pt)pt.textContent=d.panelTitle;
+  var pt=document.querySelector("#vtrMusicPanel .vm-title");if(pt)pt.textContent="VTR OFFICE DJ";
   emblem.innerHTML="<b></b><span></span>";
   emblem.querySelector("b").textContent=d.emblem;
   emblem.querySelector("span").textContent=d.emblemText;
