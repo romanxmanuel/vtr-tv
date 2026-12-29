@@ -6636,7 +6636,7 @@ function moneyCents(n){
 }
 function jeanneTable(list,start){
   if(!list.length)return "";
-  return '<section class="j-table"><span class="j-tab">TOP '+start+' - '+(start+list.length-1)+'</span>'+
+  return '<section class="j-table"><span class="j-tab">'+(start===1?'ALL AGENTS':'TOP '+start+' - '+(start+list.length-1))+'</span>'+
    '<table><thead><tr><th style="text-align:center">RANK</th><th>AGENT</th><th class="n">POLICIES</th><th class="amt">AP</th></tr></thead><tbody>'+
    list.map(function(e,i){
      return '<tr><td class="rk">'+(start+i)+'</td><td class="who">'+esc(e.name)+fnbBadgeHTML(e)+'</td>'+
@@ -6684,10 +6684,11 @@ function jeanneHTML(){
    '<p>🏆 BIG CONGRATULATIONS TO '+esc(mvp.name)+', OUR MVP! 🥳👏 Your hard work, dedication, and consistency truly paid off. Keep up the amazing work! 💪🔥</p>'+
    '<p>CONGRATULATIONS EVERYONE for achieving an amazing '+moneyCents(YDAY.alp)+' in Submitted AP / '+num(YDAY.deals)+' Policies '+(ydayLabel()==="Yesterday"?"yesterday":"on "+ydayLabel())+'! Every contribution matters, and every win brings us one step closer to our bigger goals. 👏🏼👏🏼</p>'+
    '<p class="j-close">Let’s keep pushing boundaries, celebrating every win, and turning our VISION into REALITY! 🚀💯💪🏼</p></div>';
-  var a=YDAYRANKED.slice(0,15),b=YDAYRANKED.slice(15);
-  var tables='<div class="j-tables'+(b.length?"":" one")+'">'+jeanneTable(a,1)+jeanneTable(b,16)+'</div>';
+  /* Roman Dec 29, 2026: Yesterday one unified list, everyone same
+     section, no top 10/rest split, v1 poster styling kept. */
+  var tables='<div class="j-tables one j-unified">'+jeanneTable(YDAYRANKED,1)+'</div>';
   return '<main class="j-poster" aria-label="Yesterday, '+esc(dateLong)+'">'+head(dateLong)+stats+
-   '<div class="j-grid"><div class="j-left">'+top3+caption+'</div>'+tables+'</div>'+foot+'</main>';
+   tables+foot+'</main>';
 }
 /* Sunday rule (Dec 16, 2026): yesterday comes from board.json only.
    On Monday the backend sends Saturday, so the tab and poster say
@@ -6935,9 +6936,6 @@ function applyEmptyTodayDefault(){
     /* Daily board itself carries the last active day. Return an
        auto-Yesterday board to live once; manual views never move. */
     if(autoYesterday){view="live";screen="board";autoYesterday=false;screenDefaultChanged=true;}
-  }else if(TOT.actualDeals===0&&YDAY&&YDAYRANKED.length){
-    if(view!=="yesterday"||screen!=="board")screenDefaultChanged=true;
-    view="yesterday";screen="board";autoYesterday=true;
   }else if(TOT.actualDeals>0&&autoYesterday){
     view="live";screen="board";autoYesterday=false;screenDefaultChanged=true;
   }
@@ -7034,7 +7032,7 @@ setInterval(function(){
     if(Date.now()-visitSince>=RAIL_MS){
       /* Team Race gets its interval, then Calls gets one, then
          the cycle goes home to the Board. */
-      if(visitScreen==="race")enterVisit("metrics");
+      if(visitScreen==="race")leaveVisits();
       else leaveVisits();
     }
     return;
@@ -8031,11 +8029,11 @@ function singleCelebrationHTML(card){
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+
-   '<span class="ckick">'+(card.isTeam?'One Team, One Vision':window.__vtrThemeDef().celebrateKick)+'</span>'+
+   '<span class="ckick">'+(card.isTeam?'':window.__vtrThemeDef().celebrateKick)+'</span>'+
    '<div class="ctitle">'+esc(card.title)+'</div>'+
    '<div class="cagent'+cNameCls(name)+'">'+esc(name)+'</div>'+
    '<div class="ctag">'+esc(card.tagline)+'</div>'+
-   '<div class="cap" aria-label="'+money(alp)+' AP">'+(card.isTeam?flipHTML(alp,card.plus).replace('<span class="caplab">AP</span>','<span class="caplab">Written business</span>'):flipHTML(alp,card.plus))+'</div>'+
+   '<div class="cap" aria-label="'+money(alp)+' AP">'+(card.isTeam?flipHTML(alp,card.plus).replace('<span class="caplab">AP</span>','<span class="caplab">One Team, One Vision</span>'):flipHTML(alp,card.plus))+'</div>'+
    cPillsHTML(card)+
    (card.details.length?'<div class="cdetails">'+card.details.map(function(d){return "<span>"+d+"</span>";}).join("")+'</div>':"")+
    '<button type="button" class="cclose" id="cclose" aria-label="Let’s go! Back to the board">Let’s go!</button>'+
@@ -8229,7 +8227,7 @@ function milestoneHTML(m){
     '<div class="ms-kick">VTR Winter Park · '+esc(when)+'</div>'+
    '<div class="ms-head">'+(m.at?'A milestone earned.':'Written business.')+'</div>'+
    '<div class="ms-amt">'+moneyCents(m.total)+'</div>'+
-    '<p class="ms-sub ms-aplab">'+(m.fallback?'Written business · last active day':'Written business today')+'</p>'+
+    '<p class="ms-sub ms-aplab">One Team, One Vision</p>'+
    '<span class="ms-pill">'+(m.at?money(m.at)+' milestone · ':'')+m.deals+' deals · '+m.agents+' agents</span>'+nextHTML+'</div>'+
    '<span class="ms-threshold">'+(m.at?money(m.at)+' milestone':'VTR WINTER PARK')+'</span></div>';
 }
@@ -8291,8 +8289,8 @@ function monthCelebrationHTML(){
     '<div class="ms-kick">'+esc(monthName.toUpperCase())+' · MONTH TO DATE</div>'+
    '<div class="ms-head">'+(TOT.month>=1000000?'A million written.':TOT.month>=900000?'A million in sight.':'A milestone earned.')+'</div>'+
    '<div class="ms-flip" role="img" aria-label="'+moneyCents(TOT.month)+' AP">'+flip+'</div>'+
-    '<p class="ms-sub ms-aplab">Written business</p>'+
-   '<span class="ms-pill">'+TOT.monthDeals+' posted deals · One Team, One Vision</span></div>'+
+    '<p class="ms-sub ms-aplab">One Team, One Vision</p>'+
+   '<span class="ms-pill">'+TOT.monthDeals+' posted deals</span></div>'+
    '<span class="ms-threshold">VTR WINTER PARK</span></div>';
 }
 function startMonthCelebration(){
@@ -13925,7 +13923,7 @@ function loop(){
 }
 function sync(){
  if(!el.classList.contains("on")||mq.matches){if(raf)stop();drop=null;return;}
- var g=!!el.querySelector(".milestone,.is-total"),d=document.querySelector(".cvs-in"),fresh=d&&d!==drop;
+ var g=!!el.querySelector(".milestone"),d=document.querySelector(".cvs-in"),fresh=d&&d!==drop;
  if(!fresh&&!(raf&&g===gold)&&!g){if(raf&&gold)stop();return;}
  var e=F.engine();if(!e){root.classList.remove("fx-gl","fx-foil","fx-strike");return;}
  F.engine.live=e;root.classList.add("fx-gl");
@@ -15118,6 +15116,46 @@ html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-t
 html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile :is(.fx-w,.fx-l,.fx-g){font-size:inherit!important}
 html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-w::before{opacity:0!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.rank-tile::after{animation:none!important}}
+</style>
+
+<style id="celebrations-v2-20261229">
+/* Dec 29, 2026 Roman selective approval: v2 celebrations only.
+   Board, Team Race, Yesterday layout stay v1. Team dark no gold,
+   VTR monthly and milestone golden ticket. */
+/* Celebration v2: team dark arena, only VTR monthly gold */
+#celebrate.on:has(.is-total){background:radial-gradient(90% 80% at 50% 30%,#232a3d 0%,#10141f 48%,#05070c 100%)!important;color:#fff!important}
+#celebrate.on:has(.is-total)::before{display:none!important}
+html.fx-foil #celebrate .is-total .cvf,html.fx-foil #celebrate:has(.is-total)>.cvf{visibility:hidden!important}
+#celebrate .is-total .ckick{display:none!important}
+#celebrate .is-total .ctitle{color:#e8c46a!important;letter-spacing:.24em;text-transform:uppercase}
+#celebrate .is-total .cagent{color:#fff!important;text-shadow:0 6px 34px rgba(0,0,0,.8)}
+#celebrate .is-total .ctag{color:#cbd5e1!important}
+#celebrate .is-total .cap{color:#fff!important}
+#celebrate .is-total .cap .caplab{color:#e8c46a!important;font-size:clamp(20px,2vw,34px)!important;letter-spacing:.08em}
+#celebrate .is-total .cphoto.cteam img{width:min(34vw,420px)!important;filter:drop-shadow(0 24px 54px rgba(0,0,0,.75)) drop-shadow(0 0 42px rgba(232,196,106,.28))!important}
+#celebrate .is-total .cdetails,#celebrate .is-total .cpill{color:#e2e8f0!important}
+#celebrate .milestone.ms-month .ms-logo{width:clamp(170px,19vw,300px)!important}
+#celebrate .milestone.ms-month .ms-sub{font-size:clamp(22px,2.2vw,38px)!important;letter-spacing:.06em!important}
+
+/* Golden ticket: VTR monthly + milestones only */
+#celebrate .milestone .ms-copy{border:4px solid #7c5510!important;outline:2px solid rgba(255,248,210,.9);outline-offset:-16px;border-radius:28px;box-shadow:inset 0 0 0 2px rgba(124,85,16,.65),inset 0 0 90px rgba(146,102,18,.35),0 30px 80px rgba(90,62,8,.35)}
+#celebrate .milestone .ms-copy::before{content:"✦ ✦ ✦";position:absolute;top:18px;left:0;right:0;text-align:center;letter-spacing:1.2em;color:#7c5510;font-size:20px}
+#celebrate .milestone .ms-copy::after{inset:34px!important;border:1.5px dashed rgba(124,85,16,.75)!important;border-radius:20px!important}
+#celebrate .milestone .ms-sub{font-size:clamp(22px,2.2vw,38px)!important;letter-spacing:.06em!important}
+
+#celebrate.on:has(.is-total)>.vtrfx{display:none!important}
+html #celebrate#celebrate#celebrate:has(.is-total){background:radial-gradient(90% 80% at 50% 30%,#232a3d 0%,#10141f 48%,#05070c 100%)!important}
+html #celebrate .is-total .cap :is(.ftile,.fsep,.cplus){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#celebrate .is-total .cdetails span{color:#e2e8f0!important}
+
+html #celebrate#celebrate#celebrate .is-total .cagent{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html #celebrate#celebrate#celebrate .is-total :is(.ctitle,.caplab){color:#e8c46a!important;-webkit-text-fill-color:#e8c46a!important}
+html #celebrate#celebrate#celebrate .is-total :is(.ctag,.cdetails,.cdetails span,.cpill){color:#dbe4f0!important;-webkit-text-fill-color:#dbe4f0!important}
+
+.j-unified{flex:1;min-height:0;max-width:min(1180px,92%)!important;margin:0 auto;width:100%}
+.j-unified .j-table{height:100%}
+.j-unified .j-table td{font-size:calc(var(--ju)*18);padding-top:calc(var(--ju)*1.1);padding-bottom:calc(var(--ju)*1.1)}
+.j-unified .j-table td.amt{font-size:calc(var(--ju)*23)}
 </style>
 </body>
 </html>
