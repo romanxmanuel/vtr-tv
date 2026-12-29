@@ -130,7 +130,7 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
              placeholder="Song or artist" aria-label="Search for a song">
       <button class="search-btn" id="searchBtn" type="button">Search</button>
     </div>
-    <p class="hint">Pick a source, search, tap Add. If one source has issues, switch to another.</p>
+    <p class="hint">Pick a source, search, tap Add. 3 songs per phone every 10 minutes. If one source has issues, switch to another.</p>
     <div class="msg" id="msg" aria-live="polite"></div>
     <div class="results" id="results"></div>
   </section>
@@ -178,6 +178,44 @@ function deviceId() {
     }
     return id;
   } catch (e) { return "phone-anonymous"; }
+}
+var LIMIT_MS = 10 * 60 * 1000, LIMIT_N = 3, limitTimer = null;
+function myPicks() {
+  try {
+    var a = JSON.parse(localStorage.getItem("vtr-music-picks") || "[]");
+    a = a.filter(function (t) { return Date.now() - t < LIMIT_MS; });
+    localStorage.setItem("vtr-music-picks", JSON.stringify(a));
+    return a;
+  } catch (e) { return []; }
+}
+function limitWaitMs() {
+  var a = myPicks();
+  return a.length >= LIMIT_N ? Math.max(0, a[0] + LIMIT_MS - Date.now()) : 0;
+}
+function fmtWait(ms) {
+  var sec = Math.ceil(ms / 1000);
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
+function paintLimit() {
+  var wait = limitWaitMs();
+  document.querySelectorAll(".add").forEach(function (b) {
+    if (b.textContent === "Added" || b.textContent === "In line") return;
+    b.disabled = wait > 0;
+    b.textContent = wait > 0 ? fmtWait(wait) : "Add";
+  });
+  if (wait > 0) {
+    showMsg("You already added 3 songs from this phone. Next spot opens in <b>" +
+            fmtWait(wait) + "</b>.", "warn");
+    clearTimeout(limitTimer);
+    limitTimer = setTimeout(paintLimit, 1000);
+  }
+}
+function notePick() {
+  try {
+    var a = myPicks(); a.push(Date.now());
+    localStorage.setItem("vtr-music-picks", JSON.stringify(a));
+  } catch (e) {}
+  paintLimit();
 }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -284,6 +322,7 @@ function unmuteMusicStore() {
   } catch (e) {}
 }
 function addSong(song, btn) {
+  if (limitWaitMs() > 0) { paintLimit(); return; }
   btn.disabled = true;
   btn.textContent = "Adding";
   fetch(API + "/request", {
@@ -298,6 +337,7 @@ function addSong(song, btn) {
     .then(function (out) {
       var d = out.d;
       if (d.ok) {
+        if (!d.duplicate) notePick();
         unmuteMusicStore();
         btn.textContent = d.duplicate ? "In line" : "Added";
         showMsg((d.duplicate ? "Already in line. " : "") + statusText(d.request), "good");
@@ -306,7 +346,15 @@ function addSong(song, btn) {
       } else {
         btn.disabled = false;
         btn.textContent = "Add";
-        if (d.error === "rate_limited") showMsg("Slow down a little. Three songs per phone every ten minutes.", "warn");
+        if (d.error === "rate_limited") {
+          if (d.retryAfterSeconds) {
+            try { localStorage.setItem("vtr-music-picks", JSON.stringify(
+              [Date.now() - LIMIT_MS + d.retryAfterSeconds * 1000,
+               Date.now(), Date.now()])); } catch (e) {}
+          }
+          paintLimit();
+          if (!limitWaitMs()) showMsg(d.message || "You already added 3 songs from this phone. Give it a few minutes.", "warn");
+        }
         else if (d.error === "queue_full") showMsg("The line is full right now. Try again after a few songs play.", "warn");
         else if (d.error === "youtube_not_found") showMsg("No matching search result. Try another title or artist.", "warn");
         else showMsg("That one did not go through. Try another version.", "warn");
@@ -324,9 +372,14 @@ function search() {
   resultsEl.innerHTML = "";
   showMsg("Searching...", "good");
   fetch(API + "/search?q=" + encodeURIComponent(term) + "&source=" + pickSource)
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
+    .then(function (r) { return r.json().then(function (d) { return {code: r.status, d: d}; }); })
+    .then(function (out) {
+      var d = out.d;
       msgEl.className = "msg";
+      if (d.error === "rate_limited") {
+        showMsg("Searching a little too fast. Wait a few seconds and try again.", "warn");
+        return;
+      }
       if (!d.ok || !d.results.length) {
         showMsg("No songs found for that. Check the spelling or try the artist.", "warn");
         return;
@@ -349,12 +402,13 @@ function search() {
         row.appendChild(btn);
         resultsEl.appendChild(row);
       });
+      paintLimit();
     })
     .catch(function () { showMsg("Search did not answer. Try again in a minute.", "warn"); });
 }
 document.getElementById("searchBtn").addEventListener("click", search);
 q.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
-loadNow();
+loadNow(); paintLimit();
 setInterval(loadNow, 30000);
 </script>
 </body>
