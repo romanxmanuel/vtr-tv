@@ -6688,7 +6688,7 @@ function jeanneHTML(){
      section, no top 10/rest split, v1 poster styling kept. */
   var tables='<div class="j-tables one j-unified">'+jeanneTable(YDAYRANKED,1)+'</div>';
   return '<main class="j-poster" aria-label="Yesterday, '+esc(dateLong)+'">'+head(dateLong)+stats+
-   tables+foot+'</main>';
+   '<div class="j-grid"><div class="j-left">'+top3+caption+'</div>'+tables+'</div>'+foot+'</main>';
 }
 /* Sunday rule (Dec 16, 2026): yesterday comes from board.json only.
    On Monday the backend sends Saturday, so the tab and poster say
@@ -8026,6 +8026,7 @@ function startCelebrationMotion(root){
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
   return '<div class="csingle'+(card.isTeam===true?" is-total":"")+((card.note||(card.quotes||[]).length)?" with-note":"")+(card.fnb?" is-fnb":"")+'">'+
+   (card.isTeam?'<video class="crest-reveal-bg" autoplay muted loop playsinline preload="auto" poster="assets/celebration/crest-reveal-poster.jpg" aria-hidden="true"><source src="assets/celebration/crest-reveal.mp4" type="video/mp4"></video>':"")+
    '<div class="ccard">'+
    '<div class="cinfo"><canvas class="cmotion" aria-hidden="true"></canvas><div class="cscrim" aria-hidden="true"></div>'+
    '<div class="ccopy">'+celebrationLights()+
@@ -15156,6 +15157,26 @@ html #celebrate#celebrate#celebrate .is-total :is(.ctag,.cdetails,.cdetails span
 .j-unified .j-table{height:100%}
 .j-unified .j-table td{font-size:calc(var(--ju)*18);padding-top:calc(var(--ju)*1.1);padding-bottom:calc(var(--ju)*1.1)}
 .j-unified .j-table td.amt{font-size:calc(var(--ju)*23)}
+</style>
+
+<style id="crest-reveal-20261229">
+/* Dec 29, 2026 Roman: Higgsfield crest reveal visible in team dark
+   celebration. Fixed full screen layer behind card, content above.
+   Yesterday Jeanne format restored, unified table only. */
+#celebrate.on:has(.is-total){background:#05070c!important}
+#celebrate .csingle.is-total{position:relative!important;z-index:2!important;background:transparent!important}
+#celebrate#celebrate .is-total video.crest-reveal-bg{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;object-fit:cover!important;opacity:.92!important;z-index:0!important;pointer-events:none!important;display:block!important}
+#celebrate .is-total .ccard{position:relative!important;z-index:2!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#celebrate .is-total .cinfo,#celebrate .is-total .cscrim,#celebrate .is-total .ccopy{background:transparent!important}
+#celebrate .is-total .cscrim{display:none!important}
+#celebrate .is-total .cagent,#celebrate .is-total .cap{text-shadow:0 4px 30px rgba(0,0,0,.95),0 2px 10px rgba(0,0,0,.9)!important}
+@media (prefers-reduced-motion:reduce){#celebrate .crest-reveal-bg{display:none!important}}
+.j-grid .j-unified{max-width:none!important;margin:0!important}
+.j-grid .j-unified .j-table td{font-size:calc(var(--ju)*15.5);padding-top:calc(var(--ju)*.55);padding-bottom:calc(var(--ju)*.55)}
+.j-grid .j-unified .j-table td.amt{font-size:calc(var(--ju)*19)}
+#celebrate .is-total .caplab{text-shadow:0 3px 18px rgba(0,0,0,.95)!important}
+.j-grid .j-caption{font-size:calc(var(--ju)*14.5)!important;line-height:1.32!important}
+.j-grid .j-top3 .j-ring{width:calc(var(--ju)*118)!important;height:calc(var(--ju)*118)!important}
 </style>
 </body>
 </html>
