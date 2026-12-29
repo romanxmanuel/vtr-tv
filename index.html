@@ -10220,7 +10220,7 @@ function startStream(req,manual){
   if(ytPlayer&&ytReady)play();
   else{ytPending=play;loadYTAPI(function(){
     if(ytPlayer)return;
-    ytPlayer=new YT.Player("vtrYTPlayer",{width:320,height:180,
+    ytPlayer=new YT.Player("vtrYTPlayer",{width:320,height:180,videoId:req.id,
       playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,playsinline:1,rel:0},
       events:{
         onReady:function(){ytReady=true;try{ytPlayer.setPlaybackQuality("tiny");}catch(e){}if(ytPending){var f=ytPending;ytPending=null;f();}},
