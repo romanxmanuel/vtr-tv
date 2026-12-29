@@ -4156,8 +4156,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
       <button type="button" class="pill" data-screen="race" aria-pressed="false" aria-label="Team Race">🏁 <span class="tw">Team </span>Race</button>
-      <button type="button" class="pill" data-screen="metrics" aria-pressed="false">📞 Calls</button>
-      <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
+            <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
       <button type="button" class="pill" id="moreBtn" aria-expanded="false" aria-label="More: sound, music, theme, auto-rotate, past day">⚙️ More</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
@@ -6254,7 +6253,8 @@ function monthRailHTML(withId,full){
    '</div></section></section>';
 }
 function monthBoardHTML(){
-  return '<main class="mtdmain" aria-label="Month to date producers">'+monthRailHTML(false,true)+'</main>';
+  return '<main class="mtdmain with-raffle" aria-label="Month to date producers and raffle">'+monthRailHTML(false,true)+
+   '<aside class="month-raffle"><h3 class="fd">Andrew\'s Office Incentives</h3>'+incentivesHTML()+'</aside></main>';
 }
 /* Week and Month Top Closers plus totals (Roman, Dec 16, 2026).
    WhatsApp deal posts only, straight from board.json weekRanked and
@@ -6484,8 +6484,7 @@ function incentivesHTML(){
 function raceHTML(){
   return '<main class="screen race-screen" aria-label="Team race screen, '+dailyPeriod()+'"><div class="screenhead"><h2 class="fd">'+raceTitle(window.__vtrThemeDef().raceScreen)+'</h2>'+
   '<span class="redpill fd" role="status">'+esc(TEAMS[0].name)+' leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></div><div class="biglanes">'+
-  TEAMS.map(function(t,i){return laneHTML(t,i,true);}).join("")+'</div>'+unassignedLineHTML()+'<h3 class="fd">🏆 Andrew\'s Office Incentives</h3>'+
-  incentivesHTML()+'</main>';
+  TEAMS.map(function(t,i){return laneHTML(t,i,true);}).join("")+'</div>'+unassignedLineHTML()+'</main>';
 }
 function closersPanel(title,entries,total,deals,period,note){
   return '<section class="panel snowcap marble" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2><ol class="closers">'+
@@ -6883,7 +6882,7 @@ function pollMetrics(){
    for one interval, then back to the Board, back and forth.
    Yesterday stays tappable by hand. See the rail timer below for
    the full cycle. */
-var ORDER=["board","race","metrics"];
+var ORDER=["board","race"]; /* Dec 29, 2026 Roman: Calls hidden, out of rotation */
 var screen=ORDER.indexOf(BOARD_PARAMS.get("screen"))>=0?BOARD_PARAMS.get("screen"):"board",
     /* Phones start paused: a board that swaps screens mid scroll fights
        the person holding it. Tabs stay tappable, the auto button tells
@@ -6947,7 +6946,7 @@ var lastMainHTML=null;
 function render(preserveTimer){
   document.documentElement.dataset.screen=view==="month"?"month":view==="yesterday"?"yesterday":screen;
   var nextHTML = view==="month"&&MONTHRANKED.length ? monthBoardHTML()
-    : screen==="metrics"&&view==="live" ? metricsHTML()
+    : false ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
     : !TODAY.length||(screen==="race"&&!TEAMS.length) ?
@@ -13421,7 +13420,7 @@ fx-d>.fx-w{perspective:none;border-radius:.1em}
    No audio, no data, no layout: the host owns those. */
 (function(){
 "use strict";
-var HIT=1.06,HOLD=.11,OUT=2.6,END=3.15;
+var HIT=1.06,HOLD=.11,OUT=1.32,END=1.95; /* Dec 29 Roman: glimmer right after hit */
 var TAU=Math.PI*2,clamp=function(x,a,b){return x<a?a:x>b?b:x;},sm=function(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
@@ -13841,7 +13840,7 @@ function Flap(el,opt){
   if(wide)[o.t,o.b,o.f,o.k].forEach(function(h){fit(h,o);});
   w.appendChild(o.b);w.appendChild(o.t);w.appendChild(o.leaf);s.appendChild(w);cols.push(o);di++;}
  function set(h,c,o){var b=h.firstChild;if(b.n!==c){b.setAttribute("data-n",b.n=c);if(o.wide)fit(h,o);}}
- function fit(h,o){var b=h.firstChild,q=Math.min(1,o.wide[+o.ch]/o.wide[+b.n]).toFixed(3);if(b.q!==q)b.style.setProperty("--fit",b.q=q);}
+ function fit(h,o){var b=h.firstChild;if(b.q!=="1")b.style.setProperty("--fit",b.q="1");} /* Dec 29: no digit squeeze */
  /* small text: the page's own run stays whole and in place, only see-through, and the folding copy is drawn over it */
  function lay(){
   plan.forEach(function(r){
@@ -14110,7 +14109,7 @@ html.fx-gl.fx-foil .cvs-in.cvs-in.cvs-in.cvs-in.cvs-in.cvs-in{background:none!im
 html.fx-foil #celebrate>.vtrfx{z-index:-1}
 /* the page fades every direct child in at 3.15 s; the light is the one thing that must be there from the first frame */
 html .vtrfx.vtrfx.vtrfx{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
-html.fx-foil.fx-strike #celebrate>:not(.vtrfx){animation:fxIn .27s 2.88s linear backwards!important}
+html.fx-foil.fx-strike #celebrate>:not(.vtrfx){animation:fxIn .27s 1.58s linear backwards!important}
 @keyframes fxIn{from{filter:opacity(0)}to{filter:opacity(1)}}
 html.fx-foil #celebrate#celebrate#celebrate{background:#c99a3c!important}
 html.fx-foil #celebrate#celebrate#celebrate::before,html.fx-foil #celebrate#celebrate#celebrate::after{display:none!important}
@@ -15053,6 +15052,72 @@ html[data-layout=phone] #rankGrid .rank-ap{font-size:clamp(17px,15.4cqw,26px)}
 html[data-layout=phone] #rankGrid .rank-medal{min-width:28px;height:29px;font-size:15px}
 html[data-layout=phone] #rankGrid .rank-caption{padding:6px}
 html[data-layout=phone] #rankGrid .rank-tile[data-rank="1"]{flex:1.12 1 0}
+</style>
+
+<style id="premium-borders-20261229">
+/* Dec 29, 2026 private candidate. Premium ranked borders, bigger team logos,
+   raffle paired with Month, gold total logo/flipper fixes. No data changes. */
+/* Clock: designed timepiece, tabular, gold rule, quiet */
+.clockbox{padding:calc(var(--u)*7) calc(var(--u)*14);border:1px solid color-mix(in srgb,var(--th-accent,#e8c46a) 55%,transparent);border-radius:calc(var(--u)*10);background:linear-gradient(160deg,rgba(255,240,200,.10),rgba(0,0,0,.28) 55%,rgba(255,240,200,.05));box-shadow:inset 0 1px 0 rgba(255,246,214,.35),inset 0 -1px 0 rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.35)}
+.clock-time{font-size:calc(var(--u)*34)!important;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.clock-time small{font-size:.38em!important;color:var(--th-accent,#e8c46a)}
+.clock-cal{border-left:1px solid color-mix(in srgb,var(--th-accent,#e8c46a) 45%,transparent)!important}
+.clock-dow{color:var(--th-accent,#e8c46a)}
+/* Rank tiles: layered pay-to-win frame. Outer metal, inner hairline, corner gems. */
+.rank-tile{border-width:clamp(2.5px,calc(var(--u,1px)*3.4),5px)!important;border-radius:clamp(8px,calc(var(--u,1px)*13),19px)!important;
+ box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 18px var(--rank-glow),0 10px 26px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 34px rgba(0,0,0,.42)!important}
+.rank-tile::before{content:"";position:absolute;inset:5px;z-index:3;pointer-events:none;border:1px solid color-mix(in srgb,var(--rank-hi) 72%,transparent);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 14px 22px -14px rgba(255,255,255,.5)}
+.rank-tile::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,248,220,.16) 46%,transparent 60%);background-size:260% 100%;background-position:120% 0}
+.rank-tile[data-rank="1"]::after,.rank-tile[data-rank="2"]::after,.rank-tile[data-rank="3"]::after{animation:rankSheen 5.5s ease-in-out infinite}
+@keyframes rankSheen{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+.rank-corner{position:absolute;inset:0;z-index:4;pointer-events:none}
+.rank-corner::before,.rank-corner::after{content:"";position:absolute;width:26px;height:26px;border:3px solid var(--rank-hi);filter:drop-shadow(0 0 6px var(--rank-glow))}
+.rank-corner::before{top:2px;left:2px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.rank-corner::after{bottom:2px;right:2px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.rank-medal{box-shadow:0 0 0 2px rgba(0,0,0,.7),0 0 14px var(--rank-glow),inset 0 1px 0 rgba(255,255,255,.7)!important}
+.rank-caption{background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 38%)!important;padding-top:26px!important}
+.rank-name{font-weight:800!important;text-shadow:0 2px 6px #000}
+.rank-ap{font-weight:900!important;color:#fff!important;text-shadow:0 0 12px var(--rank-glow),0 2px 6px #000}
+/* Team Race: own tab, full width, big logos, filled lanes */
+html[data-layout=stage] .race-screen{height:100%;display:flex;flex-direction:column}
+html[data-layout=stage] .race-screen .biglanes{flex:1;min-height:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:calc(var(--u)*12)}
+html[data-layout=stage] .race-screen .lane.big{height:100%;padding:calc(var(--u)*16) calc(var(--u)*22);border:2px solid color-mix(in srgb,var(--tc) 65%,#e8c46a);border-radius:calc(var(--u)*16);background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 26%,#0a0d14),#0a0d14 58%,color-mix(in srgb,var(--tc) 14%,#0a0d14));box-shadow:0 0 22px color-mix(in srgb,var(--tc) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+html[data-layout=stage] .race-screen .lane.big .crestwrap .crest{width:calc(var(--u)*168)!important;height:calc(var(--u)*168)!important}
+html[data-layout=stage] .race-screen .lanename{font-size:calc(var(--u)*34)!important;font-weight:900}
+html[data-layout=stage] .race-screen .laneap{font-size:calc(var(--u)*46)!important;font-weight:900;text-shadow:0 0 16px color-mix(in srgb,var(--tc) 70%,transparent)}
+html[data-layout=stage] .race-screen .lane.big .bar{height:calc(var(--u)*30)!important;border-radius:999px}
+html[data-layout=stage] .race-screen .ghostrank{font-size:calc(var(--u)*150)!important;opacity:.14}
+html[data-layout=stage] .race-screen .mvp{font-size:calc(var(--u)*19)!important}
+/* Month + raffle side by side on stage */
+html[data-layout=stage] .mtdmain.with-raffle{display:grid!important;grid-template-columns:minmax(0,1fr) calc(var(--u)*452);gap:calc(var(--u)*14);height:100%}
+html[data-layout=stage] .month-raffle{min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*8)}
+html[data-layout=stage] .month-raffle h3{margin:0;font-size:calc(var(--u)*24);text-align:center;color:var(--cream,#f5ead0)}
+html[data-layout=stage] .month-raffle .incentives.raffle{flex:1;min-height:0;overflow:hidden}
+html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*34)}
+html[data-layout=stage] .month-raffle .raffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*13.5);line-height:1.35}
+/* Gold team total: bigger logo, flipper equals final type */
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cphoto.cteam{width:min(62vw,34dvh,340px)!important;height:min(62vw,34dvh,340px)!important;max-width:62vw!important;max-height:34dvh!important}
+html[data-cfit] #celebrate .csingle.is-total .cap,html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile,html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile b,html[data-cfit] #celebrate .csingle.is-total .cap .fx-h b::before{font-family:Georgia,"Times New Roman",serif!important;font-weight:750!important;font-variant-numeric:lining-nums tabular-nums!important;letter-spacing:0!important}
+html[data-cfit] #celebrate .csingle.is-total .cap .fx-h b::before{transform:none!important}
+.milestone .ms-logo{width:clamp(120px,16vw,220px)!important}
+
+html[data-layout=stage] .mtdmain.with-raffle{align-items:stretch}
+html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:1;grid-row:1;min-width:0;min-height:0;height:100%}
+html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:2;grid-row:1;min-width:0;min-height:0;height:100%}
+html[data-layout=stage] .month-rail .ap-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+html[data-layout=stage] .month-rail .ap-roll{flex:1;min-height:0;display:flex;flex-direction:column}
+html[data-layout=stage] .month-rail .ap-scroll{flex:1;min-height:0}
+html[data-layout=stage] .month-raffle .incentives.raffle{width:100%;box-sizing:border-box}
+
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h,html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h b,html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h b::before{font-size:inherit!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:750!important;line-height:.99!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile{--fx-bg:transparent!important;background:none!important;border:0!important;box-shadow:none!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h::before{opacity:0!important;background:none!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile{font-size:inherit!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h{height:100%!important;top:0!important;bottom:0!important;padding:0!important}html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-h b{height:100%!important;padding:0!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile :is(.fx-w,.fx-l,.fx-g){font-size:inherit!important}
+html[data-cfit] #celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cap .ftile .fx-w::before{opacity:0!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.rank-tile::after{animation:none!important}}
 </style>
 </body>
 </html>
