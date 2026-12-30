@@ -4160,7 +4160,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
 
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
-      <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board + Team Race</button>
+      <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
       <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="histToggle" aria-expanded="false" aria-controls="histPickWrap">📅 Past day</button>
@@ -5924,14 +5924,15 @@ function callsDayLabel(m){
   return {label:"Calls Taken "+short,stale:true,short:short};
 }
 function renderStats(){
+  var hist=(typeof view!=="undefined"&&view==="history"&&typeof HIST!=="undefined"&&HIST&&HIST.totals)?HIST:null;
   var calls=callsTakenToday();
   var callsLabel=callsDayLabel((typeof METRICS!=="undefined"&&METRICS)||window.__vtrLastMetrics).label;
   /* Month total lives in the stat strip too (Roman, Dec 28, 2026),
      so the board screen always carries it, race rail or not. The day
      total is tappable every day, last active day included. */
   document.getElementById("stats").innerHTML=[
-   [dailyIsFallback()?"Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Office Today",money(TOT.today),1,"day"],["Deals",TOT.deals,0],
-   ["On The Board",TOT.agents,0],["Avg Ticket",money(TOT.avg),0],
+   [hist?dailyShortDate(hist.date):dailyIsFallback()?"Last Active Day "+dailyShortDate(DISPLAY_DAY.date):"Office Today",money(hist?num(hist.totals.alp):TOT.today),1,"day"],["Deals",hist?num(hist.totals.deals):TOT.deals,0],
+   ["On The Board",hist?(hist.ranked||[]).length:TOT.agents,0],["Avg Ticket",money(hist&&num(hist.totals.deals)?num(hist.totals.alp)/num(hist.totals.deals):TOT.avg),0],
    ["Month",shortMoney(TOT.month),1,"month"],
    [callsLabel,calls==null?"—":calls,0]].map(function(x){
     var act=x[3]==="day"?' data-ms-replay="1" role="button" tabindex="0" title="Tap to celebrate '+(dailyIsFallback()?"the last active day":"today")+'"'
@@ -6156,10 +6157,10 @@ function bigTableHTML(){
   kids.map(function(e,i){return producerCardHTML(e,leftCount+i+1,leftCount+i);}).join("")+'</div></div>':"")+
   '</div></section>';
 }
-function laneHTML(t,i,big){
-  var max=Math.max(1,TEAMS[0]?TEAMS[0].alp:1);
+function laneHTML(t,i,big,teams){
+  teams=teams||TEAMS;var max=Math.max(1,teams[0]?teams[0].alp:1);
   var chip=i===0?'<span class="gapchip lead">👑 LEADER</span>'
-    :t.alp>0?'<span class="gapchip">'+money(TEAMS[0].alp-t.alp)+' BACK</span>'
+    :t.alp>0?'<span class="gapchip">'+money(teams[0].alp-t.alp)+' BACK</span>'
     :'<span class="gapchip">'+window.__vtrThemeDef().gate+'</span>';
   return '<button type="button" class="lane'+(big?" big":"")+(i===0?" first":"")+'" data-splat style="--tc:'+t.color+';--pd:'+(i*80)+'ms;--bd:'+((i%5)*.61)+'s;--sd:'+((i%7)*.97)+'s;--gd:'+(i*110)+'ms" data-team-celebrate="'+esc(t.name)+'" aria-label="Replay the celebration for team '+esc(t.name)+', rank '+(i+1)+', '+money(t.alp)+'">'+
   '<span class="ghostrank" aria-hidden="true">'+(i+1)+'</span>'+
@@ -6186,19 +6187,20 @@ function railTabsHTML(active){
    of the team race with the people and their details. Their deals
    still count in every grand total and on the producer boards. */
 function isUnassignedTeam(name){return !name||String(name).trim().toLowerCase()==="unassigned";}
-function unassignedLineHTML(){
-  var people=(UNASSIGNED.people||[]).slice().sort(function(a,b){return b.alp-a.alp;});
-  if(!people.length&&!UNASSIGNED.deals)
-    return '<p class="notranked">Every agent has a team '+(dailyIsFallback()?"on "+dailyShortDate(DISPLAY_DAY.date):"today")+'.</p>';
+function unassignedLineHTML(unassigned,label){
+  unassigned=unassigned||UNASSIGNED;var people=(unassigned.people||[]).slice().sort(function(a,b){return b.alp-a.alp;});
+  if(!people.length&&!unassigned.deals)
+    return '<p class="notranked">Every agent has a team '+(label?"on "+label:dailyIsFallback()?"on "+dailyShortDate(DISPLAY_DAY.date):"today")+'.</p>';
   var parts=people.map(function(e){return esc(e.name)+" "+money(e.alp)+" · "+dl(e.deals);});
-  var total=people.length>1?" · Total "+money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals):"";
-  return '<p class="notranked">Unassigned: '+(parts.length?parts.join(" · "):money(UNASSIGNED.alp)+" · "+dl(UNASSIGNED.deals))+total+'</p>';
+  var total=people.length>1?" · Total "+money(unassigned.alp)+" · "+dl(unassigned.deals):"";
+  return '<p class="notranked">Unassigned: '+(parts.length?parts.join(" · "):money(unassigned.alp)+" · "+dl(unassigned.deals))+total+'</p>';
 }
-function raceRailHTML(withId,merged){
-  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race '+dailyPeriod()+'"><div class="racehead"><h2 class="fd">'+raceTitle(window.__vtrThemeDef().race)+'</h2>'+
-  '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(TEAMS[0].name)+'</span><span class="co-margin">leads by '+money(TEAMS[0].alp-(TEAMS[1]?TEAMS[1].alp:0))+'</span></p>'+(merged?"":railTabsHTML("race"))+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
-  '<div class="lanes">'+TEAMS.map(function(t,i){return laneHTML(t,i,false);}).join("")+'</div>'+
-  unassignedLineHTML()+'</section>';
+function raceRailHTML(withId,merged,teams,unassigned,label){
+  teams=teams||TEAMS;
+  return '<section '+(withId?'id="boardRail" ':'')+'class="panel snowcap race" aria-label="Team race '+(label||dailyPeriod())+'"><div class="racehead"><h2 class="fd">'+(label?"Team Race · "+label:raceTitle(window.__vtrThemeDef().race))+'</h2>'+
+  '<p class="callout fd" role="status"><span class="co-team">🏁 '+esc(teams[0].name)+'</span><span class="co-margin">leads by '+money(teams[0].alp-(teams[1]?teams[1].alp:0))+'</span></p>'+(merged?"":railTabsHTML("race"))+'</div><div class="checkerstrip" aria-hidden="true"></div>'+
+  '<div class="lanes">'+teams.map(function(t,i){return laneHTML(t,i,false,teams);}).join("")+'</div>'+
+  unassignedLineHTML(unassigned,label)+'</section>';
 }
 
 /* Month aggregate pill (Roman, Dec 24, 2026): a true button that
@@ -6416,16 +6418,17 @@ function rankObserve(){
   }
   rankFitSoon();
 }
-function boardHTML(){
-  var count=TODAY.length,period=dailyPeriod();
+function boardHTML(entries,teams,opts){
+  entries=entries||TODAY;teams=teams||TEAMS;opts=opts||{};
+  var count=entries.length,period=opts.period||dailyPeriod(),label=opts.label||dailyLabel();
   /* Roman Dec 29, 2026 approved merged Board + Team Race: ranked
      faces left, Team Race rail right, same screen. Numbers, photos,
      celebrations and team lanes are the existing live systems. */
-  return '<main class="merged-board" id="boardgrid" aria-label="'+esc(dailyLabel())+' ranked producers and team race" data-rank-count="'+count+'">'+
-    '<section class="merged-left" aria-label="'+esc(dailyLabel())+' rankings"><div class="merged-sec"><h2>Today\'s board</h2><span>'+count+' agents · ranked by AP</span></div>'+
-    '<div class="rank-grid" id="rankGrid" role="group" aria-label="'+esc(dailyLabel())+' rankings, '+count+' producers">'+
-    TODAY.map(function(e,i){return rankTileHTML(e,i,count,period);}).join("")+'</div></section>'+
-    '<aside class="merged-race" aria-label="Team Race">'+(TEAMS.length?raceRailHTML(false,true):"")+'</aside></main>';
+  return '<main class="merged-board" id="boardgrid" aria-label="'+esc(label)+' ranked producers and team race" data-rank-count="'+count+'">'+
+    '<section class="merged-left" aria-label="'+esc(label)+' rankings"><div class="merged-sec"><h2>'+esc(opts.heading||"Today's board")+'</h2><span>'+count+' agents · ranked by AP</span>'+(opts.extra||"")+'</div>'+
+    '<div class="rank-grid" id="rankGrid" role="group" aria-label="'+esc(label)+' rankings, '+count+' producers">'+
+    entries.map(function(e,i){return rankTileHTML(e,i,count,period);}).join("")+'</div></section>'+
+    '<aside class="merged-race" aria-label="Team Race">'+(teams.length?raceRailHTML(false,true,teams,opts.unassigned,opts.raceLabel):"")+'</aside></main>';
 }
 /* Incentives, Dec 15, 2026. Only verified announcements go in this
    list, exactly as announced: {title, detail, meta}. No invented
@@ -6728,35 +6731,20 @@ function histTime(tsMs){
   return new Date(tsMs).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
 }
 function historyHTML(){
-  var back='<div class="hist-head"><button type="button" class="pill" id="histBack">← Back to live</button>';
-  if(HIST_STATE==="loading"||HIST_STATE==="idle"){
-    return '<main class="screen hist-screen" aria-label="Past day">'+back+
-     '<span class="hist-totals">Loading that day…</span></div></main>';
-  }
-  if(HIST_STATE==="error"||!HIST){
-    return '<main class="screen hist-screen" aria-label="Past day">'+back+
-     '<span class="hist-totals">That day did not load.</span></div>'+
-     '<p class="hist-note">Check the date and try again. Deals and AP here come from the same WhatsApp posts as the live board.</p></main>';
+  var back='<button type="button" class="pill" id="histBack">← Back to live</button>';
+  if(HIST_STATE==="loading"||HIST_STATE==="idle"||HIST_STATE==="error"||!HIST){
+    var msg=HIST_STATE==="error"?"That day did not load. Pick the date again.":"Loading that day…";
+    return '<main class="merged-board" id="boardgrid" aria-label="Past day"><section class="merged-left"><div class="merged-sec"><h2>'+esc(HIST_DATE?dailyShortDate(HIST_DATE):"Past day")+'</h2><span>'+msg+'</span>'+back+'</div></section></main>';
   }
   var d=new Date(HIST.date+"T12:00:00");
   var long=isNaN(d)?HIST.date:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
-  var head=back+'<span class="hist-totals">'+esc(long)+'</span></div>';
-  var totalsLine='<p class="hist-totals">'+dl(HIST.totals.deals)+' · '+moneyCents(HIST.totals.alp)+' AP</p>';
-  if(!HIST.ranked.length){
-    return '<main class="screen hist-screen" aria-label="Past day, '+esc(long)+'">'+head+totalsLine+
-     '<p class="hist-note">No deals were posted that day.</p></main>';
-  }
-  var rank='<table class="hist-table"><thead><tr><th>Rank</th><th>Agent</th><th class="n">Policies</th><th class="n">AP</th></tr></thead><tbody>'+
-   HIST.ranked.map(function(e){
-     return '<tr><td>'+e.rank+'</td><td>'+esc(e.name)+fnbBadgeHTML(e)+'</td><td class="n">'+e.deals+'</td><td class="n">'+money(e.alp)+'</td></tr>';
-   }).join("")+'</tbody></table>';
-  var deals='<h3 class="fd">Every deal, newest first</h3><ul class="hist-deals">'+
-   HIST.sales.map(function(s){
-     return '<li><span class="t">'+esc(histTime(s.tsMs))+' ET</span><span class="who">'+esc(s.name)+'</span>'+
-      (s.carrier?'<span>'+esc(s.carrier)+'</span>':"")+(s.product?'<span>'+esc(s.product)+'</span>':"")+
-      '<span class="amt">'+moneyCents(s.alp)+'</span></li>';
-   }).join("")+'</ul>';
-  return '<main class="screen hist-screen" aria-label="Past day, '+esc(long)+'">'+head+totalsLine+rank+deals+'</main>';
+  var short=dailyShortDate(HIST.date);
+  var entries=(HIST.ranked||[]).map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
+    e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=isFNB(p.name,p.fnb);return e;});
+  /* Roman Dec 30, 2026: past day picker changes the Board itself,
+     same merged format, no separate history format. */
+  return boardHTML(entries,fallbackTeams(HIST,TEAMS),{label:long,period:long,
+    heading:short+" board",raceLabel:short,unassigned:fallbackUnassigned(HIST),extra:back});
 }
 function loadDay(dateStr){
   if(!dateStr)return;
@@ -6767,7 +6755,7 @@ function loadDay(dateStr){
     return r.json();
   }).then(function(d){
     if(HIST_DATE!==dateStr)return;
-    HIST=d;HIST_STATE="ready";render();
+    (d.ranked||[]).forEach(function(p){var u=p&&safePhoto(p.photo);if(u&&p.name&&!PHOTO_OVERRIDES[p.name]){PHOTO_URLS[p.name]=u;PHOTO_ALT[p.name]=u;}});HIST=d;HIST_STATE="ready";render();
   }).catch(function(){
     if(HIST_DATE!==dateStr)return;
     HIST_STATE="error";render();
@@ -6960,7 +6948,7 @@ function render(preserveTimer){
     boardHTML();
   var domChanged=nextHTML!==lastMainHTML;
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
-  document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",view==="live"&&b.dataset.screen===screen?"true":"false");});
+  document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",(view==="history"||(view==="live"&&b.dataset.screen===screen))?"true":"false");});renderStats();
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
   document.getElementById("vMonth").setAttribute("aria-pressed",view==="month"?"true":"false");
   if(domChanged){bindCelebrations();rankObserve();requestAnimationFrame(startOrnament);
@@ -15476,7 +15464,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1354648;
+ var BOARD_BYTES=1354624;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
