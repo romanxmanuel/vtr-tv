@@ -14491,7 +14491,7 @@ html[data-theme-media] #themeBgLayer{display:block}
 html[data-theme-media=video] #themeBg{visibility:visible}
 html[data-theme-media] :is(#vtrThemeFxBg,#vtrThemeFxFg,#sky,#snow,#santa){display:none!important}
 </style>
-<div id="themeBgLayer" aria-hidden="true"><video id="themeBg" muted loop playsinline preload="none" aria-hidden="true"></video></div>
+<div id="themeBgLayer" aria-hidden="true"><video id="themeBg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
 <script>
 (function(){
 "use strict";
@@ -14502,7 +14502,7 @@ v.muted=true;v.defaultMuted=true;
 function mode(m){if(m){if(root.dataset.themeMedia!==m)root.dataset.themeMedia=m;}else if(root.hasAttribute("data-theme-media"))root.removeAttribute("data-theme-media");}
 function release(){pending=false;if(!v.paused)v.pause();if(v.hasAttribute("src")){v.removeAttribute("src");v.load();}}
 function reduced(){return motion.matches||!!(conn&&conn.saveData);}
-function covered(){return document.hidden||!!document.querySelector("#celebrate.on,#vtrMusicPanel.open:not(.mini),#vtrThemeBtn[aria-expanded=true],#moreBtn[aria-expanded=true],#histPickWrap:not([hidden]),dialog[open]");}
+function covered(){return document.hidden||!!document.querySelector("#celebrate.on,dialog[open]");}
 function blocked(){return covered()||scrolling;}
 function sync(){
   if(!posterReady){release();mode("");return;}
@@ -14513,7 +14513,7 @@ function sync(){
   var g=generation;pending=true;
   var promise;
   try{promise=v.play();}catch(e){failed=true;release();mode("poster");return;}
-  if(promise&&promise.then)promise.then(function(){if(g!==generation)return;pending=false;if(blocked())v.pause();else if(v.readyState>=2)mode("video");}).catch(function(e){if(g!==generation)return;pending=false;
+  if(promise&&promise.then)promise.then(function(){pending=false;if(g!==generation){sync();return;}if(blocked())v.pause();else if(v.readyState>=2)mode("video");}).catch(function(e){pending=false;if(g!==generation){sync();return;}
     if(e&&e.name==="AbortError"&&blocked())return;
     if(e&&e.name==="AbortError"){sync();return;}
     failed=true;release();mode("poster");
@@ -14541,6 +14541,8 @@ window.addEventListener("pageshow",sync);
 if(motion.addEventListener)motion.addEventListener("change",sync);else if(motion.addListener)motion.addListener(sync);
 if(conn&&conn.addEventListener)conn.addEventListener("change",sync);
 apply();
+["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,function(){if(!failed)sync();},{passive:true});});
+setInterval(function(){if(posterReady&&!failed&&!reduced()&&!blocked()&&v.paused)sync();},4000);
 })();
 </script>
 
@@ -15531,7 +15533,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1378860;
+ var BOARD_BYTES=1383339;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15793,6 +15795,62 @@ html[data-layout=phone] .tm-name{font-size:14.5px}
 html[data-layout=phone] .tm-meta{font-size:10.5px}
 html[data-layout=phone] .tm-ap{font-size:19px}
 html[data-layout=phone] .tm-un{font-size:12px;margin-top:6px}
+</style>
+
+<style id="glass-motion-20261230">
+/* Roman Dec 30: see INTO the animated theme background.
+   Tile/board backgrounds near-clear Liquid Glass: tint alpha .04-.12
+   (was .14-.30), blur 2-3px (was 7-10px fog). Motion stays visible
+   through tiles. Photos opaque untouched maximized. Text shadows
+   carry readability. Same geometry every theme. */
+.motto,html[data-theme]:not([data-theme=x]) .wrap>header,
+html[data-theme]:not([data-theme=x]) :is(.panel,.arena,.ap-panel,.month-rail),
+.floorpill,.clockbox,html[data-layout] header>.qrtile.qrtile,.qrtile,
+html[data-screen=board] #rankGrid .rank-tile,
+html[data-screen=board] #boardgrid .merged-race .lanes .lane,
+.top5-card,html:not([data-theme=aptv]) .month-rail :is(.ap-pcard,.ap-rrow),.aprow,.ap-period,.incentive,
+.tm-lane,.ticker,.switcher .pill,.switcher .auto,
+#vtrSoundBtn,#musicMuteBtn,#vtrMusicBtn,#vtrMusicPanel,
+html[data-layout=stage] .month-raffle .incentives.raffle,
+html[data-layout=stage] .month-raffle .raffle-rules{
+ background:linear-gradient(150deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 40%,rgba(8,12,22,.12) 80%,rgba(255,255,255,.04))!important;
+ backdrop-filter:blur(2.5px) saturate(1.5) brightness(1.03)!important;
+ -webkit-backdrop-filter:blur(2.5px) saturate(1.5) brightness(1.03)!important;
+ border:1px solid rgba(255,255,255,.42)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 1px 0 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.22)!important}
+html[data-screen=board] #rankGrid .rank-photo,.top5-photo{
+ background:linear-gradient(150deg,rgba(255,255,255,.04),rgba(8,12,22,.06))!important;opacity:1!important}
+html[data-screen=board] #rankGrid .rank-photo img.rank-face,
+.top5-card img,.ap-pcard img,.ap-rrow img,.aprow img,.ap-face,.lane img{
+ opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none}
+.qr-slot{background:#fff!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* caption strip keeps names/AP readable over moving art */
+html[data-screen=board] #rankGrid .rank-caption{
+ background:linear-gradient(180deg,transparent,rgba(5,8,16,.38) 34%,rgba(5,8,16,.66))!important;backdrop-filter:none!important}
+.top5-cap{background:linear-gradient(180deg,transparent,rgba(5,8,16,.60))!important}
+html:not([data-theme=minimal]):not([data-theme=marble]) :is(header,.panel,.qrtile,.clockbox,.ticker,.switcher,.top5-card,.aprow,.tm-lane,.lane){
+ text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.45)}
+/* light themes: dark text needs light scrim, still see-through */
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) :is(.wrap>header,.panel,.qrtile,.clockbox){
+ background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 42%,rgba(255,250,238,.16) 82%)!important}
+/* phone: keep light blur so motion shows, was backdrop none */
+html[data-layout=phone] :is(.wrap>header,.panel,.qrtile,#rankGrid .rank-tile,.lane,.tm-lane){
+ backdrop-filter:blur(2px) saturate(1.45)!important;-webkit-backdrop-filter:blur(2px) saturate(1.45)!important}
+#themeBgLayer{z-index:0}
+#themeBg{filter:saturate(1.08) contrast(1.03)}
+/* readability over bright art: lanes get dark scrim, still transparent */
+html[data-screen=board] #boardgrid .merged-race .lanes .lane,.tm-lane{
+ background:linear-gradient(120deg,rgba(8,12,22,.34),rgba(8,12,22,.18) 55%,rgba(255,255,255,.06))!important}
+.lane :is(.lanename,.laneap,.mvp),.tm-lane :is(.tm-name,.tm-meta,.tm-ap){
+ color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.55)!important}
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) :is(.wrap>header,.qrtile,.clockbox){
+ background:linear-gradient(150deg,rgba(255,255,255,.40),rgba(255,255,255,.14) 42%,rgba(255,250,238,.30) 82%)!important}
+/* visible motion even where loop is subtle: slow cinematic drift */
+@keyframes themeDrift{0%{transform:scale(1.07) translate(-0.8%,-0.5%)}50%{transform:scale(1.13) translate(0.8%,0.6%)}100%{transform:scale(1.07) translate(-0.8%,-0.5%)}}
+#themeBg{animation:themeDrift 24s ease-in-out infinite;will-change:transform}
+#themeBgLayer{background-size:112% 112%;animation:themeDrift 24s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#themeBg,#themeBgLayer{animation:none}}
+
 </style>
 </body>
 </html>
