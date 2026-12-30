@@ -5566,10 +5566,25 @@ if(BOARD_PARAMS.get("data"))DATA_URL=BOARD_PARAMS.get("data");
 /* Test overrides: ?data=<url> ?music=<url> ?screen=board|race|metrics
    ?rotate=0 ?celebrate=1 */
 var PHOTO_URLS={},PHOTO_ALT={};
-var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"supreme-financial.jpg","Supreme Financial":"supreme-financial.jpg","Saint Imperial":"saint-imperial.svg"};
-var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#e11d2e","Supreme Financial":"#e11d2e","Saint Imperial":"#fb923c"};
-function teamDisplay(team){return team==="Royal Supreme Financial"?"Supreme Financial":team;}
-function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:teamDisplay(team)||null};}
+var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"royal-supreme-financial.jpg","Supreme Financial":"supreme-financial.jpg","Royal Point Financial":"royal-supreme-financial.jpg","Saint Imperial":"saint-imperial.svg"};
+var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#d4af37","Supreme Financial":"#e11d2e","Royal Point Financial":"#d4af37","Saint Imperial":"#fb923c"};
+/* Roman Dec 30, 2026: Royal Supreme split. Supreme Financial is
+   Railyn, Caden, Micah, Katrina, Daisy, Caleb, Adrien, Elijah, Daria.
+   Everyone else formerly Royal Supreme is Royal Point Financial.
+   Roman confirmed Dec 30 1:25 PM: Daisy is Daisy Gregg (Supreme);
+   Daisjia / Daisjia Mcdowney is a separate person, Royal Point.
+   Jordan Brown is Royal Point. Display layer
+   only; board.json feed string untouched. */
+var SUPREME_SPLIT={"railyn fowler":1,"railyn":1,"caden":1,"caden schampers":1,"micah":1,"katrina parker":1,"katrina":1,"daisy gregg":1,"caleb alini":1,"caleb":1,"adrien":1,"adrien mcgowan":1,"elijah larrieux":1,"elijah":1,"daria":1,"d'aira royal":1,"d'aira":1,"daira royal":1};
+function splitNorm(v){return String(v||"").trim().toLowerCase().replace(/\s+/g," ");}
+function isSupremeSplit(name){return !!SUPREME_SPLIT[splitNorm(name)];}
+function isRoyalSplitTeam(team){var t=splitNorm(team);return t==="royal supreme financial"||t==="royal supreme"||t==="supreme financial"||t==="royal point financial"||t==="rs financial";}
+function splitTeam(name,team){
+  if(isRoyalSplitTeam(team))return isSupremeSplit(name)?"Supreme Financial":"Royal Point Financial";
+  if((!team||splitNorm(team)==="unassigned")&&isSupremeSplit(name))return "Supreme Financial";
+  return team;}
+function teamDisplay(team){return team==="Royal Supreme Financial"?"Royal Point Financial":team;}
+function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:splitTeam(name,team)||null};}
 var TODAY=[],WEEKTOP=[],MONTHTOP=[],TEAMS=[],RECENT=[],LATEST=null,UNASSIGNED={alp:0,deals:0,agents:0};
 var WEEKRANKED=[],MONTHRANKED=[],YDAY=null,YDAYRANKED=[],BOARD_META={};
 var TOT={today:0,deals:0,avg:0,agents:0,actualToday:0,actualDeals:0,actualAgents:0,week:0,weekDeals:0,month:0,monthDeals:0};
@@ -5625,7 +5640,7 @@ function fallbackTeams(day,knownTeams){
   (knownTeams||[]).forEach(function(t){if(t&&t.name&&!isUnassignedTeam(t.name)&&!by[t.name]){
     by[t.name]={name:t.name,alp:0,deals:0,agents:0,color:t.color||REF_TEAMCOLOR[t.name]||"#f4cd6d",mvp:null,mvpAlp:0};order.push(t.name);}});
   (day.ranked||[]).forEach(function(e){
-    var teamName=teamDisplay(e.team);
+    var teamName=splitTeam(e.name,e.team);
     if(isUnassignedTeam(teamName))return;
     if(!by[teamName]){by[teamName]={name:teamName,alp:0,deals:0,agents:0,
       color:REF_TEAMCOLOR[teamName]||e.teamColor||"#f4cd6d",mvp:null,mvpAlp:0};order.push(teamName);}
@@ -5634,7 +5649,7 @@ function fallbackTeams(day,knownTeams){
   return order.map(function(n){var t=by[n];t.alp=Math.round(t.alp*100)/100;return t;})
     .sort(function(a,b){return b.alp-a.alp||b.deals-a.deals||a.name.localeCompare(b.name);});}
 function fallbackUnassigned(day){
-  var people=(day.ranked||[]).filter(function(e){return isUnassignedTeam(e.team);})
+  var people=(day.ranked||[]).filter(function(e){return isUnassignedTeam(splitTeam(e.name,e.team));})
     .map(function(e){return {name:e.name,alp:num(e.alp),deals:num(e.deals)};});
   return {alp:Math.round(people.reduce(function(a,e){return a+e.alp;},0)*100)/100,
     deals:people.reduce(function(a,e){return a+e.deals;},0),agents:people.length,people:people};}
@@ -7745,9 +7760,9 @@ function saleCard(x,latest){
   var when=etTime(x.ts);
   return {title:"Deal submitted",
     tagline:celebrationQuip("sale",saleKey(x),x),
-    name:x.name,team:x.team||"",isTeam:false,plus:true,alp:num(x.alp),
+    name:x.name,team:splitTeam(x.name,x.team)||"",isTeam:false,plus:true,alp:num(x.alp),
     meta:[cText(x.carrier),cText(x.product)].filter(Boolean).join(" · "),
-    context:[latest?"Latest deal":"",x.team||"",when?when+" ET":""].filter(Boolean).join(" · "),
+    context:[latest?"Latest deal":"",splitTeam(x.name,x.team)||"",when?when+" ET":""].filter(Boolean).join(" · "),
     when:when||"",
     dealsToday:(!dailyIsFallback()&&etDateOfSale(x)===etDateKey()?
       (TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0:0),
@@ -8924,6 +8939,25 @@ function applyBoard(d,failed){
     return {name:teamDisplay(t.name),alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
       color:REF_TEAMCOLOR[teamDisplay(t.name)]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
       mvp:t.topAgentName||null,mvpAlp:num(t.topAgentAlp)};});
+  /* Split lane: feed teamRace still aggregates Royal Supreme, so
+     rebuild Supreme + Royal Point lanes from the ranked rows on
+     display. Sums equal the old aggregate lane exactly. */
+  (function(){
+    var hadRoyal=actualTeams.some(function(t){return t.name==="Royal Point Financial"||t.name==="Supreme Financial";});
+    actualTeams=actualTeams.filter(function(t){return t.name!=="Royal Point Financial"&&t.name!=="Supreme Financial";});
+    var lanes={};
+    ["Supreme Financial","Royal Point Financial"].forEach(function(n){
+      lanes[n]={name:n,alp:0,deals:0,agents:0,color:REF_TEAMCOLOR[n],mvp:null,mvpAlp:0};});
+    ranked.forEach(function(p){
+      var tn=splitTeam(p.name,p.team);
+      if(!lanes[tn])return;
+      var t=lanes[tn];t.alp+=num(p.alp);t.deals+=num(p.deals);t.agents++;
+      if(!t.mvp||num(p.alp)>t.mvpAlp){t.mvp=p.name;t.mvpAlp=num(p.alp);}});
+    Object.keys(lanes).forEach(function(n){
+      var t=lanes[n];t.alp=Math.round(t.alp*100)/100;
+      if(hadRoyal||t.agents>0)actualTeams.push(t);});
+    actualTeams.sort(function(a,b){return b.alp-a.alp||b.deals-a.deals;});
+  })();
   TEAMS=fallback?fallbackTeams(fallback,actualTeams)
     :actualTeams.filter(function(t){return !isUnassignedTeam(t.name);});
   TEAMCOLOR={};TEAMS.forEach(function(t){TEAMCOLOR[t.name]=t.color;});
@@ -8946,9 +8980,9 @@ function applyBoard(d,failed){
   YDAYRANKED=rankedRows(d.yesterdayRanked);
   BOARD_META={todayDate:effectiveToday||null,boardDate:today.date||null,displayDate:DISPLAY_DAY.date,
     isFallback:DISPLAY_DAY.isFallback,week:d.week||{},month:d.month||{}};
-  RECENT=Array.isArray(d.recentSales)?d.recentSales.map(function(x){return Object.assign({},x,{team:teamDisplay(x&&x.team)});}):[];
+  RECENT=Array.isArray(d.recentSales)?d.recentSales.map(function(x){return Object.assign({},x,{team:splitTeam(x&&x.name,x&&x.team)});}):[];
   AGENT_NOTES=(d.agentNotes&&typeof d.agentNotes==="object"&&!Array.isArray(d.agentNotes))?d.agentNotes:{};
-  LATEST=d.latestSale?Object.assign({},d.latestSale,{team:teamDisplay(d.latestSale.team)}):null;
+  LATEST=d.latestSale?Object.assign({},d.latestSale,{team:splitTeam(d.latestSale.name,d.latestSale.team)}):null;
   if(fallback){UNASSIGNED=fallbackUnassigned(fallback);}
   else{
     var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
@@ -15466,7 +15500,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1355021;
+ var BOARD_BYTES=1357610;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
