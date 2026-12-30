@@ -15464,7 +15464,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1354624;
+ var BOARD_BYTES=1359453;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15493,5 +15493,68 @@ html[data-layout=stage] .month-raffle .raffle-video video{width:100%;height:100%
 html[data-layout=stage] .month-raffle .raffle-rules{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*14);font-size:calc(var(--u)*17);line-height:1.45}
 html[data-layout=phone] .raffle-body{flex-direction:column}
 html[data-layout=phone] .raffle-rules{flex:none}
-</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style><style id="raffle-mobile-order-20261230">html[data-layout=phone] .mtdmain.with-raffle{display:flex!important;flex-direction:column}html[data-layout=phone] .mtdmain.with-raffle>.month-raffle{order:1}html[data-layout=phone] .mtdmain.with-raffle>.month-rail{order:2}html[data-layout=phone] .raffle-body{flex-direction:column}html[data-layout=phone] .raffle-video{order:1}html[data-layout=phone] .raffle-rules{order:2}</style></body>
+</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style><style id="raffle-mobile-order-20261230">html[data-layout=phone] .mtdmain.with-raffle{display:flex!important;flex-direction:column}html[data-layout=phone] .mtdmain.with-raffle>.month-raffle{order:1}html[data-layout=phone] .mtdmain.with-raffle>.month-rail{order:2}html[data-layout=phone] .raffle-body{flex-direction:column}html[data-layout=phone] .raffle-video{order:1}html[data-layout=phone] .raffle-rules{order:2}</style><style id="liquid-glass-raffle-20261230">
+/* Roman Dec 30 2026 candidate, not deployed.
+   Month raffle: left half video only full bleed, right half headers and rules.
+   Board: iOS Liquid Glass blocks, translucent refractive, specular edges. */
+/* Raffle stage grid */
+html[data-layout=stage] .month-raffle .incentives.raffle{
+ display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;
+ grid-template-areas:"video kick" "video title" "video banner" "video rules";
+ gap:calc(var(--u)*10) calc(var(--u)*18);padding:0 calc(var(--u)*18) calc(var(--u)*16) 0!important;
+ overflow:hidden}
+html[data-layout=stage] .month-raffle .raffle-body{display:contents!important}
+html[data-layout=stage] .month-raffle .raffle-video{grid-area:video;height:100%;min-height:0;width:100%;
+ border-radius:0;background:transparent;box-shadow:none}
+html[data-layout=stage] .month-raffle .raffle-video video{width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center;background:transparent;display:block}
+html[data-layout=stage] .month-raffle .raffle-kick{grid-area:kick;display:block!important;
+ padding-top:calc(var(--u)*16);text-align:left}
+html[data-layout=stage] .month-raffle .raffle h4{grid-area:title;text-align:left;
+ font-size:calc(var(--u)*38);line-height:1.02}
+html[data-layout=stage] .month-raffle .raffle-banner{grid-area:banner;text-align:center;
+ font-size:calc(var(--u)*17);line-height:1.25;padding:calc(var(--u)*9) calc(var(--u)*20)}
+html[data-layout=stage] .month-raffle .raffle-rules{grid-area:rules;flex:none!important;
+ display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*13);
+ font-size:calc(var(--u)*16.5);line-height:1.42;background:rgba(5,10,20,.42);
+ border:1px solid rgba(255,255,255,.16);border-radius:calc(var(--u)*14);
+ padding:calc(var(--u)*14) calc(var(--u)*16)!important;
+ backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.35)}
+/* Liquid Glass board blocks */
+.panel,.qrtile,.clockbox,.rank-tile,.lane,.tabbar,.dock,.stat,.hero-stat{
+ backdrop-filter:blur(18px) saturate(1.65) brightness(1.06);
+ -webkit-backdrop-filter:blur(18px) saturate(1.65) brightness(1.06)}
+html[data-screen=board] header,html[data-screen=board] .panel,html[data-screen=board] .panel.snowcap,html[data-screen=board] .qrtile,html[data-screen=board] .clockbox{
+ background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.07) 38%,rgba(10,14,24,.34) 72%,rgba(255,255,255,.10))!important;
+ border:1px solid rgba(255,255,255,.42)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 1px 0 0 rgba(255,255,255,.28),
+  inset 0 -1px 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.10),
+  0 18px 44px rgba(0,0,0,.34),0 2px 10px rgba(0,0,0,.22)!important}
+html[data-screen=board] .rank-tile{
+ background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 42%,rgba(8,12,22,.30))!important;
+ border-color:rgba(255,255,255,.48)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 1px 0 0 rgba(255,255,255,.30),
+  inset 0 -1px 0 rgba(255,255,255,.16),0 16px 38px rgba(0,0,0,.36),0 0 18px var(--rank-glow)!important}
+html[data-screen=board] .rank-photo{opacity:.58}
+html[data-screen=board] .rank-metal{background:linear-gradient(150deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 45%,rgba(8,12,22,.22))!important}
+html[data-screen=board] .rank-caption{
+ background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(10,14,24,.42))!important;
+ border:1px solid rgba(255,255,255,.42)!important;border-radius:14px!important;
+ backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 24px rgba(0,0,0,.30)!important}
+html[data-screen=board] .lane{
+ background:linear-gradient(120deg,color-mix(in srgb,var(--tc,#e8c46a) 24%,rgba(255,255,255,.14)),rgba(255,255,255,.06) 48%,rgba(8,12,22,.30))!important;
+ border:1px solid rgba(255,255,255,.40)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.12),
+  0 14px 34px rgba(0,0,0,.32)!important}
+html[data-screen=board] :is(h1,h2,h3,.rank-name,.rank-ap,.lanename,.laneap,.clock-time){
+ text-shadow:0 1px 2px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.42)}
+html[data-layout=stage] .month-raffle .raffle-fire-bg{display:none!important}
+/* Phone raffle: stacked, video full width no black bars */
+html[data-layout=phone] .raffle-video{aspect-ratio:9/16;max-height:none;background:transparent}
+html[data-layout=phone] .raffle-video video{width:100%;height:100%;object-fit:cover;background:transparent}
+@media (prefers-reduced-motion:reduce){.raffle-banner:after{animation:none!important}}
+</style>
+</body>
 </html>
