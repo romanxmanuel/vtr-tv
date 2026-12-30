@@ -15500,7 +15500,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1357610;
+ var BOARD_BYTES=1373657;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15529,5 +15529,206 @@ html[data-layout=stage] .month-raffle .raffle-video video{width:100%;height:100%
 html[data-layout=stage] .month-raffle .raffle-rules{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*14);font-size:calc(var(--u)*17);line-height:1.45}
 html[data-layout=phone] .raffle-body{flex-direction:column}
 html[data-layout=phone] .raffle-rules{flex:none}
-</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style><style id="raffle-mobile-order-20261230">html[data-layout=phone] .mtdmain.with-raffle{display:flex!important;flex-direction:column}html[data-layout=phone] .mtdmain.with-raffle>.month-raffle{order:1}html[data-layout=phone] .mtdmain.with-raffle>.month-rail{order:2}html[data-layout=phone] .raffle-body{flex-direction:column}html[data-layout=phone] .raffle-video{order:1}html[data-layout=phone] .raffle-rules{order:2}</style></body>
+</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style><style id="raffle-mobile-order-20261230">html[data-layout=phone] .mtdmain.with-raffle{display:flex!important;flex-direction:column}html[data-layout=phone] .mtdmain.with-raffle>.month-raffle{order:1}html[data-layout=phone] .mtdmain.with-raffle>.month-rail{order:2}html[data-layout=phone] .raffle-body{flex-direction:column}html[data-layout=phone] .raffle-video{order:1}html[data-layout=phone] .raffle-rules{order:2}</style><style id="raffle-glass-tiles-20261230">
+/* Roman Dec 30 2026 candidate, NOT deployed.
+   Month raffle: left half video only full bleed, right half headers/rules.
+   Liquid Glass everywhere EXCEPT people photos: header, motto, panels,
+   QR tiles, clock, rank tile backgrounds, captions, Team Race lanes,
+   tabs, ticker, dock, Month cards/rows. Photos opaque, untouched,
+   maximized as base. Light blur 7-10px so theme art/effects stay
+   visible, not fog. QR code squares stay white opaque to scan. */
+
+/* ---------- Month raffle stage ---------- */
+html[data-layout=stage] .month-raffle .incentives.raffle{
+ display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;
+ grid-template-areas:"video kick" "video title" "video banner" "video rules";
+ gap:calc(var(--u)*10) calc(var(--u)*18);padding:0 calc(var(--u)*18) calc(var(--u)*16) 0!important;
+ overflow:hidden}
+html[data-layout=stage] .month-raffle .raffle-body{display:contents!important}
+html[data-layout=stage] .month-raffle .raffle-video{grid-area:video;height:100%;min-height:0;width:100%;
+ border-radius:0;background:transparent;box-shadow:none}
+html[data-layout=stage] .month-raffle .raffle-video video{width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center;background:transparent;display:block}
+html[data-layout=stage] .month-raffle .raffle-kick{grid-area:kick;display:block!important;
+ padding-top:calc(var(--u)*16);text-align:left}
+html[data-layout=stage] .month-raffle .raffle h4{grid-area:title;text-align:left;
+ font-size:calc(var(--u)*38);line-height:1.02}
+html[data-layout=stage] .month-raffle .raffle-banner{grid-area:banner;text-align:center;
+ font-size:calc(var(--u)*17);line-height:1.25;padding:calc(var(--u)*9) calc(var(--u)*20);
+ background:linear-gradient(120deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(255,255,255,.26))!important;
+ backdrop-filter:blur(8px) saturate(1.6)!important;-webkit-backdrop-filter:blur(8px) saturate(1.6)!important}
+html[data-layout=stage] .month-raffle .raffle-rules{grid-area:rules;flex:none!important;
+ display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*13);
+ font-size:calc(var(--u)*16.5);line-height:1.42;
+ background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 42%,rgba(5,10,20,.24) 82%,rgba(255,255,255,.07))!important;
+ backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ border:1px solid rgba(255,255,255,.30);border-radius:calc(var(--u)*14);
+ padding:calc(var(--u)*14) calc(var(--u)*16)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.28)}
+html[data-layout=stage] .month-raffle .raffle-fire-bg{display:none!important}
+html[data-layout=phone] .raffle-video{aspect-ratio:9/16;max-height:none;background:transparent}
+html[data-layout=phone] .raffle-video video{width:100%;height:100%;object-fit:cover;background:transparent}
+
+/* ---------- Liquid Glass shell: motto, header, panels ---------- */
+/* Tint alphas roughly .16-.30, so 70-84% of theme background shows. */
+.motto{
+ background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(8,12,22,.40) 82%,rgba(255,255,255,.08))!important;
+ backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.24)!important}
+html[data-theme]:not([data-theme=x]) .wrap>header{
+ background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 38%,rgba(8,12,22,.26) 78%,rgba(255,255,255,.08))!important;
+ backdrop-filter:blur(10px) saturate(1.7) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(1.7) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.60),inset 1px 0 0 rgba(255,255,255,.18),
+  inset 0 -1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.28)!important}
+html[data-theme]:not([data-theme=x]) :is(.panel,.arena,.ap-panel,.month-rail){
+ background:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 40%,rgba(8,12,22,.24) 80%,rgba(255,255,255,.07))!important;
+ backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ border:1px solid rgba(255,255,255,.30)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.16),
+  inset 0 -1px 0 rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.26)!important}
+.floorpill{
+ background:linear-gradient(120deg,rgba(255,255,255,.16),rgba(8,12,22,.24))!important;
+ backdrop-filter:blur(7px) saturate(1.6)!important;-webkit-backdrop-filter:blur(7px) saturate(1.6)!important;
+ border:1px solid rgba(255,255,255,.30)!important}
+
+/* Clock and stats inside header */
+.clockbox{
+ background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 45%,rgba(8,12,22,.20))!important;
+ backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.60),0 8px 22px rgba(0,0,0,.20)!important}
+.stats{background:transparent!important}
+.stat{background:transparent!important}
+
+/* QR tiles glass, code square white opaque so phones still scan */
+html[data-layout] header>.qrtile.qrtile,.qrtile{
+ background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 42%,rgba(8,12,22,.24) 82%,rgba(255,255,255,.08))!important;
+ backdrop-filter:blur(9px) saturate(1.65) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(1.65) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.38)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.10),0 12px 30px rgba(0,0,0,.26)!important}
+.qr-slot{background:#fff!important;opacity:1!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important}
+.qr-slot :is(img,svg,canvas){opacity:1!important;filter:none!important}
+
+/* ---------- Board rank tiles: glass background, photo opaque ---------- */
+html[data-screen=board] #rankGrid .rank-tile{
+ background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 40%,rgba(10,14,24,.20) 78%,rgba(255,255,255,.07)) padding-box,
+  linear-gradient(143deg,rgba(255,255,255,.80),rgba(255,255,255,.20) 30%,rgba(255,255,255,.08) 55%,rgba(255,255,255,.60) 82%,rgba(255,255,255,.16)) border-box!important;
+ backdrop-filter:blur(8px) saturate(1.7) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.7) brightness(1.06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.70),inset 1px 0 0 rgba(255,255,255,.24),
+  inset 0 -1px 0 rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.26),0 0 18px var(--rank-glow)!important}
+html[data-screen=board] #rankGrid .rank-photo{
+ background:radial-gradient(ellipse at 50% 28%,rgba(255,255,255,.10),transparent 72%),
+  linear-gradient(150deg,rgba(255,255,255,.07),rgba(10,14,24,.13) 62%,rgba(255,255,255,.04))!important;
+ opacity:1!important}
+html[data-screen=board] #rankGrid .rank-photo img.rank-face{
+ opacity:1!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important}
+/* Caption glass strip over tile bottom only, lighter than base .82 black */
+html[data-screen=board] #rankGrid .rank-caption{
+ background:linear-gradient(180deg,transparent,rgba(5,8,16,.34) 34%,rgba(5,8,16,.58))!important;
+}
+
+/* ---------- Team Race lanes ---------- */
+html[data-screen=board] #boardgrid .merged-race .lanes .lane{
+ background:radial-gradient(480px 220px at 7% 50%,color-mix(in srgb,var(--tc,#e8c46a) 22%,transparent),transparent 66%),
+  linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 46%,rgba(10,14,24,.22) 82%,rgba(255,255,255,.06))!important;
+ border:1px solid rgba(255,255,255,.40)!important;
+ backdrop-filter:blur(8px) saturate(1.7) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.7) brightness(1.06)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 1px 0 0 rgba(255,255,255,.20),
+  inset 0 -1px 0 rgba(255,255,255,.10),0 12px 30px rgba(0,0,0,.24)!important}
+html[data-screen=board] .lane :is(img,.lanename,.laneap,.mvp){opacity:1!important}
+.racehead .redpill,.merged-race .racehead :is(.pill,.badge){
+ background:linear-gradient(120deg,rgba(255,255,255,.16),rgba(8,12,22,.24))!important;
+ backdrop-filter:blur(7px) saturate(1.6)!important;-webkit-backdrop-filter:blur(7px) saturate(1.6)!important}
+
+/* ---------- Month cards and rows, photos opaque ---------- */
+.top5-card,html:not([data-theme=aptv]) .month-rail :is(.ap-pcard,.ap-rrow),.aprow,.ap-period,.incentive{
+ background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 42%,rgba(8,12,22,.22) 82%,rgba(255,255,255,.07))!important;
+ backdrop-filter:blur(8px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.05)!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(0,0,0,.22)!important}
+.top5-photo{background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(8,12,22,.12))!important}
+.top5-card img,.ap-pcard img,.ap-rrow img,.aprow img,.ap-face{opacity:1!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important}
+.top5-cap{background:linear-gradient(180deg,transparent,rgba(5,8,16,.52))!important;
+}
+
+/* ---------- Tabs, ticker, dock buttons ---------- */
+html.th-alt:is([data-layout=phone],[data-layout=portrait]) :is(.switcher .pill:not([aria-pressed=true]),.switcher .auto),.switcher .pill,.switcher .auto{
+ background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(8,12,22,.24))!important;
+ backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.34)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.60),0 8px 22px rgba(0,0,0,.22)!important}
+.switcher .pill[aria-pressed=true]{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--th-accent,#e8c46a) 58%,transparent),
+  color-mix(in srgb,var(--th-accent,#e8c46a) 34%,transparent))!important}
+.ticker{
+ background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(8,12,22,.30))!important;
+ backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ border-top:1px solid rgba(255,255,255,.38)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 -8px 28px rgba(0,0,0,.22)!important}
+.ticker .mast{background:linear-gradient(120deg,rgba(160,24,24,.62),rgba(210,38,38,.48))!important;
+ backdrop-filter:blur(7px) saturate(1.6)!important;-webkit-backdrop-filter:blur(7px) saturate(1.6)!important}
+#vtrSoundBtn,#musicMuteBtn,#vtrMusicBtn{
+ background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 45%,rgba(8,12,22,.26))!important;
+ backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.36)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 10px 26px rgba(0,0,0,.24)!important}
+#vtrMusicPanel{
+ background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 40%,rgba(8,12,22,.30) 82%)!important;
+ backdrop-filter:blur(10px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(1.65) brightness(1.05)!important;
+ border:1px solid rgba(255,255,255,.34)!important}
+
+/* Readability on dark themes only, light themes keep clean dark text */
+html:not([data-theme=minimal]):not([data-theme=marble]) :is(header,.panel,.qrtile,.clockbox,.ticker,.switcher,.top5-card,.aprow){
+ text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.28)}
+html:not([data-theme=minimal]):not([data-theme=marble]) :is(.rank-name,.rank-ap,.lanename,.laneap){
+ text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.45)!important}
+
+html[data-layout=stage] .month-raffle .incentives.raffle{
+ background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 40%,rgba(8,12,22,.22) 80%,rgba(255,255,255,.06))!important;
+ backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(1.65) brightness(1.05)!important}
+.motto :is(p,.motto-line){text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)!important}
+@media (prefers-reduced-motion:reduce){.raffle-banner:after{animation:none!important}}
+</style>
+<style id="theme-geometry-20261230">
+/* Roman Dec 30: themes change design only, never layout. Same geometry every theme.
+   :is(#snow,...) matches the ID specificity theme hide rules use, so grid
+   children never drop out and shift rows. */
+html[data-layout=stage][data-screen=board] .wrap{padding:calc(var(--u)*8) calc(var(--u)*16) calc(var(--u)*66)!important;gap:calc(var(--u)*6)!important;grid-template-rows:0 auto auto minmax(0,1fr) auto 0 auto 0!important}
+html[data-layout=stage][data-screen=month] .wrap{grid-template-rows:0 calc(var(--u)*28) auto minmax(0,1fr) auto 0 auto!important}
+html[data-layout=stage] .wrap>:is(#snow,.lights,.belllane){display:block!important;visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html[data-layout=stage] .wrap>:is(#snow,.motto){display:flex!important;height:calc(var(--u)*30.5)!important;max-height:calc(var(--u)*30.5)!important;min-height:0!important;margin:0!important;overflow:hidden!important;transform:none!important}
+html[data-layout=stage] .wrap>header{display:grid!important;grid-template-columns:minmax(0,1fr) repeat(3,minmax(112px,calc(var(--u)*145)))!important;height:calc(var(--u)*183)!important;min-height:0!important;margin:0!important;padding:calc(var(--u)*8) calc(var(--u)*16)!important;overflow:hidden!important}
+html[data-layout=stage] .wrap>header :is(#snow,.header-main){display:block!important;min-height:0!important;overflow:hidden!important}
+html[data-layout=stage] .wrap>header>.qrtile{height:calc(var(--u)*164)!important;min-height:0!important;grid-column:auto!important;position:static!important;transform:none!important;margin:0!important}
+html[data-layout=stage] .merged-board{gap:calc(var(--u)*24)!important}
+html[data-layout=stage] .merged-race{flex:0 0 calc(var(--u)*800)!important}
+html[data-layout=stage] .merged-race>.race{padding:calc(var(--u)*20) calc(var(--u)*28) calc(var(--u)*18)!important}
+html[data-layout=stage] .merged-race .racehead{height:calc(var(--u)*51)!important;box-sizing:border-box!important;min-height:0!important;overflow:hidden!important}
+html[data-layout=stage] .merged-race .checkerstrip{height:calc(var(--u)*3)!important;min-height:0!important;margin:0!important}
+html[data-layout=stage] .merged-race .lanes{gap:calc(var(--u)*14)!important;margin:calc(var(--u)*12) 0 0!important;padding:0!important;width:100%!important}
+html[data-layout=stage] .merged-race .lane{padding:calc(var(--u)*12) calc(var(--u)*24)!important;margin:0!important;width:100%!important;max-width:none!important;align-self:stretch!important;transform:none!important;flex:1 1 0!important;min-height:0!important}
+html[data-layout=stage] .merged-race .crestwrap .crest{width:calc(var(--u)*92)!important;height:calc(var(--u)*92)!important}
+html[data-layout=stage] .switcher{margin:0!important}
+html[data-layout=stage] :is(.wrap>.motto,.wrap>header,.merged-race,.merged-race>.race,.merged-race .racehead,.merged-race .lanes,.merged-race .lane,#rankGrid .rank-tile){animation:none!important;transform:none!important;zoom:1!important}
+</style>
+</body>
 </html>
