@@ -3952,7 +3952,8 @@ html:is([data-theme=minimal],[data-theme=marble]) .cb-name{text-shadow:none}
 .raffle-video{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:calc(var(--u)*12);background:#000;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .raffle-video video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;background:#000}
 html[data-layout=phone] .raffle-video{flex:none;aspect-ratio:9/16;max-height:72vh}
-html[data-layout=stage] .raffle-video video{object-fit:cover;object-position:center}
+html[data-layout=stage] .raffle-video{flex:1 1 auto;min-height:0}
+html[data-layout=stage] .raffle-video video{width:auto;height:100%;aspect-ratio:9/16;object-fit:contain;object-position:center}
 .raffle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*8);flex:1;min-height:0}
 .prize{margin:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;
  border:1.5px solid #c7dcee;border-radius:calc(var(--u)*12);
@@ -7763,7 +7764,7 @@ function saleCard(x,latest){
     dealsToday:(!dailyIsFallback()&&etDateOfSale(x)===etDateKey()?
       (TODAY.filter(function(e){return e.name===x.name;})[0]||{}).deals||0:0),
     details:details,note:safeCelebrationNote(x.note),quotes:fixedCelebrationQuotes(x.name),
-    fnb:x.fnb===true,key:saleKey(x)};
+    fnb:isFNB(x.name,x.fnb),key:saleKey(x)};
 }
 function totalsCard(name,alp,deals,team,period,fnb){
   var titles={"today":"Today’s total","this week":"This week’s total","this month":"This month’s total","yesterday":"Yesterday’s total"};
@@ -8752,6 +8753,9 @@ var PHOTO_BLOB={},PHOTO_PENDING={},photoRenderTimer=null;
 var PHOTO_LOCAL={"abraham-suid.webp":1,"adrien.webp":1,"alberto-velasquez-leon.jpg":1,"alexis-granda.webp":1,"andrea.webp":1,"andrew-macgregor.webp":1,"anthony-manuel.webp":1,"ashton.webp":1,"austin-may.webp":1,"baldemar-pilo.webp":1,"berto.webp":1,"brittany-vinje.webp":1,"caden.webp":1,"carson.webp":1,"cayden.webp":1,"charley.webp":1,"chris-amour.webp":1,"chris-bosco.webp":1,"christopher-jimenez-arango.webp":1,"corey-w.webp":1,"danny-k.webp":1,"dylan-n.webp":1,"emily-fonseca-2.webp":1,"emily-fonseca.jpg":1,"erick-orellana-reyes.jpg":1,"estevan-castro.webp":1,"fatima.webp":1,"felipe-inoa.webp":1,"frances-manuel.webp":1,"hector.webp":1,"ingrid.webp":1,"jackson-groves.webp":1,"jackson.webp":1,"jake-garrow.webp":1,"javi.webp":1,"jomar.webp":1,"jordan-b.webp":1,"jose-carrero.webp":1,"kelvin-colon.webp":1,"leo.webp":1,"lucien.webp":1,"nik.webp":1,"nitza.webp":1,"noah-h.webp":1,"rachel-armengol.webp":1,"railyn-fowler.webp":1,"ramon-gil.webp":1,"riley.webp":1,"roman-manuel-2.webp":1,"roos.webp":1,"rosemary-medrano.webp":1,"sam-m.webp":1,"samantha-finkelstein.webp":1};
 /* Cameron Sena first day live (Roman, Dec 29, 2026): whole body pic locked by name, roster refresh cannot drop it. */
 var PHOTO_OVERRIDES={"Cameron Sena":"assets/cameron-sena.webp","Cameron":"assets/cameron-sena.webp"};
+/* Cameron Sena FNB first new business (Roman, Dec 30, 2026): badge/stamp locked by name until feed flags it. */
+var FNB_OVERRIDES={"Cameron Sena":true,"Cameron":true};
+function isFNB(name,flag){return flag===true||FNB_OVERRIDES[name]===true;}
 /* Better photos (Roman, Dec 26, 2026). One entry per approved file, from the
    checked portrait package: [height for each 1000 of width, then the real pixel
    widths of assets/photos-hd/<name>-320, -640, -960 and -hd.webp].
@@ -8927,7 +8931,7 @@ function applyBoard(d,failed){
       if(f&&!changed)queuePhotoUpgrade(f);}});
   Object.keys(PHOTO_OVERRIDES).forEach(function(n){PHOTO_URLS[n]=PHOTO_OVERRIDES[n];PHOTO_ALT[n]=PHOTO_OVERRIDES[n];});
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
-    e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=p.fnb===true;return e;});
+    e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=isFNB(p.name,p.fnb);return e;});
   var actualTeams=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
     return {name:t.name,alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
       color:REF_TEAMCOLOR[t.name]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
@@ -8944,11 +8948,11 @@ function applyBoard(d,failed){
     month:d.month?num(d.month.alp):0,monthDeals:d.month?num(d.month.deals):0};
   WEEK_IS_TODAY=!!(d.week&&today.date&&d.week.startDate===today.date&&d.week.endDate===today.date);
   WEEKTOP=WEEK_IS_TODAY?actualRanked.slice(0,10).map(function(p){
-    var e=A(p.name,num(p.alp),num(p.deals),p.team||null);e.rank=p.rank;e.fnb=p.fnb===true;return e;}):[];
+    var e=A(p.name,num(p.alp),num(p.deals),p.team||null);e.rank=p.rank;e.fnb=isFNB(p.name,p.fnb);return e;}):[];
   MONTHTOP=[]; /* public feed has month totals only, never invented ranks */
   function rankedRows(list){return (Array.isArray(list)?list:[]).filter(function(p){return p&&p.name;})
     .slice().sort(function(a,b){return ((a.rank==null?999:a.rank)-(b.rank==null?999:b.rank))||num(b.alp)-num(a.alp);})
-    .map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);e.rank=p.rank;e.fnb=p.fnb===true;return e;});}
+    .map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);e.rank=p.rank;e.fnb=isFNB(p.name,p.fnb);return e;});}
   WEEKRANKED=rankedRows(d.weekRanked);MONTHRANKED=rankedRows(d.monthRanked);
   YDAY=(d.yesterday&&typeof d.yesterday==="object")?d.yesterday:null;
   YDAYRANKED=rankedRows(d.yesterdayRanked);
@@ -15474,7 +15478,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=   1352600;
+ var BOARD_BYTES=   1353395;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15496,5 +15500,5 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
  window.addEventListener("focus",check);
 })();
 </script>
-</body>
+<style>html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*34)}html[data-layout=stage] .month-raffle .raffle-banner{font-size:calc(var(--u)*18);padding:calc(var(--u)*6) calc(var(--u)*18)}html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*12.5);line-height:1.25;padding:calc(var(--u)*6) calc(var(--u)*10)!important;grid-template-columns:repeat(3,minmax(0,1fr))}</style></body>
 </html>
