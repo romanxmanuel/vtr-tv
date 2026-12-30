@@ -5700,6 +5700,20 @@ function pol(n){return n+(n===1?" policy":" policies");}
 function dl(n){return n+(n===1?" deal":" deals");}
 /* FNB means First New Business, board.json boolean only. */
 function fnbBadgeHTML(e,cls){return e&&e.fnb===true?'<span class="fnb-badge'+(cls?" "+cls:"")+'" title="First New Business">FNB</span>':"";}
+/* Raffle tickets (Roman, Dec 30, 2026): every $10,000 submitted month AP = 1 entry.
+   Count is floor(month AP/10000), shown left of total AP in Top Producers. */
+function raffleTicketsHTML(monthAlp){
+  var n=Math.floor((Number(monthAlp)||0)/10000);
+  if(n<1)return "";
+  var t="";
+  for(var i=0;i<n;i++)t+='<span class="rticket" style="--i:'+i+'" aria-hidden="true"><i>★</i><b class="gloss"></b></span>';
+  return '<span class="rtickets" role="img" aria-label="'+n+' raffle ticket'+(n===1?"":"s")+'" title="'+n+' raffle ticket'+(n===1?"":"s")+'">'+t+'</span>';
+}
+function monthAlpFor(e){
+  if(!e)return 0;
+  for(var i=0;i<MONTHRANKED.length;i++)if(MONTHRANKED[i].name===e.name)return MONTHRANKED[i].alp;
+  return 0;
+}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 var uidN=0;
 function artUse(tpl){return tpl.split("%%U%%").join("u"+(++uidN));}
@@ -6227,7 +6241,7 @@ function monthRailHTML(withId,full){
     return apBtn(e,"this month","ap-pcard r"+(i+1),
       '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-name">'+esc(e.name)+'</span>'+
-      '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
+      '<span class="ap-amtline">'+raffleTicketsHTML(e.alp)+'<span class="ap-amt">'+money(e.alp)+'</span></span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
   }).join("");
   /* Roman, Dec 17, 2026, evening: the roll itself starts at #1, not
@@ -6239,7 +6253,7 @@ function monthRailHTML(withId,full){
     return rows.map(function(e,i){
       var h=apBtn(e,"this month","ap-rrow"+(dup?" ap-dup":""),
        '<span class="n">'+(i+1)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
-       '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
+       '<span class="pol">'+e.deals+' policies</span>'+raffleTicketsHTML(e.alp)+'<span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
   }
@@ -6607,7 +6621,7 @@ function classicHTML(){
     return apBtn(e,"this month","ap-pcard r"+(i+1),
       '<span class="ap-medal">'+(i+1)+'</span><span class="ap-photo">'+apPhoto(e)+fnbBadgeHTML(e,"fnb-badge-photo")+'</span>'+
       '<span class="ap-cap"><span class="ap-name">'+esc(e.name)+'</span>'+
-      '<span class="ap-amt" style="display:block">'+money(e.alp)+'</span>'+
+      '<span class="ap-amtline">'+raffleTicketsHTML(e.alp)+'<span class="ap-amt">'+money(e.alp)+'</span></span>'+
       '<span class="ap-meta" style="display:block">'+e.deals+' policies this month</span></span>');
   }).join("");
   var period=(CLASSIC_PERIOD==="month"&&MONTHRANKED.length)?"month":(WEEKRANKED.length?"week":"month");
@@ -6620,7 +6634,7 @@ function classicHTML(){
     return rows.map(function(e,i){
       var h=apBtn(e,period==="week"?"this week":"this month","ap-rrow"+(dup?" ap-dup":""),
        '<span class="n">'+(i+rollStart+1)+'</span>'+apFace(e)+'<span class="who">'+esc(e.name)+'</span>'+fnbBadgeHTML(e)+
-       '<span class="pol">'+e.deals+' policies</span><span class="amt">'+money(e.alp)+'</span>');
+       '<span class="pol">'+e.deals+' policies</span>'+raffleTicketsHTML(monthAlpFor(e))+'<span class="amt">'+money(e.alp)+'</span>');
       return h.replace('<button ','<button style="--w:'+Math.round(e.alp/maxRow*100)+'%" '+(dup?'tabindex="-1" aria-hidden="true" ':""));
     }).join("");
   }
@@ -15478,7 +15492,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=   1354303;
+ var BOARD_BYTES=   1358153;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15507,5 +15521,31 @@ html[data-layout=stage] .month-raffle .raffle-video video{width:100%;height:100%
 html[data-layout=stage] .month-raffle .raffle-rules{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*14);font-size:calc(var(--u)*17);line-height:1.45}
 html[data-layout=phone] .raffle-body{flex-direction:column}
 html[data-layout=phone] .raffle-rules{flex:none}
-</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style></body>
+</style><style>html[data-layout=stage] .mtdmain.with-raffle{grid-template-columns:calc(var(--u)*780) minmax(0,1fr)!important}html[data-layout=stage] .mtdmain.with-raffle>.month-raffle{grid-column:1}html[data-layout=stage] .mtdmain.with-raffle>.month-rail{grid-column:2}</style><style id="raffle-tickets-20261230">
+.rtickets{display:inline-flex;align-items:center;flex:none;padding:calc(var(--u)*4) 0}
+.rticket{position:relative;display:inline-flex;align-items:center;justify-content:center;width:calc(var(--u)*34);height:calc(var(--u)*20);margin-left:calc(var(--u)*-9);border-radius:calc(var(--u)*5);overflow:hidden;flex:none;
+ background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(92,61,0,.18) 6px 7px),linear-gradient(135deg,#fff3b0 0%,#f5d27a 28%,#d99a1f 55%,#ffe89a 78%,#b97d0e 100%);
+ border:calc(var(--u)*1.5) solid #ffe89a;color:#5c3d00;font-size:calc(var(--u)*12);line-height:1;
+ box-shadow:0 0 calc(var(--u)*7) rgba(245,210,122,.75),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(92,61,0,.45);
+ animation:rticket-pulse 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*.18s);z-index:calc(20 - var(--i))}
+.rticket:first-child{margin-left:0}
+.rticket i{font-style:normal;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));transform:rotate(-8deg)}
+.rticket:before,.rticket:after{content:"";position:absolute;top:50%;width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:rgba(20,14,2,.88);transform:translateY(-50%);box-shadow:inset 0 0 0 1px rgba(255,232,154,.8)}
+.rticket:before{left:calc(var(--u)*-4)}.rticket:after{right:calc(var(--u)*-4)}
+.rticket .gloss{position:absolute;inset:-40% auto -40% -70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-22deg);animation:rticket-gloss 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}@keyframes rticket-gloss{0%,45%{left:-70%}85%,100%{left:135%}}
+@keyframes rticket-pulse{0%,100%{box-shadow:0 0 calc(var(--u)*5) rgba(245,210,122,.55),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(92,61,0,.45)}50%{box-shadow:0 0 calc(var(--u)*14) rgba(255,214,90,.98),0 0 calc(var(--u)*22) rgba(245,180,40,.55),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(92,61,0,.35)}}
+.ap-amtline{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);flex-wrap:nowrap;min-width:0}
+.ap-amtline .rticket{width:calc(var(--u)*23);height:calc(var(--u)*15);margin-left:calc(var(--u)*-10);font-size:calc(var(--u)*10)}
+.ap-pcard .ap-amtline{justify-content:flex-start;gap:calc(var(--u)*6)}
+.ap-pcard .ap-amt{font-size:calc(var(--u)*31)!important;white-space:nowrap}
+.ap-amtline .rticket:first-child{margin-left:0}
+html[data-layout=phone] .rticket{width:24px;height:15px;margin-left:-8px;font-size:9px;border-width:1px}
+html[data-layout=phone] .rticket:first-child{margin-left:0}
+html[data-layout=phone] .ap-amtline{gap:5px}
+html[data-layout=phone] .ap-amtline .rticket{width:14px;height:11px;margin-left:-8px;font-size:7px}
+html[data-layout=phone] .ap-pcard .ap-amt{font-size:16px!important}
+html[data-layout=phone] .ap-amtline .rticket:first-child{margin-left:0}
+html[data-layout=phone] .ap-rrow .pol{display:none}
+@media(prefers-reduced-motion:reduce){.rticket{animation:none!important}}
+</style></body>
 </html>
