@@ -5566,9 +5566,10 @@ if(BOARD_PARAMS.get("data"))DATA_URL=BOARD_PARAMS.get("data");
 /* Test overrides: ?data=<url> ?music=<url> ?screen=board|race|metrics
    ?rotate=0 ?celebrate=1 */
 var PHOTO_URLS={},PHOTO_ALT={};
-var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"royal-supreme-financial.jpg","Saint Imperial":"saint-imperial.svg"};
-var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#d4af37","Saint Imperial":"#fb923c"};
-function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:team||null};}
+var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"supreme-financial.jpg","Supreme Financial":"supreme-financial.jpg","Saint Imperial":"saint-imperial.svg"};
+var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#e11d2e","Supreme Financial":"#e11d2e","Saint Imperial":"#fb923c"};
+function teamDisplay(team){return team==="Royal Supreme Financial"?"Supreme Financial":team;}
+function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:teamDisplay(team)||null};}
 var TODAY=[],WEEKTOP=[],MONTHTOP=[],TEAMS=[],RECENT=[],LATEST=null,UNASSIGNED={alp:0,deals:0,agents:0};
 var WEEKRANKED=[],MONTHRANKED=[],YDAY=null,YDAYRANKED=[],BOARD_META={};
 var TOT={today:0,deals:0,avg:0,agents:0,actualToday:0,actualDeals:0,actualAgents:0,week:0,weekDeals:0,month:0,monthDeals:0};
@@ -5624,10 +5625,11 @@ function fallbackTeams(day,knownTeams){
   (knownTeams||[]).forEach(function(t){if(t&&t.name&&!isUnassignedTeam(t.name)&&!by[t.name]){
     by[t.name]={name:t.name,alp:0,deals:0,agents:0,color:t.color||REF_TEAMCOLOR[t.name]||"#f4cd6d",mvp:null,mvpAlp:0};order.push(t.name);}});
   (day.ranked||[]).forEach(function(e){
-    if(isUnassignedTeam(e.team))return;
-    if(!by[e.team]){by[e.team]={name:e.team,alp:0,deals:0,agents:0,
-      color:e.teamColor||REF_TEAMCOLOR[e.team]||"#f4cd6d",mvp:null,mvpAlp:0};order.push(e.team);}
-    var t=by[e.team];t.alp+=num(e.alp);t.deals+=num(e.deals);t.agents++;
+    var teamName=teamDisplay(e.team);
+    if(isUnassignedTeam(teamName))return;
+    if(!by[teamName]){by[teamName]={name:teamName,alp:0,deals:0,agents:0,
+      color:REF_TEAMCOLOR[teamName]||e.teamColor||"#f4cd6d",mvp:null,mvpAlp:0};order.push(teamName);}
+    var t=by[teamName];t.alp+=num(e.alp);t.deals+=num(e.deals);t.agents++;
     if(!t.mvp||num(e.alp)>t.mvpAlp){t.mvp=e.name;t.mvpAlp=num(e.alp);}});
   return order.map(function(n){var t=by[n];t.alp=Math.round(t.alp*100)/100;return t;})
     .sort(function(a,b){return b.alp-a.alp||b.deals-a.deals||a.name.localeCompare(b.name);});}
@@ -8919,8 +8921,8 @@ function applyBoard(d,failed){
   TODAY=ranked.map(function(p){var e=A(p.name,num(p.alp),num(p.deals),p.team||null);
     e.rank=p.rank;e.carrier=p.topCarrier||null;e.fnb=isFNB(p.name,p.fnb);return e;});
   var actualTeams=(d.teamRace||[]).slice().sort(function(a,b){return num(b.alp)-num(a.alp);}).map(function(t){
-    return {name:t.name,alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
-      color:REF_TEAMCOLOR[t.name]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
+    return {name:teamDisplay(t.name),alp:num(t.alp),deals:num(t.deals),agents:num(t.agentsOnBoard),
+      color:REF_TEAMCOLOR[teamDisplay(t.name)]||(/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f4cd6d"),
       mvp:t.topAgentName||null,mvpAlp:num(t.topAgentAlp)};});
   TEAMS=fallback?fallbackTeams(fallback,actualTeams)
     :actualTeams.filter(function(t){return !isUnassignedTeam(t.name);});
@@ -8944,9 +8946,9 @@ function applyBoard(d,failed){
   YDAYRANKED=rankedRows(d.yesterdayRanked);
   BOARD_META={todayDate:effectiveToday||null,boardDate:today.date||null,displayDate:DISPLAY_DAY.date,
     isFallback:DISPLAY_DAY.isFallback,week:d.week||{},month:d.month||{}};
-  RECENT=Array.isArray(d.recentSales)?d.recentSales:[];
+  RECENT=Array.isArray(d.recentSales)?d.recentSales.map(function(x){return Object.assign({},x,{team:teamDisplay(x&&x.team)});}):[];
   AGENT_NOTES=(d.agentNotes&&typeof d.agentNotes==="object"&&!Array.isArray(d.agentNotes))?d.agentNotes:{};
-  LATEST=d.latestSale||null;
+  LATEST=d.latestSale?Object.assign({},d.latestSale,{team:teamDisplay(d.latestSale.team)}):null;
   if(fallback){UNASSIGNED=fallbackUnassigned(fallback);}
   else{
     var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
@@ -15464,7 +15466,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1354624;
+ var BOARD_BYTES=1355021;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
