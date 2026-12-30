@@ -5706,7 +5706,7 @@ function raffleTicketsHTML(monthAlp){
   var n=Math.floor((Number(monthAlp)||0)/10000);
   if(n<1)return "";
   var t="";
-  for(var i=0;i<n;i++)t+='<span class="rticket" style="--i:'+i+'" aria-hidden="true"><i>★</i><b class="gloss"></b></span>';
+  for(var i=0;i<n;i++){var r=n===1?-8:(-18+36*i/(n-1)),y=Math.round(Math.abs(i-(n-1)/2)*3);t+='<span class="rticket" style="--i:'+i+';--r:'+r.toFixed(1)+'deg;--y:'+y+'" aria-hidden="true"><span class="rt-admit">ADMIT ONE</span><span class="rt-main"><small>★★★★★</small><strong>GOLDEN</strong><strong>TICKET</strong></span><span class="rt-num">12345</span><b class="gloss"></b></span>';}
   return '<span class="rtickets" role="img" aria-label="'+n+' raffle ticket'+(n===1?"":"s")+'" title="'+n+' raffle ticket'+(n===1?"":"s")+'">'+t+'</span>';
 }
 function monthAlpFor(e){
@@ -15492,7 +15492,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=   1360089;
+ var BOARD_BYTES=   1364802;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15567,6 +15567,55 @@ html[data-layout=phone] .raffle-video{order:1}
 html[data-layout=phone] .raffle-rules{order:2}
 html[data-layout=phone] .rticket{width:22px;height:14px}
 html[data-layout=phone] .rticket i:before{font-size:4px}
+@media(prefers-reduced-motion:reduce){.rticket,.rticket .gloss{animation:none!important}}
+</style><style id="raffle-tickets-diagonal-20261230">
+/* Diagonal fanned golden tickets, refs E786/EB38/A9A5/8C4E: brushed gold, black text */
+.rtickets{perspective:760px;padding:calc(var(--u)*12) calc(var(--u)*4);align-items:center}
+.rticket{width:calc(var(--u)*64);height:calc(var(--u)*38);margin-left:calc(var(--u)*-24);border-radius:calc(var(--u)*7);overflow:visible;flex:none;
+ transform:rotateX(16deg) rotateY(-18deg) rotateZ(var(--r,-8deg)) translateY(calc(var(--u)*var(--y,0)));
+ transform-style:preserve-3d;z-index:calc(10 + var(--i));color:#171006;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,72,0,.10) 0 1px,transparent 1px 4px),linear-gradient(112deg,#8a5a00 0%,#d99a1f 18%,#fff0a6 38%,#f7c948 55%,#b97d0e 76%,#ffe89a 100%);
+ border:calc(var(--u)*1.6) solid #ffdf7e;
+ box-shadow:0 calc(var(--u)*7) calc(var(--u)*10) rgba(0,0,0,.65),0 0 calc(var(--u)*9) rgba(255,205,70,.75),inset 0 1px 0 #fffbe6,inset 0 -3px 5px rgba(90,55,0,.65),inset 3px 0 5px rgba(255,248,200,.55)}
+.rticket:nth-child(even),.rticket:nth-child(3n){transform:rotateX(16deg) rotateY(-18deg) rotateZ(var(--r,-8deg)) translateY(calc(var(--u)*var(--y,0)))}
+.rticket:first-child{margin-left:0}
+.rticket:before,.rticket:after{width:calc(var(--u)*11);height:calc(var(--u)*11);background:#141021;box-shadow:inset 0 0 0 1.5px #ffdf7e;z-index:3}
+.rticket:before{left:calc(var(--u)*-6)}.rticket:after{right:calc(var(--u)*-6)}
+.rt-admit,.rt-num{writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--u)*5.5);font-weight:900;letter-spacing:.14em;color:#171006;flex:none}
+.rt-admit{border-right:1.5px dashed rgba(23,16,6,.65);padding:0 calc(var(--u)*3)}
+.rt-num{border-left:1.5px dashed rgba(23,16,6,.65);padding:0 calc(var(--u)*3);letter-spacing:.3em}
+.rt-main{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;line-height:.92;color:#171006}
+.rt-main small{font-size:calc(var(--u)*6);letter-spacing:.35em;line-height:1}
+.rt-main strong{font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--u)*11);font-weight:900;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,248,200,.85)}
+.rt-main strong:last-child{font-family:"Barlow Condensed",Impact,sans-serif;font-size:calc(var(--u)*14);letter-spacing:.06em}
+.rticket .gloss{inset:-30% auto -30% -70%;width:42%;border-radius:inherit;opacity:.75;mix-blend-mode:screen;pointer-events:none;z-index:4}
+/* rows: clear diagonal spacing, step 40u */
+.ap-amtline .rticket{width:calc(var(--u)*54);height:calc(var(--u)*32);margin-left:calc(var(--u)*-34)}
+.ap-amtline .rticket:first-child{margin-left:0}
+.ap-amtline .rt-main strong{font-size:calc(var(--u)*10)}
+.ap-amtline .rt-main strong:last-child{font-size:calc(var(--u)*13)}
+/* podium: slightly tighter fan so AP stays readable */
+.ap-pcard .rticket{width:calc(var(--u)*48);height:calc(var(--u)*29);margin-left:calc(var(--u)*-35)}
+html[data-layout=stage] .month-rail .ap-rrow .pol{display:none}
+html[data-layout=stage] .month-rail .ap-rrow .who{min-width:calc(var(--u)*38)}
+html[data-layout=stage] .month-rail .ap-rrow{gap:calc(var(--u)*7);padding:0 calc(var(--u)*9)}
+html[data-layout=stage] .month-rail .ap-rrow .amt{min-width:calc(var(--u)*88);font-size:calc(var(--u)*25)}
+.rtickets{padding-left:0;padding-right:0}
+.ap-pcard .rticket:first-child{margin-left:0}
+.ap-pcard .rt-main strong{font-size:calc(var(--u)*9)}
+.ap-pcard .rt-main strong:last-child{font-size:calc(var(--u)*12)}
+.ap-pcard .ap-amt{font-size:calc(var(--u)*24)!important}
+html[data-layout=phone] .rtickets{padding:10px 2px}
+html[data-layout=phone] .rticket{width:48px;height:29px;margin-left:-19px;border-width:1.2px}
+html[data-layout=phone] .rticket:first-child{margin-left:0}
+html[data-layout=phone] .rt-main small{font-size:4.5px}
+html[data-layout=phone] .rt-main strong{font-size:8px}
+html[data-layout=phone] .rt-main strong:last-child{font-size:10.5px}
+html[data-layout=phone] .rt-admit,html[data-layout=phone] .rt-num{font-size:4px;padding:0 2px}
+html[data-layout=phone] .ap-amtline .rticket{width:44px;height:27px;margin-left:-25px}
+html[data-layout=phone] .ap-amtline .rticket:first-child{margin-left:0}
+html[data-layout=phone] .ap-pcard .rticket{width:50px;height:30px;margin-left:-28px}
+html[data-layout=phone] .ap-pcard .rticket:first-child{margin-left:0}
 @media(prefers-reduced-motion:reduce){.rticket,.rticket .gloss{animation:none!important}}
 </style></body>
 </html>
