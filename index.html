@@ -6463,9 +6463,9 @@ function incentivesHTML(){
    '<div class="raffle-kick">VTR Financial Group</div>'+
    '<h4>Christmas Raffle</h4>'+
    '<div class="raffle-banner">EVERY $10,000 IN SUBMITTED AP = 1 ENTRY</div>'+
-   '<div class="raffle-video"><video src="assets/raffle-prizes.mp4" autoplay muted loop playsinline preload="auto" aria-label="Christmas Raffle prizes video"></video></div><ul class="raffle-rules">'+
+   '<div class="raffle-body"><div class="raffle-video"><video src="assets/raffle-prizes.mp4" autoplay muted loop playsinline preload="auto" aria-label="Christmas Raffle prizes video"></video></div><ul class="raffle-rules">'+
    RAFFLE_RULES.map(function(l){return "<li>"+esc(l)+"</li>";}).join("")+
-   '</ul></section>';
+   '</ul></div></section>';
 }
 /* One or two prizes twitch, jiggle or hop at random, never in sync.
    Transform only, labels never move, nothing runs while the pane is
@@ -15478,7 +15478,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=   1353395;
+ var BOARD_BYTES=   1354034;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15500,5 +15500,12 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
  window.addEventListener("focus",check);
 })();
 </script>
-<style>html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*34)}html[data-layout=stage] .month-raffle .raffle-banner{font-size:calc(var(--u)*18);padding:calc(var(--u)*6) calc(var(--u)*18)}html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*12.5);line-height:1.25;padding:calc(var(--u)*6) calc(var(--u)*10)!important;grid-template-columns:repeat(3,minmax(0,1fr))}</style></body>
+<style>html[data-layout=stage] .month-raffle .raffle h4{font-size:calc(var(--u)*34)}html[data-layout=stage] .month-raffle .raffle-banner{font-size:calc(var(--u)*18);padding:calc(var(--u)*6) calc(var(--u)*18)}html[data-layout=stage] .month-raffle .raffle-rules{font-size:calc(var(--u)*12.5);line-height:1.25;padding:calc(var(--u)*6) calc(var(--u)*10)!important;grid-template-columns:repeat(3,minmax(0,1fr))}</style><style>
+.raffle-body{flex:1;min-height:0;display:flex;gap:calc(var(--u)*14);align-items:stretch;width:100%}
+html[data-layout=stage] .month-raffle .raffle-video{flex:1 1 auto;height:100%;min-width:0}
+html[data-layout=stage] .month-raffle .raffle-video video{width:100%;height:100%;object-fit:contain}
+html[data-layout=stage] .month-raffle .raffle-rules{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*14);font-size:calc(var(--u)*17);line-height:1.45}
+html[data-layout=phone] .raffle-body{flex-direction:column}
+html[data-layout=phone] .raffle-rules{flex:none}
+</style></body>
 </html>
