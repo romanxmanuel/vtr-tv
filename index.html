@@ -4086,6 +4086,38 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
 #vtrMusicPanel :is(#vtrQueueList,#vtrSongList) button{white-space:nowrap;min-height:36px;padding:5px 9px}
 #vtrMusicPanel .vm-art{background:linear-gradient(135deg,#cfa65f,#60441d);color:white}
 #vtrMusicPanel #vtrMusicTabs{display:grid;grid-template-columns:1fr 1fr}
+/* DJ playing indicator (Roman Dec 30 2026): state readable across the room.
+   Head pill shows even when panel is collapsed to mini. Equalizer bars
+   animate only while audio is actually playing. */
+#vtrDJStatePill{display:inline-flex;align-items:center;gap:7px;flex:none;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.08em;background:rgba(0,0,0,.55);color:#d6d3cd;border:1.5px solid rgba(255,255,255,.35)}
+#vtrMusicPanel[data-djstate=playing] #vtrDJStatePill{background:#14532d;color:#3dff8f;border-color:#3dff8f;box-shadow:0 0 18px rgba(61,255,143,.55)}
+#vtrMusicPanel[data-djstate=paused] #vtrDJStatePill,#vtrMusicPanel[data-djstate=muted] #vtrDJStatePill{background:#713f12;color:#fde68a;border-color:#f59e0b}
+#vtrMusicPanel[data-djstate=blocked] #vtrDJStatePill{background:#dc2626;color:#fff;border-color:#fecaca;animation:vtrsoundpulse 1.2s ease-in-out infinite}
+#vtrMusicPanel[data-djstate=loading] #vtrDJStatePill{color:#fde68a;border-color:#f5d88b}
+#vtrDJBig{display:flex;align-items:center;gap:12px;color:#d6d3cd}
+#vtrMusicPanel[data-djstate=playing] #vtrDJBig{color:#3dff8f}
+#vtrMusicPanel[data-djstate=paused] #vtrDJBig,#vtrMusicPanel[data-djstate=muted] #vtrDJBig{color:#fbbf24}
+#vtrMusicPanel[data-djstate=blocked] #vtrDJBig{color:#f87171}
+#vtrDJBigLabel{font-size:26px;font-weight:900;letter-spacing:.06em;line-height:1;color:#d6d3cd}
+#vtrMusicPanel[data-djstate=playing] #vtrDJBigLabel{color:#3dff8f;text-shadow:0 0 18px rgba(61,255,143,.7)}
+#vtrMusicPanel[data-djstate=paused] #vtrDJBigLabel,#vtrMusicPanel[data-djstate=muted] #vtrDJBigLabel{color:#fbbf24}
+#vtrMusicPanel[data-djstate=blocked] #vtrDJBigLabel{color:#f87171}
+#vtrDJBigVol{font-size:13px;font-weight:900;color:#fef9c3;opacity:.9}
+.vtr-eq{display:inline-flex;align-items:flex-end;gap:3px;height:22px;flex:none}
+.vtr-eq i{display:block;width:5px;height:22%;border-radius:2px;background:currentColor;opacity:.85}
+#vtrMusicPanel[data-djstate=playing] .vtr-eq i{animation:vtreq .7s ease-in-out infinite alternate}
+#vtrMusicPanel[data-djstate=playing] .vtr-eq i:nth-child(2){animation-duration:.5s;animation-delay:.12s}
+#vtrMusicPanel[data-djstate=playing] .vtr-eq i:nth-child(3){animation-duration:.62s;animation-delay:.05s}
+#vtrMusicPanel[data-djstate=playing] .vtr-eq i:nth-child(4){animation-duration:.45s;animation-delay:.2s}
+#vtrMusicPanel[data-djstate=playing] .vtr-eq i:nth-child(5){animation-duration:.58s;animation-delay:.09s}
+@keyframes vtreq{from{height:18%}to{height:100%}}
+#vtrDJProgress{display:flex;align-items:center;gap:9px}
+#vtrDJProgressTrack{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+#vtrDJProgressFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#f5d88b,#3dff8f);transition:width .5s linear}
+#vtrDJTime{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fef9c3}
+#vtrMusicBtn[data-djstate=playing]{box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 22px rgba(61,255,143,.8)}
+#vtrMusicBtn[data-djstate=blocked]{background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fff;animation:vtrsoundpulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#vtrMusicPanel .vtr-eq i,#vtrDJStatePill,#vtrMusicBtn{animation:none!important}}
 </style>
 
 </head>
@@ -9711,10 +9743,13 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 <div id="vtrMusicPanel" aria-label="Office music">
   <div class="vm-head">
     <span class="vm-title">VTR OFFICE DJ</span>
+    <span id="vtrDJStatePill" role="status" aria-live="polite"><span class="vtr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="vtrDJStateText">NO SONG</span></span>
     <button type="button" id="vtrMusicMin" title="Collapse the player" aria-label="Collapse the player">−</button>
   </div>
   <div class="vm-body">
+    <div id="vtrDJBig"><span class="vtr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="vtrDJBigLabel">NO SONG</span><span id="vtrDJBigVol"></span></div>
     <div id="vtrNowRow"><img id="vtrNowArt" alt="" hidden><div id="vtrMusicStatus" role="status" aria-live="polite">No song playing</div></div>
+    <div id="vtrDJProgress"><div id="vtrDJProgressTrack"><div id="vtrDJProgressFill"></div></div><span id="vtrDJTime">0:00 / 0:00</span></div>
     <a id="vtrAddSongs" href="music.html" target="_blank" rel="noopener">＋ Add songs</a>
     <div class="vm-row" id="vtrDJControls">
       <button type="button" id="vtrPlayPause">▶ Play</button>
@@ -10115,10 +10150,32 @@ function setMusicMuted(b){state.musicMuted=!!b;save();paintMusicMute();applyMusi
 function setMusicVolume(v){state.volume=Math.max(0,Math.min(100,Number(v)||0));state.volumeFullV2=true;state.volumeFullV3=true;save();vol.value=state.volume;paintVolPct();applyMusicLevel();}
 function paintVolPct(){$("vtrMusicVolPct").textContent=state.volume+"%";}
 function paintMusicMute(){musicMuteBtn.textContent=state.musicMuted?"⏯️ Music off":"⏯️ Music on";musicMuteBtn.setAttribute("aria-pressed",String(state.musicMuted));}
-function paintPlayBtn(){var b=$("vtrPlayPause");b.textContent=((localAudio&&!localAudio.paused)||ytState===1)&&!blocked?"⏸ Pause":"▶ Play";b.classList.toggle("needs-click",blocked);}
+function djPlaying(){return ((localAudio&&!localAudio.paused)||ytState===1)&&!blocked;}
+function djStateOf(){
+  if(blocked)return{key:"blocked",label:"TAP PLAY"};
+  if(djPlaying())return state.musicMuted?{key:"muted",label:"MUTED"}:{key:"playing",label:"PLAYING"};
+  if(currentSong&&(intendedPlaying||ytState===3))return{key:"loading",label:"LOADING"};
+  if(currentSong)return{key:"paused",label:"PAUSED"};
+  if(!hostActivated||userPaused)return{key:"blocked",label:"TAP PLAY"};
+  return{key:"idle",label:"NO SONG"};
+}
+function fmtTime(t){t=Math.max(0,Math.floor(Number(t)||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");}
+function paintDJState(){
+  var st=djStateOf();
+  panel.dataset.djstate=st.key;
+  var t=$("vtrDJStateText");if(t)t.textContent=st.label;
+  var big=$("vtrDJBigLabel");if(big)big.textContent=st.label;
+  var bv=$("vtrDJBigVol");if(bv)bv.textContent="Vol "+state.volume+"%"+(state.musicMuted?" · muted":"");
+  var mb=$("vtrMusicBtn");if(mb){mb.dataset.djstate=st.key;
+    var _open=panel.classList.contains("open"),_mini=panel.classList.contains("mini");
+    mb.textContent=(_open&&!_mini?"🎵 Hide DJ":"🎵 Office DJ")+" · "+st.label;}
+  paintProgress();
+}
+function paintPlayBtn(){var b=$("vtrPlayPause");b.textContent=djPlaying()?"⏸ Pause":"▶ Play";b.classList.toggle("needs-click",blocked);paintDJState();}
 function paintMusicMin(){
   var open=panel.classList.contains("open"),mini=panel.classList.contains("mini");
-  $("vtrMusicBtn").textContent=open&&!mini?"🎵 Hide DJ":"🎵 Office DJ";
+  var _st=djStateOf();
+  $("vtrMusicBtn").textContent=(open&&!mini?"🎵 Hide DJ":"🎵 Office DJ")+" · "+_st.label;
   $("vtrMusicBtn").setAttribute("aria-expanded",String(open&&!mini));
   $("vtrMusicMin").textContent=mini?"+":"−";$("vtrMusicMin").title=mini?"Expand player":"Collapse player";$("vtrMusicMin").setAttribute("aria-label",$("vtrMusicMin").title);
 }
@@ -10177,7 +10234,14 @@ function paintHistLists(){
 }
 function paintShuffleBtn(){var b=$("vtrShuffle");if(!b)return;b.textContent=shuffleOn?"🔀 Shuffle on":"🔀 Shuffle off";b.setAttribute("aria-pressed",String(shuffleOn));}
 function paintMusic(){paintQueue();paintSongList();paintHistLists();paintPlayBtn();paintShuffleBtn();}
-function paintProgress(){}
+function paintProgress(){
+  var fill=$("vtrDJProgressFill"),tm=$("vtrDJTime");if(!fill||!tm)return;
+  var cur=0,dur=0;
+  if(localAudio){cur=localAudio.currentTime||0;dur=localAudio.duration||0;}
+  else if(mode==="stream"&&ytPlayer&&ytReady){try{cur=ytPlayer.getCurrentTime()||0;dur=ytPlayer.getDuration()||0;}catch(e){}}
+  fill.style.width=(dur>0?Math.min(100,cur/dur*100):0)+"%";
+  tm.textContent=fmtTime(cur)+" / "+fmtTime(dur);
+}
 function paintNow(){var na=$("vtrNowArt");if(na&&currentSong&&validVideoId(currentSong.id)){na.src="https://i.ytimg.com/vi/"+currentSong.id+"/hqdefault.jpg";na.hidden=false;}else if(na)na.hidden=true;var el=$("vtrNowPlaying");if(!el||!currentSong)return;var title=el.querySelector(".np-title"),sub=el.querySelector(".np-sub"),aa=el.querySelector(".np-art");if(title)title.textContent=currentSong.title;if(sub)sub.textContent="Office DJ · "+(SRC_LABEL[currentSong.pickSource]||"local audio");if(aa)aa.textContent="♪";}
 function npState(){return {id:currentSong&&(currentSong.id||currentSong.fileId),title:currentSong&&currentSong.title,playing:!!localAudio&&!localAudio.paused};}
 function notifyPlayed(it,kind){
@@ -10206,7 +10270,7 @@ function startTrack(f,req,manual){
   a.addEventListener("timeupdate",function(){if(a===localAudio)paintProgress();});
   a.addEventListener("loadedmetadata",function(){if(a===localAudio)paintProgress();});
   a.addEventListener("playing",function(){if(a!==localAudio||!currentSong)return;ytState=1;blocked=false;setStatus(currentSong.title);if(!currentSong.started){currentSong.started=true;if(currentSong.requestId&&validVideoId(currentSong.id))apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}paintNow();paintMusic();});
-  a.addEventListener("pause",function(){if(a===localAudio){ytState=2;paintPlayBtn();}});
+  a.addEventListener("pause",function(){if(a===localAudio){ytState=2;paintPlayBtn();paintDJState();}});
   a.addEventListener("ended",function(){if(a!==localAudio)return;var it=currentSong;clearAudio();currentSong=null;notifyPlayed(it,"completed");advance();});
   a.addEventListener("error",function(){if(a!==localAudio)return;failedFiles.add(f.id);clearAudio();currentSong=null;setStatus("Could not play "+f.title+". The request is kept; try a compatible audio file.");paintMusic();advance();});
   applyMusicLevel();showPanelForPlayback();paintProgress();paintMusic();setStatus(currentSong.title);
@@ -10230,6 +10294,18 @@ function startStream(req,manual){
   currentSong={fileId:null,id:req.id,requestId:req.requestId,title:req.title,started:false,pickSource:req.pickSource||"youtube"};
   mode="stream";intendedPlaying=true;blocked=false;
   setStatus(req.title);
+  /* Autoplay blocked (Firefox reload, Dec 30 2026): stream intended but
+     player never reaches playing. Say TAP PLAY plainly instead of
+     showing a song title that looks like it is playing. */
+  var _watchSong=req;
+  setTimeout(function(){
+    if(mode==="stream"&&currentSong&&currentSong.id===_watchSong.id&&intendedPlaying&&ytState!==1&&!userPaused){
+      blocked=true;intendedPlaying=false;
+      setStatus("Tap Play to start audio on this device.");
+      panel.classList.add("open");panel.classList.remove("mini");
+      paintPlayBtn();paintMusicMin();
+    }
+  },4500);
   showPanelForPlayback();paintMusic();
   var play=function(){
     if(!currentSong||currentSong.requestId!==req.requestId||mode!=="stream")return;
@@ -10245,7 +10321,7 @@ function startStream(req,manual){
       events:{
         onReady:function(){ytReady=true;try{ytPlayer.setPlaybackQuality("tiny");}catch(e){}if(ytPending){var f=ytPending;ytPending=null;f();}},
         onStateChange:function(e){
-          ytState=e.data;window.__vtrYTState=e.data;
+          ytState=e.data;window.__vtrYTState=e.data;paintPlayBtn();
           if(e.data===1&&currentSong&&mode==="stream"){blocked=false;applyMusicLevel();try{ytPlayer.setPlaybackQuality("tiny");}catch(x){}
             setStatus(currentSong.title);
             if(!currentSong.started){currentSong.started=true;apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}
@@ -10257,8 +10333,22 @@ function startStream(req,manual){
   });}
   return true;
 }
+var FALLBACK_HIPHOP_2026=[
+{youtubeId:"wCpYCRXbQno",title:"Drake - Janice (Clean)",artist:"Drake",pickSource:"ytmusic"},
+{youtubeId:"CzNhEWDQPio",title:"Don Toliver - E85 (Clean)",artist:"Don Toliver",pickSource:"ytmusic"},
+{youtubeId:"bh0vMfbncgo",title:"BigXthaPlug - Hell At Night feat. Ella Langley",artist:"BigXthaPlug",pickSource:"ytmusic"},
+{youtubeId:"q86Cw6OUZNI",title:"DaBaby - Pop That Thang (Clean)",artist:"DaBaby",pickSource:"ytmusic"},
+{youtubeId:"TzpXpmtle6A",title:"Lil Uzi Vert - What You Saying (Clean)",artist:"Lil Uzi Vert",pickSource:"ytmusic"},
+{youtubeId:"suPIQXB7gxw",title:"Yung Miami - Spend Dat (Clean)",artist:"Yung Miami",pickSource:"ytmusic"},
+{youtubeId:"XesKDdlQc4A",title:"Drake, Future and Molly Santana - Ran To Atlanta (Clean)",artist:"Future",pickSource:"ytmusic"},
+{youtubeId:"9Vnbsuny2LI",title:"Kendrick Lamar and SZA - luther (Clean)",artist:"Kendrick Lamar",pickSource:"ytmusic"},
+{youtubeId:"iuAHJ8yQK44",title:"J. Cole - Bombs in the Ville / Hit the Gas (Clean)",artist:"J. Cole",pickSource:"ytmusic"},
+{youtubeId:"-GYS28yXqHU",title:"Cardi B - Outside (Clean)",artist:"Cardi B",pickSource:"ytmusic"}];
 function chooseShuffle(){
-  var pool=library.filter(function(x){return x&&validVideoId(x.youtubeId)&&!x.unplayable&&!deadIds.has(x.youtubeId);});
+  /* Roman Dec 30: people picks first in advance(). This fallback pool
+     only runs when the people queue is empty. Bag has no repeat until
+     all 10 play, recent songs go to the back of a fresh bag. */
+  var pool=FALLBACK_HIPHOP_2026.filter(function(x){return x&&validVideoId(x.youtubeId)&&!deadIds.has(x.youtubeId);});
   if(!pool.length)return null;
   shuffleBag=shuffleBag.filter(function(id){return pool.some(function(x){return x.youtubeId===id;});});
   if(!shuffleBag.length){
@@ -10322,7 +10412,7 @@ $("vtrMusicMin").addEventListener("click",function(){panelTouched=true;if(panel.
 if($("vtrPlayPlaylist"))$("vtrPlayPlaylist").onclick=playPlaylist;if($("vtrPlayChristmas"))$("vtrPlayChristmas").onclick=playChristmas;
 $("vtrPlayPause").onclick=function(){if(mode==="stream"&&ytPlayer&&ytReady&&ytState===1){userPaused=true;saveHost();intendedPlaying=false;try{ytPlayer.pauseVideo();}catch(e){}setStatus(currentSong.title);paintPlayBtn();}else if(localAudio&&!localAudio.paused){userPaused=true;saveHost();intendedPlaying=false;localAudio.pause();setStatus(currentSong.title);paintPlayBtn();}else playPlaylist();};
 if($("vtrSkip"))$("vtrSkip").onclick=function(){var b=$("vtrSkip");b.disabled=true;b.textContent="Skipping…";setStatus("Skipping to the next song…");skipSong();setTimeout(function(){b.disabled=false;b.textContent="Next ⏭";},1200);};
-if($("vtrShuffle"))$("vtrShuffle").onclick=function(){shuffleOn=!shuffleOn;try{localStorage.setItem("vtr-music-shuffle",shuffleOn?"1":"0");}catch(e){}paintShuffleBtn();setStatus(shuffleOn?"Shuffle on · "+library.filter(function(x){return x&&!x.unplayable;}).length+" playable songs in the bag, no repeats until it empties.":"Shuffle off. Requests and local files only.");if(shuffleOn&&!currentSong)advance();};
+if($("vtrShuffle"))$("vtrShuffle").onclick=function(){shuffleOn=!shuffleOn;try{localStorage.setItem("vtr-music-shuffle",shuffleOn?"1":"0");}catch(e){}paintShuffleBtn();setStatus(shuffleOn?"Shuffle on · "+FALLBACK_HIPHOP_2026.length+" top hip hop songs in the bag, no repeats until it empties.":"Shuffle off. Requests and local files only.");if(shuffleOn&&!currentSong)advance();};
 musicMuteBtn.onclick=function(){setMusicMuted(!state.musicMuted);if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});};
 vol.value=state.volume;vol.oninput=function(){setMusicVolume(vol.value);};vol.onchange=function(){if(window.__vtrControlPublish)window.__vtrControlPublish({musicVolume:state.volume});};
 if($("vtrLocalProgress"))$("vtrLocalProgress").oninput=function(e){if(localAudio&&Number.isFinite(localAudio.duration))localAudio.currentTime=Number(e.target.value);};
@@ -10338,6 +10428,7 @@ function lastAddedSong(){return localFiles[localFiles.length-1]||null;}
 paintMusic();paintSound();paintMusicMute();paintVolPct();paintMusicMin();paintProgress();setTab("history");
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 mergeLegacy().then(pollMusic);setInterval(pollMusic,5000);
+setInterval(function(){paintDJState();},500);paintDJState();
 window.VTR_AUDIO={
   onCelebration:function(kind,count,fnb){if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}if(kind!=="milestone"&&kind!=="total")return;if(playSaleSound(Math.max(1,Math.min(4,Math.round(count)||1)),false))duckMusic(3200);},
   whenGongReady:function(cb){if(gongBuffer){cb(true);return;}var done=false;gongWaiters.push(function(r){if(!done){done=true;cb(r);}});setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);},
@@ -15464,7 +15555,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1354624;
+ var BOARD_BYTES=1362033;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
