@@ -103,7 +103,10 @@ button{font:inherit;cursor:pointer;border:0}
 .name-row input{padding:9px 12px;font-size:15px}
 .heart{flex:0 0 auto;width:42px;height:42px;border-radius:50%;font-size:20px;line-height:1;
   background:rgba(255,255,255,.10);border:1px solid rgba(227,185,78,.4);color:rgba(254,252,232,.55)}
-.heart[aria-pressed="true"]{color:#ff4d6d;border-color:#ff4d6d;background:rgba(255,77,109,.14)}
+.heart[aria-pressed="true"]{color:#ffd75e;border-color:#ffd75e;background:rgba(255,215,94,.16);text-shadow:0 0 10px rgba(255,215,94,.65)}
+.hist-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sort-btn{flex:none;width:34px;height:30px;padding:0;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,94,.35);font-size:14px;line-height:1;cursor:pointer;opacity:.85}
+.plays-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.30);font-size:10.5px;font-weight:850;color:var(--gold-soft)}
 .plays{color:rgba(254,252,232,.62);font-size:12px;margin-top:3px}
 .empty{color:rgba(254,252,232,.7);font-size:14px;line-height:1.5;padding:6px 2px}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;
@@ -160,7 +163,7 @@ footer{text-align:center;color:rgba(254,252,232,.55);font-size:12px;line-height:
   </section>
 
   <section class="panel">
-    <div class="now-label">History</div>
+    <div class="hist-head"><div class="now-label">History</div><button type="button" class="sort-btn" id="histSort" title="Sort: most recent" aria-label="Sort history by most recent">🕐</button></div>
     <div class="results" id="mySongs" style="margin-top:0"></div>
   </section>
 
@@ -425,6 +428,33 @@ document.getElementById("searchBtn").addEventListener("click", search);
 q.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
 var myTab = "history", myData = {history: [], favorites: []};
 function myName() { return null; }
+
+/* Star favorites + History sort (Roman Dec 30 11:47 PM). Stars save on
+   the server per device via /favorite, local set remembers instantly.
+   Sort switcher: clock = most recent, flame = most played. */
+var histSort = "recent";
+try { histSort = localStorage.getItem("vtr-dj-hist-sort") === "plays" ? "plays" : "recent"; } catch (e) {}
+var starSet = new Set();
+try { starSet = new Set(JSON.parse(localStorage.getItem("vtr-dj-stars") || "[]")); } catch (e) {}
+function saveStars() { try { localStorage.setItem("vtr-dj-stars", JSON.stringify(Array.from(starSet))); } catch (e) {} }
+function isStarred(e) { return !!(e && (e.favorite || (e.key && starSet.has(e.key)))); }
+function sortedHist(rows) {
+  var r = rows.slice();
+  if (histSort === "plays") r.sort(function (a, b) { return ((b.playCount || 0) - (a.playCount || 0)) || ((b.at || 0) - (a.at || 0)); });
+  else r.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  return r;
+}
+function paintSortBtn() {
+  var b = document.getElementById("histSort"); if (!b) return;
+  b.textContent = histSort === "plays" ? "🔥" : "🕐";
+  b.title = histSort === "plays" ? "Sort: most played" : "Sort: most recent";
+  b.setAttribute("aria-label", "Sort history by " + (histSort === "plays" ? "most played" : "most recent"));
+}
+document.getElementById("histSort").addEventListener("click", function () {
+  histSort = histSort === "plays" ? "recent" : "plays";
+  try { localStorage.setItem("vtr-dj-hist-sort", histSort); } catch (e) {}
+  paintSortBtn(); paintMySongs();
+});
 function songRow(e) {
   var row = document.createElement("div");
   row.className = "song";
@@ -436,8 +466,16 @@ function songRow(e) {
            : '<div class="no-cover">V</div>') +
     '<div class="meta"><div class="title">' + esc(e.title) + '</div>' +
     '<div class="artist">' + esc(e.artist || "") + '</div>' +
-    '<span class="badge">' + src.logo + src.label + '</span>' +
-    '<div class="plays">' + (e.playCount || 0) + ' plays</div></div>';
+    '<span class="badge">' + src.logo + '</span> ' +
+    '<span class="plays-badge" title="Play count">▶ ' + (e.playCount || 0) + '</span></div>';
+  var star = document.createElement("button");
+  star.className = "heart"; star.type = "button";
+  star.textContent = isStarred(e) ? "★" : "☆";
+  star.title = "Star favorite";
+  star.setAttribute("aria-label", "Star " + e.title);
+  star.setAttribute("aria-pressed", isStarred(e) ? "true" : "false");
+  star.addEventListener("click", function () { toggleFav(e, star); });
+  row.appendChild(star);
   var btn = document.createElement("button");
   btn.className = "add"; btn.type = "button"; btn.textContent = "Play";
   btn.addEventListener("click", function () { replay(e, btn); });
@@ -446,7 +484,8 @@ function songRow(e) {
 }
 function paintMySongs() {
   var box = document.getElementById("mySongs");
-  var rows = myData.history;
+  paintSortBtn();
+  var rows = sortedHist(myData.history);
   box.innerHTML = "";
   if (!rows.length) { box.innerHTML = '<p class="empty">No history yet.</p>'; return; }
   rows.slice(0, 50).forEach(function (e) { box.appendChild(songRow(e)); });
@@ -456,17 +495,18 @@ function loadMySongs() {
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) return;
-      myData = {history: d.history || [], favorites: []};
+      myData = {history: d.history || [], favorites: d.favorites || myData.favorites};
       paintMySongs();
     }).catch(function () {});
 }
 function toggleFav(e, btn) {
-  var was = e.favorite;
+  var was = isStarred(e);
   e.favorite = !was;
-  btn.textContent = e.favorite ? "♥" : "♡";
+  if (e.key) { if (e.favorite) starSet.add(e.key); else starSet.delete(e.key); saveStars(); }
+  btn.textContent = e.favorite ? "★" : "☆";
   btn.setAttribute("aria-pressed", e.favorite ? "true" : "false");
   btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-  showToast(e.favorite ? "♥ Favorited <b>" + esc(e.title) + "</b>. Shuffle weights it heavier."
+  showToast(e.favorite ? "★ Starred <b>" + esc(e.title) + "</b>. Shuffle weights it heavier."
                        : "Removed <b>" + esc(e.title) + "</b> from favorites.", "good");
   btn.disabled = true;
   fetch(API + "/favorite", {method: "POST",
@@ -479,10 +519,11 @@ function toggleFav(e, btn) {
       if (d.ok) {
         myData = {history: d.history || [], favorites: d.favorites || []};
         if (myTab === "favorites") paintMySongs();
-      } else { e.favorite = was; btn.textContent = was ? "♥" : "♡";
+      } else { e.favorite = was; if (e.key) { if (was) starSet.add(e.key); else starSet.delete(e.key); saveStars(); } btn.textContent = was ? "★" : "☆";
                showMsg("Favorite did not save. Try again.", "warn"); }
     }).catch(function () { btn.disabled = false; e.favorite = was;
-               btn.textContent = was ? "♥" : "♡";
+               if (e.key) { if (was) starSet.add(e.key); else starSet.delete(e.key); saveStars(); }
+               btn.textContent = was ? "★" : "☆";
                showMsg("Favorite did not save. Try again.", "warn"); });
 }
 function replay(e, btn) {

@@ -9875,7 +9875,7 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
       <input type="range" id="vtrMusicVol" min="0" max="100" value="100" aria-label="Music volume">
       <span id="vtrMusicVolPct" aria-live="polite">100%</span>
     </div>
-    <div class="vm-label">History</div>
+    <div class="vm-histhead"><div class="vm-label">History</div><button type="button" class="vm-sortbtn" id="vtrHistSort" title="Sort: most recent" aria-label="Sort history by most recent">🕐</button></div>
     <ul id="vtrHistList"></ul>
   </div>
 </div>
@@ -9900,6 +9900,22 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 #vtrNowPlaying .np-art{width:64px;height:64px;border-radius:10px;flex:none;overflow:hidden;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px}
 #vtrNowPlaying .np-art img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
+<style id="dj-star-sort">
+/* DJ star + sort (Roman Dec 30 11:47 PM): star favorites, History sort
+   switcher flame=most played / clock=most recent, small play badge.
+   Toast bottom right (Roman Dec 30 11:42 PM). */
+#vtrNowPlaying{left:auto;right:18px;transform:translateX(calc(100% + 26px))}
+#vtrNowPlaying.on{transform:translateX(0)}
+@media(max-width:640px){#vtrNowPlaying{left:10px;right:10px}}
+.vm-histhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vm-sortbtn{flex:none;width:30px;height:26px;padding:0;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,94,.35);font-size:13px;line-height:1;cursor:pointer;opacity:.85}
+.vm-sortbtn:hover{opacity:1;background:rgba(255,215,94,.16)}
+#vtrHistList .vm-star,#vtrFavList .vm-star{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:transparent;border:1px solid transparent;color:rgba(254,252,232,.45);font-size:19px;line-height:1;cursor:pointer}
+#vtrHistList .vm-star:hover,#vtrFavList .vm-star:hover{color:#ffd75e}
+#vtrHistList .vm-star[aria-pressed="true"],#vtrFavList .vm-star[aria-pressed="true"]{color:#ffd75e;text-shadow:0 0 10px rgba(255,215,94,.65)}
+.vm-plays{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.30);font-size:10.5px;font-weight:850;color:var(--th-accent,#ffd75e)}
+</style>
+
 <!-- Now Playing toast (Roman, Dec 18, 2026): slides in bottom left
      when a new song starts, art + title + artist, then fades out.
      Filled and driven from the shared playback clock in the music
@@ -10342,17 +10358,55 @@ function paintSongList(){var ul=$("vtrSongList");if(!ul)return;var m=$("vtrListM
   ul.querySelectorAll("[data-local-remove]").forEach(function(b){b.onclick=function(){var f=localFiles.find(function(x){return x.id===b.dataset.localRemove;});if(!f)return;if(!window.confirm("Remove "+f.title+" from this device's music library?"))return;localFiles=localFiles.filter(function(x){return x.id!==f.id;});playedBag=playedBag.filter(function(x){return x!==f.id;});dbRequest("readwrite",function(s){return s.delete(f.id);}).catch(function(){setStatus("Storage could not be updated. The file may return after refresh.");});if(currentSong&&currentSong.fileId===f.id){clearAudio();currentSong=null;advance();}paintMusic();};});
 }
 function relWhen(ts){if(!ts)return "";var d=Date.now()/1000-Number(ts);if(!(d>=0))return "";if(d<3600)return Math.max(1,Math.round(d/60))+"m ago";if(d<86400)return Math.round(d/3600)+"h ago";if(d<604800)return Math.round(d/86400)+"d ago";return new Date(Number(ts)*1000).toLocaleDateString("en-US",{month:"short",day:"numeric"});}
-function songMeta(e,src){var bits=[];var icon=SRC_LOGO[src||(e&&e.pickSource)||"youtube"]||"";if(e&&e.artist)bits.push(escA(e.artist)+(icon?" "+icon:""));else if(icon)bits.push(icon);if(e&&e.playCount!=null)bits.push((e.playCount||0)+((e.playCount===1)?" play":" plays"));var lp=e&&relWhen(e.lastPlayedAt);if(lp)bits.push("last "+lp);if(e&&e.requestCount>1)bits.push("requested "+e.requestCount+"x");if(e&&e.addedBy)bits.push("by "+escA(e.addedBy));return bits.join('<span class="vm-dot">·</span>');}
+function songMeta(e,src){var bits=[];var icon=SRC_LOGO[src||(e&&e.pickSource)||"youtube"]||"";if(e&&e.artist)bits.push(escA(e.artist)+(icon?" "+icon:""));else if(icon)bits.push(icon);if(e&&e.playCount!=null)bits.push('<span class="vm-plays" title="Play count">▶ '+(e.playCount||0)+'</span>');var lp=e&&relWhen(e.lastPlayedAt);if(lp)bits.push("last "+lp);if(e&&e.requestCount>1)bits.push("requested "+e.requestCount+"x");if(e&&e.addedBy)bits.push("by "+escA(e.addedBy));return bits.join('<span class="vm-dot">·</span>');}
 function libFor(id){return library.find(function(x){return x.youtubeId===id;})||histRows.find(function(x){return x.youtubeId===id;})||null;}
+
+/* Star favorites + History sort (Roman Dec 30 11:47 PM). Stars save on
+   the music server per device (same /favorite phones use, shuffle weights
+   favorites heavier) plus a local set so the board remembers instantly.
+   Sort: clock = most recent, flame = most played. */
+var histSort="recent";try{histSort=localStorage.getItem("vtr-dj-hist-sort")==="plays"?"plays":"recent";}catch(e){}
+var starSet=new Set();try{starSet=new Set(JSON.parse(localStorage.getItem("vtr-dj-stars")||"[]"));}catch(e){}
+function saveStars(){try{localStorage.setItem("vtr-dj-stars",JSON.stringify(Array.from(starSet)));}catch(e){}}
+function djDevice(){try{var d=localStorage.getItem("vtr-dj-device");if(!d){d="board-"+Math.random().toString(36).slice(2,10);localStorage.setItem("vtr-dj-device",d);}return d;}catch(e){return "board";}}
+function starKey(e){return e&&(e.key||e.youtubeId)||null;}
+function isStarred(e){var k=starKey(e);return !!(e&&(e.favorite||(k&&starSet.has(k))));}
+function toggleStar(e,btn){
+  var k=starKey(e);if(!k)return;
+  var on=!isStarred(e);
+  if(on)starSet.add(k);else starSet.delete(k);
+  e.favorite=on;saveStars();
+  if(btn){btn.textContent=on?"★":"☆";btn.setAttribute("aria-pressed",String(on));}
+  apiPost("/favorite",{device:djDevice(),name:null,key:k,favorite:on}).then(function(){pollMusic();}).catch(function(){});
+}
+function sortedHist(rows){
+  var r=rows.slice();
+  if(histSort==="plays")r.sort(function(a,b){return ((b.playCount||0)-(a.playCount||0))||((b.at||b.lastPlayedAt||0)-(a.at||a.lastPlayedAt||0));});
+  else r.sort(function(a,b){return (b.at||b.lastPlayedAt||0)-(a.at||a.lastPlayedAt||0);});
+  return r;
+}
+function paintSortBtn(){var b=$("vtrHistSort");if(!b)return;
+  b.textContent=histSort==="plays"?"🔥":"🕐";
+  b.title=histSort==="plays"?"Sort: most played":"Sort: most recent";
+  b.setAttribute("aria-label","Sort history by "+(histSort==="plays"?"most played":"most recent"));}
+(function(){var b=$("vtrHistSort");if(b)b.onclick=function(){
+  histSort=histSort==="plays"?"recent":"plays";
+  try{localStorage.setItem("vtr-dj-hist-sort",histSort);}catch(e){}
+  paintSortBtn();paintHistLists();};})();
 function histRow(e,showBy){
   var src=e.pickSource||"youtube";
   return '<li>'+(validVideoId(e.youtubeId)?'<img class="vm-artimg" src="https://i.ytimg.com/vi/'+escA(e.youtubeId)+'/hqdefault.jpg" alt="" loading="lazy">':art())+'<span class="vm-song"><b title="'+escA(e.title)+'">'+escA(e.title)+'</b><span class="vm-sub">'+songMeta(e,src)+'</span></span>'+
+  (starKey(e)?'<button type="button" class="vm-star" data-star="'+escA(starKey(e))+'" aria-pressed="'+isStarred(e)+'" title="Star favorite" aria-label="Star '+escA(e.title)+'">'+(isStarred(e)?"★":"☆")+'</button>':'')+
   (validVideoId(e.youtubeId)?'<button type="button" data-hist-play="'+escA(e.youtubeId)+'" aria-label="Play '+escA(e.title)+'">▶</button>':'')+'</li>';
 }
 function paintHistLists(){
   var h=$("vtrHistList"),f=$("vtrFavList")||document.createElement("ul");
-  h.innerHTML=histRows.length?histRows.map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No history yet.</li>';
-  f.innerHTML=favRows.length?favRows.map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
+  paintSortBtn();h.innerHTML=histRows.length?sortedHist(histRows).map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No history yet.</li>';
+  f.innerHTML=favRows.length?sortedHist(favRows).map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
+  [h,f].forEach(function(ul){ul.querySelectorAll("[data-star]").forEach(function(b){b.onclick=function(){
+    var e=histRows.concat(favRows).find(function(x){return starKey(x)===b.dataset.star;});
+    if(e)toggleStar(e,b);
+  };});});
   [h,f].forEach(function(ul){ul.querySelectorAll("[data-hist-play]").forEach(function(b){b.onclick=function(){
     var e=histRows.concat(favRows).find(function(x){return x.youtubeId===b.dataset.histPlay;});
     if(e){b.disabled=true;b.textContent="…";setStatus("Loading · "+e.title);startStream({id:e.youtubeId,requestId:null,title:e.title,artist:e.artist||"",pickSource:e.pickSource||"youtube"},true);}
@@ -15671,7 +15725,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1415825;
+ var BOARD_BYTES=1420073;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
