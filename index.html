@@ -15197,12 +15197,19 @@ html[data-layout=stage][data-screen=board] .month-rail .ap-scroll{margin:0 calc(
 /* Right rail, team race: bigger crests and AP */
 html[data-layout=stage][data-screen=board] .race{padding:calc(var(--u)*14) calc(var(--u)*16) calc(var(--u)*12)}
 html[data-layout=stage][data-screen=board] .race h2{font-size:calc(var(--u)*32)}
-html[data-layout=stage][data-screen=board] .lane{padding:calc(var(--u)*8) calc(var(--u)*16)}
-html[data-layout=stage][data-screen=board] .crestwrap .crest{width:calc(var(--u)*78);height:calc(var(--u)*78)}
-html[data-layout=stage][data-screen=board] .lanename{font-size:calc(var(--u)*32)}
-html[data-layout=stage][data-screen=board] .laneap{font-size:calc(var(--u)*46)}
-html[data-layout=stage][data-screen=board] .mvp{font-size:calc(var(--u)*16)}
-html[data-layout=stage][data-screen=board] .mvp .facewrap{width:calc(var(--u)*28);height:calc(var(--u)*28)}
+html[data-layout=stage][data-screen=board] .lanes{gap:calc(var(--u)*7)}
+html[data-layout=stage][data-screen=board] .lane{padding:calc(var(--u)*6) calc(var(--u)*14)}
+html[data-layout=stage][data-screen=board] .lanerow{gap:calc(var(--u)*13)}
+html[data-layout=stage][data-screen=board] .crestwrap{margin-left:calc(var(--u)*4)}
+html[data-layout=stage][data-screen=board] .crestwrap:before{inset:calc(var(--u)*-5)}
+html[data-layout=stage][data-screen=board] .crestwrap .crest{width:calc(var(--u)*56);height:calc(var(--u)*56);object-fit:cover}
+html[data-layout=stage][data-screen=board] .lanename{font-size:calc(var(--u)*25);line-height:1.12}
+html[data-layout=stage][data-screen=board] .laneap{font-size:calc(var(--u)*34)!important;line-height:1.05}
+html[data-layout=stage][data-screen=board] .mvp{font-size:calc(var(--u)*13.5);margin-top:calc(var(--u)*3)}
+html[data-layout=stage][data-screen=board] .mvp .facewrap{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+html[data-layout=stage][data-screen=board] .bar{height:calc(var(--u)*7);margin-top:calc(var(--u)*4)}
+html[data-layout=stage][data-screen=board] .ghostrank{font-size:calc(var(--u)*62)}
+html[data-layout=stage][data-screen=board] .gapchip{font-size:calc(var(--u)*10.5)}
 
 html[data-layout=stage][data-screen=board] .top5-name{font-size:calc(var(--u)*17.5)!important}
 html[data-layout=stage][data-screen=board] .top5-ap{font-size:calc(var(--u)*42)!important}
@@ -15620,7 +15627,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1405368;
+ var BOARD_BYTES=1408708;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15841,12 +15848,22 @@ html[data-layout=stage] .wrap>header :is(#snow,.header-main){display:block!impor
 html[data-layout=stage] .wrap>header>.qrtile{height:calc(var(--u)*164)!important;min-height:0!important;grid-column:auto!important;position:static!important;transform:none!important;margin:0!important}
 html[data-layout=stage] .merged-board{gap:calc(var(--u)*24)!important}
 html[data-layout=stage] .merged-race{flex:0 0 calc(var(--u)*800)!important}
-html[data-layout=stage] .merged-race>.race{padding:calc(var(--u)*20) calc(var(--u)*28) calc(var(--u)*18)!important}
-html[data-layout=stage] .merged-race .racehead{height:calc(var(--u)*51)!important;box-sizing:border-box!important;min-height:0!important;overflow:hidden!important}
+html[data-layout=stage] .merged-race>.race{padding:calc(var(--u)*13) calc(var(--u)*20) calc(var(--u)*11)!important}
+html[data-layout=stage] .merged-race .racehead{height:calc(var(--u)*42)!important;box-sizing:border-box!important;min-height:0!important;overflow:hidden!important}
 html[data-layout=stage] .merged-race .checkerstrip{height:calc(var(--u)*3)!important;min-height:0!important;margin:0!important}
-html[data-layout=stage] .merged-race .lanes{gap:calc(var(--u)*14)!important;margin:calc(var(--u)*12) 0 0!important;padding:0!important;width:100%!important}
-html[data-layout=stage] .merged-race .lane{padding:calc(var(--u)*12) calc(var(--u)*24)!important;margin:0!important;width:100%!important;max-width:none!important;align-self:stretch!important;transform:none!important;flex:1 1 0!important;min-height:0!important}
-html[data-layout=stage] .merged-race .crestwrap .crest{width:calc(var(--u)*92)!important;height:calc(var(--u)*92)!important}
+html[data-layout=stage] .merged-race .lanes{gap:calc(var(--u)*8)!important;margin:calc(var(--u)*8) 0 0!important;padding:0!important;width:100%!important}
+html[data-layout=stage] .merged-race .lane{padding:calc(var(--u)*5) calc(var(--u)*18)!important;margin:0!important;width:100%!important;max-width:none!important;align-self:stretch!important;transform:none!important;flex:1 1 0!important;min-height:0!important}
+html[data-layout=stage] .merged-race .lanerow{gap:calc(var(--u)*13)!important}
+html[data-layout=stage] .merged-race .crestwrap{margin-left:calc(var(--u)*3)!important}
+html[data-layout=stage] .merged-race .crestwrap:before{inset:calc(var(--u)*-4)!important}
+html[data-layout=stage] .merged-race .crestwrap .crest{width:calc(var(--u)*54)!important;height:calc(var(--u)*54)!important;object-fit:cover!important}
+html[data-layout=stage] .merged-race .lanename{font-size:calc(var(--u)*23)!important;line-height:1.12!important}
+html[data-layout=stage] .merged-race .laneap{font-size:calc(var(--u)*30)!important;line-height:1.05!important}
+html[data-layout=stage] .merged-race .mvp{font-size:calc(var(--u)*12.5)!important;margin-top:calc(var(--u)*2)!important}
+html[data-layout=stage] .merged-race .mvp .facewrap{width:calc(var(--u)*18)!important;height:calc(var(--u)*18)!important}
+html[data-layout=stage] .merged-race .bar{height:calc(var(--u)*5)!important;margin-top:calc(var(--u)*3)!important}
+html[data-layout=stage] .merged-race .ghostrank{font-size:calc(var(--u)*56)!important}
+html[data-layout=stage] .merged-race .gapchip{font-size:calc(var(--u)*10)!important}
 html[data-layout=stage] .switcher{margin:0!important}
 html[data-layout=stage] :is(.wrap>.motto,.wrap>header,.merged-race,.merged-race>.race,.merged-race .racehead,.merged-race .lanes,.merged-race .lane,#rankGrid .rank-tile){animation:none!important;transform:none!important;zoom:1!important}
 </style>
@@ -16127,4 +16144,22 @@ html[data-layout=stage] .month-split .month-rail .ap-rhead .tot{font-size:calc(v
 <style id="month-raffle-wide-polish2">
 html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-meta{font-size:calc(var(--u)*9.5)}
 html[data-layout=stage] .month-split .month-rail .ap-rhead .tot small{display:none}
+</style>
+<style id="month-podium-faces">
+/* Roman Dec 30 10:44 PM: top 3 month faces cropped in wide strip.
+   Portrait photo box, taller card, roll below shrinks and scrolls. */
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard{
+ height:calc(var(--u)*232);padding:calc(var(--u)*8) calc(var(--u)*6) calc(var(--u)*6)}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-photo{
+ width:calc(var(--u)*122)!important;height:calc(var(--u)*152)!important;
+ margin:0 auto;border-radius:calc(var(--u)*12);overflow:hidden;flex:none}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-photo>img:not([data-logo]){
+ width:100%;height:100%;object-fit:cover;object-position:50% 16%;opacity:1;backdrop-filter:none;filter:none}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-cap{padding-top:calc(var(--u)*7)}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-name{font-size:calc(var(--u)*17)}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-amt{font-size:calc(var(--u)*27)!important}
+html[data-layout=stage][data-screen=month] .month-split .month-rail .ap-pcard .ap-meta{font-size:calc(var(--u)*9)}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard .ap-photo{width:54px;height:68px!important}
+html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard.r1 .ap-photo{width:76px;height:92px!important}
+html[data-layout=phone] .month-rail .ap-pcard .ap-photo>img:not([data-logo]){object-fit:cover;object-position:50% 16%;opacity:1;filter:none}
 </style>
