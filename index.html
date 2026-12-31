@@ -7871,7 +7871,7 @@ function fnbStampHTML(card){
 function celebrationPhoto(card,batch){
   var name=card.name;
   var photo;
-  if(card.isTeam) photo='<img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'">';
+  if(card.isTeam) photo='<span class="ring-logo"><span class="ring-halo" aria-hidden="true"></span><img class="medal" src="'+crestSrc(name)+'" alt="'+esc(name)+' emblem" decoding="async" onerror="this.onerror=null;this.src=\'assets/vtr-logo.svg\'"></span>';
   else if(PHOTO_URLS[name]) photo=batch
     /* Multi-deal blocks (Roman, Dec 18, 2026): the batch photo boxes
        are wide or tall slivers, so a cover fit sliced faces off.
@@ -8097,6 +8097,24 @@ function startCelebrationMotion(root){
   window.__vtrCelebrationMotion={kind:kind,canvases:canvases.length,calm:calm,
     running:function(){return !!CMOTION.raf;}};
 }
+/* Multi-deal breakdown (Roman, Dec 30, 2026 9:51 PM): clicking a face
+   with multiple deals shows the total AND each individual deal, so the
+   total math is visible. Rows are real recentSales; any deals older
+   than the recent window collapse into one honest remainder row so the
+   rows always sum exactly to the total. */
+function breakdownHTML(card){
+  var rows=card.breakdown||[];
+  if(rows.length<2)return "";
+  var sum=rows.reduce(function(a,r){return a+num(r.alp);},0);
+  return '<div class="cbreak" aria-label="Deal by deal breakdown">'+
+   rows.map(function(r,i){
+     return '<div class="cb-row" style="--bi:'+i+'"><span class="cb-n">'+(i+1)+'</span>'+
+      '<span class="cb-what"><b>'+esc(r.label)+'</b>'+(r.sub?'<small>'+esc(r.sub)+'</small>':"")+'</span>'+
+      '<span class="cb-amt">+'+moneyCents(r.alp)+'</span></div>';
+   }).join("")+
+   '<div class="cb-row cb-total"><span class="cb-n">=</span><span class="cb-what"><b>'+rows.reduce(function(a,r){return a+(r.count||1);},0)+' deals total</b></span>'+
+   '<span class="cb-amt">'+moneyCents(sum)+'</span></div></div>';
+}
 function singleCelebrationHTML(card){
   var name=card.name,alp=card.alp;
   return '<div class="csingle'+(card.isTeam===true?" is-total":"")+((card.note||(card.quotes||[]).length)?" with-note":"")+(card.fnb?" is-fnb":"")+'">'+
@@ -8109,7 +8127,7 @@ function singleCelebrationHTML(card){
    '<div class="cagent'+cNameCls(name)+'">'+esc(name)+'</div>'+
    '<div class="ctag">'+esc(card.tagline)+'</div>'+
    '<div class="cap" aria-label="'+money(alp)+' AP">'+(card.isTeam?flipHTML(alp,card.plus).replace('<span class="caplab">AP</span>','<span class="caplab">One Team, One Vision</span>'):flipHTML(alp,card.plus))+'</div>'+
-   cPillsHTML(card)+
+   cPillsHTML(card)+breakdownHTML(card)+
    (card.details.length?'<div class="cdetails">'+card.details.map(function(d){return "<span>"+d+"</span>";}).join("")+'</div>':"")+
    '<button type="button" class="cclose" id="cclose" aria-label="Let’s go! Back to the board">Let’s go!</button>'+
    '</div></div>'+
@@ -8668,6 +8686,25 @@ if(BOARD_PARAMS.get("celebrationTest")==="1"){
    fields. */
 function agentTapCard(d){
   var sale=null;
+  /* Multi-deal face click (Roman, Dec 30, 2026): total card with a
+     deal-by-deal breakdown instead of only the latest deal. */
+  if((d.period==="today"||d.period==="yesterday")&&Number(d.deals)>1){
+    var wantDate=d.period==="today"?etDateKey():etDateKey(new Date(Date.now()-86400000));
+    var rows=RECENT.filter(function(x){return x&&x.name===d.celebrate&&etDateOfSale(x)===wantDate;})
+      .sort(function(a,b2){return num(a.tsMs||Date.parse(a.ts))-num(b2.tsMs||Date.parse(b2.ts));});
+    if(rows.length){
+      var total=Number(d.alp),known=rows.reduce(function(a,x){return a+num(x.alp);},0);
+      var bd=rows.map(function(x){return{alp:num(x.alp),count:1,
+        label:[cText(x.carrier),cText(x.product)].filter(Boolean).join(" \u00b7 ")||"Deal",
+        sub:etTime(x.ts)?etTime(x.ts)+" ET":""};});
+      var restDeals=Number(d.deals)-rows.length,restAlp=Math.round((total-known)*100)/100;
+      if(restDeals>0&&restAlp>0)bd.unshift({alp:restAlp,count:restDeals,
+        label:restDeals===1?"Earlier deal":restDeals+" earlier deals",sub:""});
+      var mc=totalsCard(d.celebrate,total,Number(d.deals),d.team,d.period,false);
+      mc.breakdown=bd;mc.plus=false;
+      return mc;
+    }
+  }
   if(d.period==="today"){
     sale=RECENT.filter(function(x){return x&&x.name===d.celebrate;})
       .sort(function(a,b2){return num(b2.tsMs||Date.parse(b2.ts))-num(a.tsMs||Date.parse(a.ts));})[0]||null;
@@ -15554,7 +15591,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1394246;
+ var BOARD_BYTES=1403324;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15927,6 +15964,62 @@ html[data-layout=phone] .mtdmain.month-split{display:flex!important;flex-directi
 html[data-layout=phone] .mtdmain.month-split>.month-rail{order:1}
 html[data-layout=phone] .mtdmain.month-split>.month-team{order:2}
 html[data-layout=phone] .mtdmain.month-split>.month-raffle{order:3}
+</style>
+
+<style id="celebration-logo-multideal-20261230">
+/* Roman Dec 30, 2026 9:51 PM candidate: team logo centered inside the
+   crest-reveal ring. The video ring is centered in the frame (measured
+   on extracted frames: center 50%/50%, diameter about 53% of frame
+   height), and the video is full-screen cover, so the logo is fixed at
+   screen center at 41dvh and the ring animation wraps it exactly.
+   Logo opaque, never fogged. Text sits below the ring. */
+#celebrate .is-total .cphoto.cteam{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;display:block!important;pointer-events:none!important;z-index:3!important;background:none!important}
+#celebrate .is-total .ring-logo{position:fixed;left:50vw;top:32dvh;z-index:3;width:min(38dvh,82vw);height:min(38dvh,82vw);transform:translate(-50%,-50%);display:block;animation:ringpop .8s cubic-bezier(.2,.9,.3,1) both}
+html[data-cfit] body #celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate#celebrate .csingle.is-total .cphoto.cteam .ring-logo img.medal{position:absolute!important;clip-path:circle(50%)!important;position:absolute;inset:4.5%!important;width:91%!important;height:91%!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important;opacity:1!important;backdrop-filter:none!important;border:2px solid rgba(255,220,150,.85)!important;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 34px rgba(255,190,80,.45)!important;background:#0b0f16;margin:0!important}
+#celebrate .is-total .ring-halo{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,rgba(255,214,130,.95) 26%,transparent 34% 62%,rgba(255,214,130,.8) 72%,transparent 80%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:ringspin 5s linear infinite;filter:drop-shadow(0 0 10px rgba(255,190,80,.8))}
+#celebrate .is-total .ring-logo::after{content:"";position:absolute;inset:-3.5%;border-radius:50%;border:2px solid rgba(255,205,110,.55);box-shadow:0 0 26px rgba(255,190,80,.35),inset 0 0 26px rgba(255,190,80,.18);animation:ringpulse 2.6s ease-in-out infinite}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+@keyframes ringpulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.025);opacity:1}}
+@keyframes ringpop{from{transform:translate(-50%,-50%) scale(.82);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/* Video ring center aligned to logo center: frame ring is centered,
+   so a 96dvh-tall video shifted up 16dvh puts its ring center at
+   32dvh, exactly the logo center, every team, every theme. */
+html body #celebrate#celebrate#celebrate .is-total video.crest-reveal-bg{height:96dvh!important;top:-16dvh!important;bottom:auto!important;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 99%);mask-image:linear-gradient(180deg,#000 82%,transparent 99%)}
+#celebrate .is-total .ctitle{position:fixed;top:3.2dvh;left:0;right:0;text-align:center;z-index:4}
+/* Team text below the ring, clear of it */
+#celebrate .is-total .ccard{display:block!important}
+#celebrate .is-total .cinfo{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;height:auto!important;z-index:4!important;background:none!important}
+#celebrate .is-total .ccopy{display:flex!important;flex-direction:column;align-items:center;gap:calc(var(--cu)*6);padding:0 24px calc(var(--cu)*26);text-align:center}
+#celebrate .is-total .ctitle{order:1}#celebrate .is-total .cagent{order:2}#celebrate .is-total .ctag{order:3}
+#celebrate .is-total .cap{order:4}#celebrate .is-total .cpills{order:5}#celebrate .is-total .cdetails{order:6}#celebrate .is-total .cclose{order:7}
+#celebrate .is-total .cagent{font-size:calc(var(--cu)*40)!important;line-height:1.02!important}
+#celebrate .is-total .ctag{font-size:calc(var(--cu)*21)!important}
+#celebrate .is-total .cap{font-size:calc(var(--cu)*64)!important;line-height:1!important}
+@media(max-width:700px){
+ #celebrate .is-total .ring-logo{top:29dvh;width:min(34dvh,78vw);height:min(34dvh,78vw)}
+ html body #celebrate#celebrate#celebrate .is-total video.crest-reveal-bg{height:72dvh!important;top:-7dvh!important}
+ #celebrate .is-total .cagent{font-size:34px!important}
+ #celebrate .is-total .cap{font-size:58px!important}
+ #celebrate .is-total .ctag{font-size:16px!important}
+}
+/* Multi-deal breakdown panel: clear glass, rows stagger in */
+#celebrate .cbreak{margin-top:calc(var(--cu)*14);min-width:min(520px,86vw);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.22);border-radius:calc(var(--cu)*16);padding:calc(var(--cu)*10) calc(var(--cu)*16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+#celebrate .cb-row{display:flex;align-items:center;gap:calc(var(--cu)*14);padding:calc(var(--cu)*8) 0;border-bottom:1px solid rgba(255,255,255,.13);animation:cbrise .45s calc(var(--bi,0)*.12s) cubic-bezier(.2,.9,.3,1) both}
+#celebrate .cb-row:last-child{border-bottom:none}
+@keyframes cbrise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+#celebrate .cb-n{flex:0 0 auto;width:calc(var(--cu)*30);height:calc(var(--cu)*30);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--cu)*15);color:#161207;background:linear-gradient(180deg,#ffe9b0,#e8c46a);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#celebrate .cb-what{flex:1;text-align:left;display:flex;flex-direction:column;min-width:0}
+#celebrate .cb-what b{font-size:calc(var(--cu)*20);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#celebrate .cb-what small{font-size:calc(var(--cu)*14);opacity:.72;font-weight:700;letter-spacing:.08em}
+#celebrate .cb-amt{font-size:calc(var(--cu)*24);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#celebrate .cb-total{border-top:2px solid rgba(255,220,150,.6)}
+#celebrate .cb-total .cb-amt{color:#ffd98a;font-size:calc(var(--cu)*28)}
+@media(max-width:700px){
+ #celebrate .cbreak{min-width:0;width:100%;position:relative;z-index:9;background:linear-gradient(160deg,rgba(10,14,22,.78),rgba(10,14,22,.62))}
+ #celebrate .cb-row{animation:none;opacity:1}
+ #celebrate .cinfo{z-index:9}
+ #celebrate .cb-row{gap:8px}#celebrate .cb-n{width:24px;height:24px;font-size:12px}#celebrate .cb-what b{font-size:11px;white-space:normal;line-height:1.15}#celebrate .cb-what small{font-size:10px}#celebrate .cb-amt{font-size:12.5px}#celebrate .cb-total .cb-amt{font-size:14px}#celebrate .cbreak{padding:8px 10px}
+}
 </style>
 </body>
 </html>
