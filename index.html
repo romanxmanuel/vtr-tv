@@ -9918,6 +9918,10 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 #vtrHistList .vm-star,#vtrFavList .vm-star{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:transparent;border:1px solid transparent;color:rgba(254,252,232,.45);font-size:19px;line-height:1;cursor:pointer}
 #vtrHistList .vm-star:hover,#vtrFavList .vm-star:hover{color:#ffd75e}
 #vtrHistList .vm-star[aria-pressed="true"],#vtrFavList .vm-star[aria-pressed="true"]{color:#ffd75e;text-shadow:0 0 10px rgba(255,215,94,.65)}
+/* Delete from History (Roman Dec 30 11:58 PM): small x, only on songs
+   under 3 plays. Quiet until hover so it never reads as a main control. */
+.vm-del{flex:none;width:26px;height:26px;padding:0;border-radius:50%;background:transparent;border:1px solid transparent;color:rgba(254,252,232,.38);font-size:13px;line-height:1;cursor:pointer;touch-action:manipulation}
+.vm-del:hover,.vm-del:focus-visible{color:#ff8a7a;border-color:rgba(255,138,122,.55)}
 .vm-plays{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.30);font-size:10.5px;font-weight:850;color:var(--th-accent,#ffd75e)}
 </style>
 
@@ -10398,16 +10402,38 @@ function paintSortBtn(){var b=$("vtrHistSort");if(!b)return;
   histSort=histSort==="plays"?"recent":"plays";
   try{localStorage.setItem("vtr-dj-hist-sort",histSort);}catch(e){}
   paintSortBtn();paintHistLists();};})();
-function histRow(e,showBy){
+function canDeleteHist(e){return !!(starKey(e)&&(e.playCount||0)<3);}
+function deleteHist(e,btn){
+  var k=starKey(e);if(!k||!canDeleteHist(e))return;
+  var plays=e.playCount||0;
+  var msg='Delete "'+e.title+'" from History? It has '+plays+(plays===1?' play':' plays')+'.'+(isStarred(e)?' Its star goes too.':'');
+  if(!window.confirm(msg))return;
+  var oldHist=histRows,oldFav=favRows,wasStar=starSet.has(k);
+  histRows=histRows.filter(function(x){return starKey(x)!==k;});
+  favRows=favRows.filter(function(x){return starKey(x)!==k;});
+  starSet.delete(k);saveStars();paintHistLists();
+  setStatus("Deleted from History · "+e.title);
+  apiPost("/history/delete",{device:djDevice(),key:k}).then(function(){pollMusic();}).catch(function(){
+    histRows=oldHist;favRows=oldFav;if(wasStar)starSet.add(k);saveStars();paintHistLists();
+    setStatus("Could not delete. It may have reached 3 plays.");
+  });
+}
+function histRow(e,showBy,allowDelete){
   var src=e.pickSource||"youtube";
   return '<li>'+(validVideoId(e.youtubeId)?'<img class="vm-artimg" src="https://i.ytimg.com/vi/'+escA(e.youtubeId)+'/hqdefault.jpg" alt="" loading="lazy">':art())+'<span class="vm-song"><b title="'+escA(e.title)+'">'+escA(e.title)+'</b><span class="vm-sub">'+songMeta(e,src)+'</span></span>'+
   (starKey(e)?'<button type="button" class="vm-star" data-star="'+escA(starKey(e))+'" aria-pressed="'+isStarred(e)+'" title="Star favorite" aria-label="Star '+escA(e.title)+'">'+(isStarred(e)?"★":"☆")+'</button>':'')+
-  (validVideoId(e.youtubeId)?'<button type="button" data-hist-play="'+escA(e.youtubeId)+'" aria-label="Play '+escA(e.title)+'">▶</button>':'')+'</li>';
+  (validVideoId(e.youtubeId)?'<button type="button" data-hist-play="'+escA(e.youtubeId)+'" aria-label="Play '+escA(e.title)+'">▶</button>':'')+
+  (allowDelete&&canDeleteHist(e)?'<button type="button" class="vm-del" data-hist-del="'+escA(starKey(e))+'" title="Delete from History (under 3 plays)" aria-label="Delete '+escA(e.title)+' from History">✕</button>':'')+'</li>';
 }
 function paintHistLists(){
   var h=$("vtrHistList"),f=$("vtrFavList")||document.createElement("ul");
-  paintSortBtn();h.innerHTML=histRows.length?sortedHist(histRows).map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No history yet.</li>';
-  f.innerHTML=favRows.length?sortedHist(favRows).map(function(e){return histRow(e,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
+  paintSortBtn();h.innerHTML=histRows.length?sortedHist(histRows).map(function(e){return histRow(e,false,true);}).join(""):'<li class="vm-empty">No history yet.</li>';
+  f.innerHTML=favRows.length?sortedHist(favRows).map(function(e){return histRow(e,false,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
+  h.querySelectorAll("[data-hist-del]").forEach(function(b){b.onclick=function(ev){
+    ev.stopPropagation();
+    var e=histRows.find(function(x){return starKey(x)===b.dataset.histDel;});
+    if(e)deleteHist(e,b);
+  };});
   [h,f].forEach(function(ul){ul.querySelectorAll("[data-star]").forEach(function(b){b.onclick=function(){
     var e=histRows.concat(favRows).find(function(x){return starKey(x)===b.dataset.star;});
     if(e)toggleStar(e,b);
@@ -15753,7 +15779,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1421997;
+ var BOARD_BYTES=1423822;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;

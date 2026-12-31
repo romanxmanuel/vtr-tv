@@ -125,6 +125,10 @@ button:active{transform:scale(.97)}
   border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .heart.pop{animation:pop .35s ease}
+/* Delete from History (Roman Dec 30 11:58 PM): small x, under 3 plays. */
+.hist-del{flex:0 0 auto;width:30px;height:30px;border-radius:50%;font-size:13px;line-height:1;
+  background:transparent;border:1px solid transparent;color:rgba(254,252,232,.42)}
+.hist-del:hover,.hist-del:focus-visible{color:#ff8a7a;border-color:rgba(255,138,122,.55)}
 @keyframes pop{40%{transform:scale(1.35)}}
 .pos-chip{flex:0 0 auto;font-weight:800;color:#052e16;background:var(--gold-bright);
   border-radius:99px;padding:3px 9px;font-size:12px}
@@ -476,6 +480,14 @@ function songRow(e) {
   star.setAttribute("aria-pressed", isStarred(e) ? "true" : "false");
   star.addEventListener("click", function () { toggleFav(e, star); });
   row.appendChild(star);
+  if (e.key && (e.playCount || 0) < 3) {
+    var del = document.createElement("button");
+    del.className = "hist-del"; del.type = "button"; del.textContent = "✕";
+    del.title = "Delete from History (under 3 plays)";
+    del.setAttribute("aria-label", "Delete " + e.title + " from History");
+    del.addEventListener("click", function () { deleteHist(e, del); });
+    row.appendChild(del);
+  }
   var btn = document.createElement("button");
   btn.className = "add"; btn.type = "button"; btn.textContent = "Play";
   btn.addEventListener("click", function () { replay(e, btn); });
@@ -498,6 +510,37 @@ function loadMySongs() {
       myData = {history: d.history || [], favorites: d.favorites || myData.favorites};
       paintMySongs();
     }).catch(function () {});
+}
+function deleteHist(e, btn) {
+  if (!e.key || (e.playCount || 0) >= 3) return;
+  var plays = e.playCount || 0;
+  var msg = 'Delete "' + e.title + '" from History? It has ' + plays +
+    (plays === 1 ? " play" : " plays") + "." +
+    (isStarred(e) ? " Its star goes too." : "");
+  if (!window.confirm(msg)) return;
+  btn.disabled = true;
+  fetch(API + "/history/delete", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({device: deviceId(), key: e.key})})
+    .then(function (r) { return r.json().then(function (d) {
+      return {status: r.status, d: d}; }); })
+    .then(function (res) {
+      if (res.d && res.d.ok) {
+        myData = {history: res.d.history || [],
+                  favorites: res.d.favorites || []};
+        if (starSet.delete(e.key)) saveStars();
+        paintMySongs();
+        showToast("Deleted <b>" + esc(e.title) + "</b> from History.", "good");
+      } else {
+        btn.disabled = false;
+        showMsg((res.d && res.d.message) ||
+          "That song could not be deleted.", "warn");
+        loadMySongs();
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      showMsg("The music service did not answer. Try again in a minute.", "warn");
+    });
 }
 function toggleFav(e, btn) {
   var was = isStarred(e);
