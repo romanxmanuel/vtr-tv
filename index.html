@@ -5566,8 +5566,8 @@ if(BOARD_PARAMS.get("data"))DATA_URL=BOARD_PARAMS.get("data");
 /* Test overrides: ?data=<url> ?music=<url> ?screen=board|race|metrics
    ?rotate=0 ?celebrate=1 */
 var PHOTO_URLS={},PHOTO_ALT={};
-var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"royal-supreme-financial.jpg","Supreme Financial":"supreme-financial.jpg","Royal Point Financial":"royal-supreme-financial.jpg","Saint Imperial":"saint-imperial.svg"};
-var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#d4af37","Supreme Financial":"#e11d2e","Royal Point Financial":"#d4af37","Saint Imperial":"#fb923c"};
+var CRESTS={"Roman Empire":"roman-empire.svg","Breakwater":"breakwater.svg","Justice Protection Group":"justice-protection-group.svg","Virtual Reality":"virtual-reality.svg","Royal Supreme Financial":"royal-supreme-financial.jpg","Supreme Financial":"supreme-financial.jpg","Royal Point Financial":"royal-supreme-financial.jpg","Saint Imperial":"saint-imperial.svg","VTR":"vtr-logo.svg"};
+var REF_TEAMCOLOR={"Unassigned":"#94a3b8","Breakwater":"#38b6ff","Virtual Reality":"#2dd4bf","Roman Empire":"#ffb52e","Justice Protection Group":"#c084fc","Royal Supreme Financial":"#d4af37","Supreme Financial":"#e11d2e","Royal Point Financial":"#d4af37","Saint Imperial":"#fb923c","VTR":"#dbe7f4"};
 /* Roman Dec 30, 2026: Royal Supreme split. Supreme Financial is
    Railyn, Caden, Micah, Katrina, Daisy, Caleb, Adrien, Elijah, Daria.
    Everyone else formerly Royal Supreme is Royal Point Financial.
@@ -5579,9 +5579,24 @@ var SUPREME_SPLIT={"railyn fowler":1,"railyn":1,"caden":1,"caden schampers":1,"m
 function splitNorm(v){return String(v||"").trim().toLowerCase().replace(/\s+/g," ");}
 function isSupremeSplit(name){return !!SUPREME_SPLIT[splitNorm(name)];}
 function isRoyalSplitTeam(team){var t=splitNorm(team);return t==="royal supreme financial"||t==="royal supreme"||t==="supreme financial"||t==="royal point financial"||t==="rs financial";}
+/* Roman Dec 30, 2026 7:28 PM: Roman Empire VTR is ONLY Jackson
+   Groves, Alexis Granda, Rachel, Frances, Anthony, Chris
+   (Christopher Jimenez Arango), Alberto, Ozan, Cameron, Logan,
+   Baldemar, plus anyone in Roman's agent management tab /
+   hierarchy / being onboarded by him (Roman himself, Samantha,
+   Catherine, Sterling, Isai, Daniel Munoz, Karistopher, Franklin).
+   Everyone else formerly Roman Empire or Unassigned is VTR direct.
+   Display layer only; feed string untouched, future posts map here. */
+var ROMAN_EMPIRE_SET={"roman":1,"roman manuel":1,"jackson":1,"jackson groves":1,"alexis":1,"alexis granda":1,"rachel":1,"rachel armengol":1,"frances":1,"frances manuel":1,"anthony":1,"anthony m":1,"anthony manuel":1,"chris":1,"christopher":1,"christopher jimenez arango":1,"alberto":1,"alberto velasquez":1,"alberto velasquez leon":1,"ozan":1,"cameron":1,"cameron sena":1,"logan":1,"logan moskal":1,"baldemar":1,"baldemar pilo":1,"samantha":1,"samantha finkelstein":1,"catherine":1,"catherine manuel":1,"nicolle":1,"sterling":1,"sterling scott":1,"isai":1,"isai robles":1,"daniel munoz":1,"karistopher":1,"karistopher gadsden":1,"franklin":1,"franklin soto":1};
+function isRomanEmpire(name){return !!ROMAN_EMPIRE_SET[splitNorm(name)];}
 function splitTeam(name,team){
   if(isRoyalSplitTeam(team))return isSupremeSplit(name)?"Supreme Financial":"Royal Point Financial";
-  if((!team||splitNorm(team)==="unassigned")&&isSupremeSplit(name))return "Supreme Financial";
+  var t=splitNorm(team);
+  if(!team||t==="unassigned"){
+    if(isSupremeSplit(name))return "Supreme Financial";
+    return isRomanEmpire(name)?"Roman Empire":"VTR";}
+  if(t==="roman empire"||t==="roman empire vtr"||t==="vtr roman empire")
+    return isRomanEmpire(name)?"Roman Empire":"VTR";
   return team;}
 function teamDisplay(team){return team==="Royal Supreme Financial"?"Royal Point Financial":team;}
 function A(name,alp,deals,team){return{name:name,alp:alp,deals:deals,team:splitTeam(name,team)||null};}
@@ -8979,9 +8994,10 @@ function applyBoard(d,failed){
      display. Sums equal the old aggregate lane exactly. */
   (function(){
     var hadRoyal=actualTeams.some(function(t){return t.name==="Royal Point Financial"||t.name==="Supreme Financial";});
-    actualTeams=actualTeams.filter(function(t){return t.name!=="Royal Point Financial"&&t.name!=="Supreme Financial";});
+    var hadEmpire=actualTeams.some(function(t){return t.name==="Roman Empire";});
+    actualTeams=actualTeams.filter(function(t){return t.name!=="Royal Point Financial"&&t.name!=="Supreme Financial"&&t.name!=="Roman Empire"&&t.name!=="VTR"&&!isUnassignedTeam(t.name);});
     var lanes={};
-    ["Supreme Financial","Royal Point Financial"].forEach(function(n){
+    ["Supreme Financial","Royal Point Financial","Roman Empire","VTR"].forEach(function(n){
       lanes[n]={name:n,alp:0,deals:0,agents:0,color:REF_TEAMCOLOR[n],mvp:null,mvpAlp:0};});
     ranked.forEach(function(p){
       var tn=splitTeam(p.name,p.team);
@@ -8990,7 +9006,8 @@ function applyBoard(d,failed){
       if(!t.mvp||num(p.alp)>t.mvpAlp){t.mvp=p.name;t.mvpAlp=num(p.alp);}});
     Object.keys(lanes).forEach(function(n){
       var t=lanes[n];t.alp=Math.round(t.alp*100)/100;
-      if(hadRoyal||t.agents>0)actualTeams.push(t);});
+      if(n==="Roman Empire"||n==="VTR"){if(hadEmpire||t.agents>0)actualTeams.push(t);}
+      else if(hadRoyal||t.agents>0)actualTeams.push(t);});
     actualTeams.sort(function(a,b){return b.alp-a.alp||b.deals-a.deals;});
   })();
   TEAMS=fallback?fallbackTeams(fallback,actualTeams)
@@ -9022,8 +9039,8 @@ function applyBoard(d,failed){
   else{
     var unPeople=TODAY.filter(function(p){return isUnassignedTeam(p.team);})
       .map(function(p){return {name:p.name,alp:p.alp,deals:p.deals};});
-    UNASSIGNED={alp:d.unassignedToday?num(d.unassignedToday.alp):unPeople.reduce(function(a,e){return a+e.alp;},0),
-      deals:d.unassignedToday?num(d.unassignedToday.deals):unPeople.reduce(function(a,e){return a+e.deals;},0),
+    UNASSIGNED={alp:unPeople.reduce(function(a,e){return a+e.alp;},0),
+      deals:unPeople.reduce(function(a,e){return a+e.deals;},0),
       agents:unPeople.length,people:unPeople};}
 
   applyEmptyTodayDefault();
@@ -15537,7 +15554,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1392999;
+ var BOARD_BYTES=1394657;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
