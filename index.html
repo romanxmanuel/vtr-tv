@@ -9913,23 +9913,15 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 #vtrMusicPanel #vtrDJControls{grid-template-columns:minmax(0,1fr);justify-items:center}
 #vtrMusicPanel #vtrPlayPause{width:min(340px,64%);justify-self:center;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .vm-histhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-/* Sort switcher icon dead-center (Roman Dec 31 12:06 AM): the generic
-   #vtrMusicPanel button padding outranked .vm-sortbtn and shoved the
-   clock/flame off center. Panel-scoped selector + grid centering. */
-#vtrMusicPanel .vm-sortbtn{flex:none;width:34px;height:28px;min-height:0;padding:0;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,94,.35);box-shadow:none;font-size:13px;line-height:1;cursor:pointer;opacity:.85;display:inline-grid;place-items:center;text-align:center}
+.vm-sortbtn{flex:none;width:30px;height:26px;padding:0;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,94,.35);font-size:13px;line-height:1;cursor:pointer;opacity:.85}
 .vm-sortbtn:hover{opacity:1;background:rgba(255,215,94,.16)}
 #vtrHistList .vm-star,#vtrFavList .vm-star{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:transparent;border:1px solid transparent;color:rgba(254,252,232,.45);font-size:19px;line-height:1;cursor:pointer}
 #vtrHistList .vm-star:hover,#vtrFavList .vm-star:hover{color:#ffd75e}
 #vtrHistList .vm-star[aria-pressed="true"],#vtrFavList .vm-star[aria-pressed="true"]{color:#ffd75e;text-shadow:0 0 10px rgba(255,215,94,.65)}
 /* Delete from History (Roman Dec 30 11:58 PM): small x, only on songs
    under 3 plays. Quiet until hover so it never reads as a main control. */
-/* Tiny obscure delete x (Roman Dec 31 12:06 AM): barely visible, no
-   border, absolute in the row top-right corner so star/play alignment
-   never moves. Panel-scoped selector beats the generic panel button
-   style that made it a big oval pill. 22px hit area, 9px glyph. */
-#vtrHistList li{position:relative}
-#vtrMusicPanel #vtrHistList .vm-del{position:absolute;top:1px;right:2px;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(254,252,232,.30);font-size:9px;font-weight:400;line-height:1;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;z-index:2}
-#vtrMusicPanel #vtrHistList .vm-del:hover,#vtrMusicPanel #vtrHistList .vm-del:focus-visible{color:#ff8a7a;background:none;border:0;box-shadow:none;filter:none}
+.vm-del{flex:none;width:26px;height:26px;padding:0;border-radius:50%;background:transparent;border:1px solid transparent;color:rgba(254,252,232,.38);font-size:13px;line-height:1;cursor:pointer;touch-action:manipulation}
+.vm-del:hover,.vm-del:focus-visible{color:#ff8a7a;border-color:rgba(255,138,122,.55)}
 .vm-plays{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.30);font-size:10.5px;font-weight:850;color:var(--th-accent,#ffd75e)}
 </style>
 
@@ -10413,10 +10405,10 @@ function paintSortBtn(){var b=$("vtrHistSort");if(!b)return;
 function canDeleteHist(e){return !!(starKey(e)&&(e.playCount||0)<3);}
 function deleteHist(e,btn){
   var k=starKey(e);if(!k||!canDeleteHist(e))return;
-  var plays=e.playCount||0;
   var isCurrent=!!(currentSong&&((e.youtubeId&&currentSong.id===e.youtubeId)||currentSong.id===k));
-  var msg='Delete "'+e.title+'" from History? It has '+plays+(plays===1?' play':' plays')+'.'+(isStarred(e)?' Its star goes too.':'')+(isCurrent&&musicPlaying()?' It is playing now, so the music will fade into the next song.':'');
-  if(!window.confirm(msg))return;
+  /* No confirmation (Roman Dec 31 12:07 AM): pressing x deletes at
+     once and, if the song is playing, the fade into the next song
+     starts on the press itself. */
   var oldHist=histRows,oldFav=favRows,wasStar=starSet.has(k);
   histRows=histRows.filter(function(x){return starKey(x)!==k;});
   favRows=favRows.filter(function(x){return starKey(x)!==k;});
@@ -10468,11 +10460,20 @@ function paintHistLists(){
   var h=$("vtrHistList"),f=$("vtrFavList")||document.createElement("ul");
   paintSortBtn();h.innerHTML=histRows.length?sortedHist(histRows).map(function(e){return histRow(e,false,true);}).join(""):'<li class="vm-empty">No history yet.</li>';
   f.innerHTML=favRows.length?sortedHist(favRows).map(function(e){return histRow(e,false,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
-  h.querySelectorAll("[data-hist-del]").forEach(function(b){b.onclick=function(ev){
-    ev.stopPropagation();
-    var e=histRows.find(function(x){return starKey(x)===b.dataset.histDel;});
-    if(e)deleteHist(e,b);
-  };});
+  h.querySelectorAll("[data-hist-del]").forEach(function(b){
+    var fired=false;
+    b.onpointerdown=function(ev){
+      ev.stopPropagation();ev.preventDefault();fired=true;
+      var e=histRows.find(function(x){return starKey(x)===b.dataset.histDel;});
+      if(e)deleteHist(e,b);
+    };
+    b.onclick=function(ev){
+      ev.stopPropagation();
+      if(fired){fired=false;return;}
+      var e=histRows.find(function(x){return starKey(x)===b.dataset.histDel;});
+      if(e)deleteHist(e,b);
+    };
+  });
   [h,f].forEach(function(ul){ul.querySelectorAll("[data-star]").forEach(function(b){b.onclick=function(){
     var e=histRows.concat(favRows).find(function(x){return starKey(x)===b.dataset.star;});
     if(e)toggleStar(e,b);
@@ -15818,7 +15819,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1426478;
+ var BOARD_BYTES=1425829;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
