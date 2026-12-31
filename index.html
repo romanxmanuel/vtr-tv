@@ -10406,13 +10406,44 @@ function canDeleteHist(e){return !!(starKey(e)&&(e.playCount||0)<3);}
 function deleteHist(e,btn){
   var k=starKey(e);if(!k||!canDeleteHist(e))return;
   var plays=e.playCount||0;
-  var msg='Delete "'+e.title+'" from History? It has '+plays+(plays===1?' play':' plays')+'.'+(isStarred(e)?' Its star goes too.':'');
+  var isCurrent=!!(currentSong&&((e.youtubeId&&currentSong.id===e.youtubeId)||currentSong.id===k));
+  var msg='Delete "'+e.title+'" from History? It has '+plays+(plays===1?' play':' plays')+'.'+(isStarred(e)?' Its star goes too.':'')+(isCurrent&&musicPlaying()?' It is playing now, so the music will fade into the next song.':'');
   if(!window.confirm(msg))return;
   var oldHist=histRows,oldFav=favRows,wasStar=starSet.has(k);
   histRows=histRows.filter(function(x){return starKey(x)!==k;});
   favRows=favRows.filter(function(x){return starKey(x)!==k;});
   starSet.delete(k);saveStars();paintHistLists();
   setStatus("Deleted from History · "+e.title);
+  /* Fade into the next song (Roman Dec 30 11:59 PM). Only when the
+     deleted song is the one playing; deleting any other row never
+     interrupts the music. The deleted song leaves the local library,
+     shuffle bag and waiting queue first so advance() cannot pick it
+     again as the "next" song. */
+  if(isCurrent){
+    var goneId=currentSong.id;
+    deadIds.add(goneId);
+    library=library.filter(function(x){return x.youtubeId!==goneId&&starKey(x)!==k;});
+    shuffleBag=shuffleBag.filter(function(id){return id!==goneId;});saveShuffleBag();
+    fresh=fresh.filter(function(r){return r.id!==goneId;});
+    if(musicPlaying()){
+      var it=currentSong;
+      notifyPlayed(it,"skipped");
+      var hasNext=freshWaiting().length>0||(shuffleOn&&library.some(function(x){return x&&validVideoId(x.youtubeId)&&!x.unplayable&&!deadIds.has(x.youtubeId);}));
+      if(hasNext&&!state.musicMuted){
+        /* startStream defers behind deferForFade: 600ms out, 1.2s in. */
+        advance();
+      }else{
+        /* No next song (queue empty, shuffle off/empty) or muted:
+           fade out, then stop clean. advance() would cut instantly. */
+        fadeInMs=0;rampFade(0,600,function(){clearAudio();currentSong=null;mode="none";intendedPlaying=false;fadeGain=1;applyMusicLevel();paintMusic();setStatus("Deleted from History · "+e.title);});
+      }
+    }else{
+      /* Current but paused: nothing audible to fade. Clear it so the
+         next Play starts a fresh song instead of the deleted one. */
+      clearAudio();currentSong=null;mode="none";intendedPlaying=false;paintMusic();
+      setStatus("Deleted from History · "+e.title);
+    }
+  }
   apiPost("/history/delete",{device:djDevice(),key:k}).then(function(){pollMusic();}).catch(function(){
     histRows=oldHist;favRows=oldFav;if(wasStar)starSet.add(k);saveStars();paintHistLists();
     setStatus("Could not delete. It may have reached 3 plays.");
@@ -15779,7 +15810,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1423822;
+ var BOARD_BYTES=1425669;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
