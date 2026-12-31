@@ -6296,7 +6296,7 @@ function monthRailHTML(withId,full){
    team field already carries the Supreme / Royal Point split, so
    team AP + deals sum exactly to the month total. Unassigned is
    not a ranked team: one muted line, still counted in the sum. */
-function teamMonthHTML(monthName){
+function teamMonthRows(){
   var by={},un={alp:0,deals:0,agents:0};
   MONTHRANKED.forEach(function(e){
     if(isUnassignedTeam(e.team)){un.alp+=num(e.alp);un.deals+=num(e.deals);un.agents++;return;}
@@ -6306,17 +6306,30 @@ function teamMonthHTML(monthName){
     if(!t.mvp||num(e.alp)>t.mvpAlp){t.mvp=e.name;t.mvpAlp=num(e.alp);}});
   var teams=Object.keys(by).map(function(k){var t=by[k];t.alp=Math.round(t.alp*100)/100;return t;})
     .sort(function(a,b){return b.alp-a.alp||b.deals-a.deals;});
+  return {teams:teams,un:un};
+}
+/* Monthly team logo tap (Roman, Dec 30, 2026): same ring
+   celebration as the daily team tap, month numbers. */
+function teamMonthCard(t){
+  var mo=BOARD_META.month||{};
+  var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
+  return teamCard({name:t.name,alp:t.alp,deals:t.deals,agents:t.agents,
+    mvp:t.mvp,mvpAlp:t.mvpAlp,title:"Team month",
+    context:(monthName?monthName+" month to date":"Month to date")+" · VTR Winter Park"});
+}
+function teamMonthHTML(monthName){
+  var agg=teamMonthRows(),teams=agg.teams,un=agg.un;
   if(!teams.length)return "";
   var max=Math.max(1,teams[0].alp);
   return '<section class="team-month" aria-label="Team totals for '+(monthName?esc(monthName):"the month")+'">'+
    '<div class="tm-head"><h3>Team Month</h3><span>'+(monthName?esc(monthName)+" month to date":"Month to date")+'</span></div>'+
    '<div class="tm-grid">'+teams.map(function(t,i){
-     return '<div class="tm-lane" style="--tc:'+t.color+'">'+
+     return '<button type="button" class="tm-lane" style="--tc:'+t.color+'" data-team-month="'+esc(t.name)+'" aria-label="Celebrate '+esc(t.name)+' team month, '+money(t.alp)+', '+dl(t.deals)+'">'+
       '<span class="tm-rank">'+(i+1)+'</span><span class="tm-crest">'+crest(t.name)+'</span>'+
       '<span class="tm-main"><span class="tm-name">'+esc(t.name)+'</span>'+
       '<span class="tm-meta">'+dl(t.deals)+' · '+t.agents+' agents'+(t.mvp?' · MVP '+esc(t.mvp)+' '+money(t.mvpAlp):"")+'</span>'+
       '<span class="tm-bar"><i style="width:'+Math.max(2.5,t.alp/max*100)+'%"></i></span></span>'+
-      '<span class="tm-ap">'+money(t.alp)+'</span></div>';}).join("")+'</div>'+
+      '<span class="tm-ap">'+money(t.alp)+'</span></button>';}).join("")+'</div>'+
    (un.deals?'<p class="tm-un">Unassigned: '+money(un.alp)+' · '+dl(un.deals)+' · '+un.agents+' agents</p>':"")+
    '</section>';
 }
@@ -7835,11 +7848,11 @@ function totalsCard(name,alp,deals,team,period,fnb){
     quotes:quotes,agentCard:true,fnb:fnb===true};
 }
 function teamCard(t){
-  return {title:"Team total",
+  return {title:t.title||"Team total",
     tagline:celebrationQuip("team",[t.name,t.alp,t.deals].join("|")),
     name:t.name,team:t.name,isTeam:true,plus:false,alp:t.alp,
     meta:[dl(t.deals),t.agents>0?t.agents+" on the board":""].filter(Boolean).join(" · "),
-    context:dailyLabel()+" · VTR Winter Park",
+    context:t.context||(dailyLabel()+" · VTR Winter Park"),
     details:t.mvp?['<span class="cdim">Led by</span> '+esc(t.mvp)+(t.mvpAlp>0?' <span class="cdim">·</span> '+money(t.mvpAlp):"")]:[]};
 }
 /* Team notes are shown as written (Roman, Dec 25, 2026): any wording, jokes, emoji, line breaks
@@ -8744,12 +8757,17 @@ function fireTeamTap(name){
   var t=TEAMS.filter(function(x){return x.name===name;})[0];
   if(t)celebrate(teamCard(t),"replay");
 }
+function fireTeamMonthTap(name){
+  var t=teamMonthRows().teams.filter(function(x){return x.name===name;})[0];
+  if(t)celebrate(teamMonthCard(t),"replay");
+}
 /* The hub's hands for celebrations fired elsewhere. close() ends
    whatever celebration is up: Roman's every-tappable rule (Dec 18,
    2026, later) superseded the earlier manual-cards-only dismissal. */
 window.__vtrAgentTap={
   fireAgent:fireAgentTap,
   fireTeam:fireTeamTap,
+  fireTeamMonth:fireTeamMonthTap,
   /* A dismissal tapped on another screen lands here: whatever
      celebration is up on this screen ends too (Roman, Dec 18,
      2026: every tappable fires on every screen). Nothing showing,
@@ -8793,6 +8811,14 @@ function bindCelebrations(root){
       if(window.__vtrControlPublish)window.__vtrControlPublish(
         {card:{kind:"agent",name:b.dataset.celebrate,period:b.dataset.period,at:Date.now()}},
         {kind:"agent-tap",name:b.dataset.celebrate,period:b.dataset.period});
+    });
+  });
+  (root||document).querySelectorAll("[data-team-month]").forEach(function(b){
+    b.addEventListener("click",function(){
+      fireTeamMonthTap(b.dataset.teamMonth);
+      if(window.__vtrControlPublish)window.__vtrControlPublish(
+        {card:{kind:"team-month",name:b.dataset.teamMonth,at:Date.now()}},
+        {kind:"team-month-tap",name:b.dataset.teamMonth});
     });
   });
   (root||document).querySelectorAll("[data-team-celebrate]").forEach(function(b){
@@ -11817,6 +11843,7 @@ function fireCard(kind,name,period){
   lastCardKey=k;
   if(!window.__vtrAgentTap)return;
   if(kind==="team")window.__vtrAgentTap.fireTeam(name);
+  else if(kind==="team-month")window.__vtrAgentTap.fireTeamMonth(name);
   else window.__vtrAgentTap.fireAgent(name,period||"today");
 }
 function applyCardState(c){
@@ -11994,6 +12021,8 @@ function handle(d){
       fireCard("agent",e.name,e.period);
     else if(e.kind==="team-tap"&&e.name)
       fireCard("team",e.name);
+    else if(e.kind==="team-month-tap"&&e.name)
+      fireCard("team-month",e.name);
     else if(e.kind==="celebrate-close"){
       lastCardKey="";
       if(window.__vtrAgentTap)window.__vtrAgentTap.close();
@@ -15591,7 +15620,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1403495;
+ var BOARD_BYTES=1405368;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -15829,6 +15858,10 @@ html[data-layout=stage] :is(.wrap>.motto,.wrap>header,.merged-race,.merged-race>
 .tm-head h3{margin:0;font-family:var(--th-font);font-size:calc(var(--u)*24);color:var(--th-accent);letter-spacing:.02em}
 .tm-head span{font-size:calc(var(--u)*14);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--th-muted)}
 .tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*6) calc(var(--u)*14)}
+button.tm-lane{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.tm-lane .tm-crest img{pointer-events:none;transition:transform .18s ease}
+button.tm-lane:hover .tm-crest img,button.tm-lane:active .tm-crest img{transform:scale(1.12)}
+button.tm-lane:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
 .tm-lane{position:relative;display:grid;grid-template-columns:calc(var(--u)*24) calc(var(--u)*40) minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*8);padding:calc(var(--u)*5) calc(var(--u)*12);border-radius:calc(var(--u)*12);overflow:hidden;
  background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 42%,rgba(8,12,22,.22) 82%,rgba(255,255,255,.07));
  backdrop-filter:blur(8px) saturate(1.65) brightness(1.05);-webkit-backdrop-filter:blur(8px) saturate(1.65) brightness(1.05);
