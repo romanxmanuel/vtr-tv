@@ -14992,7 +14992,7 @@ function apply(){
   if(t===selected){sync();return;}selected=t;var g=++generation;
   posterReady=false;failed=false;release();mode("");layer.style.backgroundImage="";v.removeAttribute("poster");
   if(!themes[t])return;
-  var src="assets/theme-bg/"+t+".jpg?v=hq1",image=new Image();expected="assets/theme-bg/"+t+".mp4?v=hq1";
+  var src="assets/theme-bg/"+t+".jpg?v=fw2",image=new Image();expected="assets/theme-bg/"+t+".mp4?v=fw2";
   image.onload=function(){if(g!==generation)return;posterReady=true;layer.style.backgroundImage='url("'+src+'")';v.poster=src;mode("poster");sync();};
   image.onerror=function(){if(g!==generation)return;posterReady=false;release();mode("");};
   image.src=src;
@@ -16008,7 +16008,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1470924;
+ var BOARD_BYTES=1470937;/*fireworks*/
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
