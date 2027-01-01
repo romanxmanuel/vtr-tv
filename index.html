@@ -10506,11 +10506,11 @@ function paintMusicMute(){if(musicMuteBtn){musicMuteBtn.textContent=state.musicM
 function djAdNow(){/* Ad only on evidence: player reports a different video id
    (real ad), or the first 2.5s grace while the stream confirms. An
    unconfirmed buffering song is NOT an ad forever (Roman Jan 1 stuck
-   Skipping ads, music never played). */
+   Loading Songs..., music never played). */
   return !!(mode==="stream"&&currentSong&&!currentSong.confirmed&&(currentSong.adMismatch||Date.now()-(currentSong.bornAt||0)<2500));}
 function paintPlayBtn(){var b=$("vtrPlayPause");if(!b)return;adPlaying=djAdNow();
  var label,cls;
- if(adPlaying){label="⏭ Skipping ads";cls="is-ad";}
+ if(adPlaying){label="Loading Songs...";cls="is-ad";}
  else if(currentSong){label=(state.musicMuted?"🔇 ":"⏯ ")+"Toggle Play/Pause";cls=state.musicMuted?"is-muted":"is-playing";}
  else{label="♪ Ready";cls="is-ready";}
  b.textContent=label;b.className=cls;b.setAttribute("aria-pressed",String(!!state.musicMuted));b.dataset.djState=cls.replace("is-","");}
@@ -10757,12 +10757,12 @@ function startStream(req,manual){
   });}
   return true;
 }
-/* Ad watch (Roman Jan 1, fixed 4:42 PM stuck Skipping ads):
+/* Ad watch (Roman Jan 1, fixed 4:42 PM stuck Loading Songs...):
    Root cause of the stuck state: every unconfirmed stream was treated
    as an ad and seeked to duration-0.2 every 900ms. For a buffering
    song that seeks the SONG to its own end before it can confirm, so
    it ended, advanced, and the next song did the same. Music never
-   played and the button never left Skipping ads.
+   played and the button never left Loading Songs....
    Now: seek/rate/mute ONLY on a real ad (player reports a different
    video id). No mismatch = song: brief 2.5s mute grace, then audible
    even while buffering, confirm on playing. Unconfirmed timeouts
@@ -16065,7 +16065,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1535946;/*fireworks*/
+ var BOARD_BYTES=1535958;/*fireworks*/
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
