@@ -16022,7 +16022,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1478215;/*fireworks*/
+ var BOARD_BYTES=1485098;/*fireworks*/
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -16796,3 +16796,48 @@ html[data-layout=phone]:not([data-wide]) .month-rail .ap-pcard.r1 .ap-photo{widt
 html[data-layout=phone] .month-rail .ap-pcard .ap-photo>img:not([data-logo]){object-fit:cover;object-position:50% 16%;opacity:1;filter:none}
 </style>
 
+
+<style id="jeanne-yesterday-2027">
+/* Jeanne New Year 2027 aesthetic, Roman Jan 1 2027: deep royal blue,
+   gold fireworks/balloons/confetti/sparklers, gold serif, VTR shield.
+   Yesterday tab theme only. No layout, size, position, data, QR or
+   text changes: colors, backgrounds, borders, shadows, animation. */
+html[data-screen=yesterday] body{background:radial-gradient(1100px 520px at 50% -10%,rgba(0,71,199,.55),transparent 62%),radial-gradient(700px 420px at 6% 100%,rgba(245,197,66,.16),transparent 60%),radial-gradient(700px 420px at 96% 96%,rgba(0,140,255,.28),transparent 60%),linear-gradient(180deg,#00164d,#00061f 58%,#00124a)}
+html[data-screen=yesterday] .j-poster{border-color:rgba(245,197,66,.88);
+ background:radial-gradient(980px 460px at 50% -10%,rgba(0,92,255,.95),transparent 62%),radial-gradient(820px 540px at 6% 98%,rgba(0,64,190,.72),transparent 62%),radial-gradient(820px 540px at 96% 92%,rgba(0,150,255,.52),transparent 62%),radial-gradient(560px 300px at 88% 4%,rgba(245,197,66,.34),transparent 64%),radial-gradient(560px 300px at 10% 2%,rgba(245,197,66,.28),transparent 64%),linear-gradient(180deg,#002a7d,#000a2e 56%,#001d66);
+ box-shadow:inset 0 0 0 2px rgba(255,225,150,.28),inset 0 0 110px rgba(0,80,220,.62),inset 0 -46px 70px rgba(245,197,66,.16),0 24px 70px rgba(0,0,0,.62),0 0 42px rgba(0,92,255,.34)}
+html[data-screen=yesterday] .j-poster:before{z-index:0;opacity:.95;
+ background:radial-gradient(circle at 12% 16%,#fff3c4 0 2px,rgba(245,197,66,.55) 3px,transparent 9px),radial-gradient(circle at 86% 12%,#ffe58a 0 2px,rgba(245,197,66,.5) 3px,transparent 10px),radial-gradient(circle at 70% 84%,#fff3c4 0 2px,transparent 8px),radial-gradient(circle at 24% 78%,#9fd2ff 0 2px,transparent 8px),radial-gradient(circle at 48% 10%,#fff 0 1.5px,transparent 6px),radial-gradient(circle at 94% 62%,#ffe58a 0 2px,transparent 9px),radial-gradient(circle at 4% 58%,#9fd2ff 0 2px,transparent 9px),linear-gradient(180deg,transparent 11.6%,rgba(245,197,66,.42) 12%,transparent 12.6%),linear-gradient(180deg,transparent 88.4%,rgba(245,197,66,.5) 88.8%,transparent 89.4%),radial-gradient(ellipse 46% 12% at 50% 104%,rgba(255,205,70,.55),transparent 68%);
+ background-size:340px 260px,420px 300px,380px 280px,360px 300px,300px 240px,400px 320px,360px 300px,100% 100%,100% 100%,100% 100%;
+ animation:jeanneSparkle 7s ease-in-out infinite alternate}
+html[data-screen=yesterday] .j-poster:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;
+ background:radial-gradient(ellipse 74px 96px at 2.5% 13%,rgba(255,225,150,.95) 0 18%,rgba(245,197,66,.88) 42%,rgba(146,96,8,.72) 72%,transparent 73%),radial-gradient(ellipse 58px 76px at 6.5% 22%,rgba(255,243,196,.9) 0 16%,rgba(232,201,122,.72) 48%,rgba(120,78,10,.55) 72%,transparent 73%),radial-gradient(ellipse 74px 96px at 97.5% 13%,rgba(255,225,150,.95) 0 18%,rgba(245,197,66,.88) 42%,rgba(146,96,8,.72) 72%,transparent 73%),radial-gradient(ellipse 58px 76px at 93.5% 22%,rgba(255,243,196,.9) 0 16%,rgba(232,201,122,.72) 48%,rgba(120,78,10,.55) 72%,transparent 73%),radial-gradient(circle at 18% 7%,transparent 0 34px,rgba(255,213,90,.5) 35px,transparent 38px),radial-gradient(circle at 82% 6%,transparent 0 40px,rgba(120,200,255,.55) 41px,transparent 44px),radial-gradient(circle at 64% 14%,transparent 0 26px,rgba(255,213,90,.45) 27px,transparent 30px);
+ animation:jeanneFloat 6s ease-in-out infinite alternate}
+@keyframes jeanneSparkle{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0;opacity:.72}to{background-position:46px -34px,-52px -28px,38px 30px,-34px 26px,28px -20px,-42px 24px,36px -26px,0 0,0 0,0 0;opacity:1}}
+@keyframes jeanneFloat{from{transform:translateY(6px);opacity:.62}to{transform:translateY(-8px);opacity:.92}}
+@media(prefers-reduced-motion:reduce){html[data-screen=yesterday] .j-poster:before,html[data-screen=yesterday] .j-poster:after{animation:none}}
+html[data-screen=yesterday] .j-poster>*{z-index:1}
+html[data-screen=yesterday] .j-chrome{background:linear-gradient(180deg,#fffbe8 4%,#ffe58a 30%,#c9930a 52%,#fff0b3 68%,#a87408 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 0 16px rgba(245,197,66,.5))}
+html[data-screen=yesterday] .j-logo img{border-color:rgba(245,197,66,.95);box-shadow:0 0 28px rgba(245,197,66,.62),0 0 44px rgba(0,120,255,.55);background:#00164d}
+html[data-screen=yesterday] .j-banner{background:linear-gradient(180deg,#ffe58a,#e8b93e 55%,#b8860b);border-color:rgba(255,240,179,.95);color:#00164d;box-shadow:0 0 22px rgba(245,197,66,.55),inset 0 1px 0 rgba(255,255,255,.75)}
+html[data-screen=yesterday] .j-daily{color:#ffe9a8;text-shadow:0 0 14px rgba(245,197,66,.55)}
+html[data-screen=yesterday] .j-laurel{color:#f5c542;text-shadow:0 0 20px rgba(245,197,66,.85)}
+html[data-screen=yesterday] .j-stat{background:linear-gradient(180deg,rgba(0,42,125,.94),rgba(0,8,42,.96));border-color:rgba(245,197,66,.82);box-shadow:0 6px 24px rgba(0,80,220,.48),inset 0 1px 0 rgba(255,225,150,.42)}
+html[data-screen=yesterday] .j-stat .l{color:#ffe9a8}
+html[data-screen=yesterday] .j-ribbon,html[data-screen=yesterday] .j-tab{background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#c9930a);color:#00164d;box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 20px rgba(245,197,66,.45)}
+html[data-screen=yesterday] .j-pol{color:#ffe9a8}
+html[data-screen=yesterday] .j-caption{background:linear-gradient(180deg,rgba(0,34,105,.88),rgba(0,6,36,.92));border-color:rgba(245,197,66,.58);box-shadow:inset 0 0 38px rgba(0,80,220,.5),inset 0 -18px 34px rgba(245,197,66,.12)}
+html[data-screen=yesterday] .j-caption p{color:#f4f8ff}
+html[data-screen=yesterday] .j-caption .j-hi{color:#ffe58a}
+html[data-screen=yesterday] .j-caption .j-close{color:#ffe9a8}
+html[data-screen=yesterday] .j-table{background:linear-gradient(180deg,rgba(0,30,96,.95),rgba(0,5,32,.97));border-color:rgba(245,197,66,.78);box-shadow:inset 0 0 48px rgba(0,80,220,.52),0 10px 30px rgba(0,0,0,.5)}
+html[data-screen=yesterday] .j-table th{color:#f5c542}
+html[data-screen=yesterday] .j-table td{color:#f4f8ff}
+html[data-screen=yesterday] .j-table td.rk{color:#ffe58a}
+html[data-screen=yesterday] .j-table td.amt{color:#ffe58a}
+html[data-screen=yesterday] .j-foot .dot2{color:#f5c542;-webkit-text-fill-color:#f5c542}
+html[data-screen=yesterday] .j-empty p{color:#ffe9a8}
+html[data-screen=yesterday] header>.qrtile.qrtile.qrtile{background:linear-gradient(160deg,rgba(0,42,125,.96),rgba(0,8,42,.97))!important;border-color:rgba(245,197,66,.82)!important;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 20px rgba(0,92,255,.35)!important}
+html[data-screen=yesterday] header>.qrtile.qrtile.qrtile .qr-title{color:#ffe9a8!important}
+html[data-screen=yesterday] #vYday{background:linear-gradient(180deg,#ffe58a,#e8b93e 58%,#b8860b)!important;color:#00164d!important;border-color:rgba(255,240,179,.95)!important}
+</style>
