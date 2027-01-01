@@ -8356,8 +8356,8 @@ var CELEB_MS={1:14000,2:15000,3:16000,4:17000};
 var CELEB_FNB_EXTRA_MS=3000;
 var CELEB_MAX=4,CELEB_TIME_SCALE=1;
 var celebState=null,celebQueue=[],seenSaleKeys={},coldGate=null,manualGateToken=0;
-function celebrationSound(kind,count,fnb){
-  if(window.VTR_AUDIO)VTR_AUDIO.onCelebration(kind,count||1,fnb===true);
+function celebrationSound(kind,count,fnb,sales){
+  if(window.VTR_AUDIO)VTR_AUDIO.onCelebration(kind,count||1,fnb===true,sales);
 }
 /* Daily milestones (Roman, Dec 16, 2026, 10:05 PM). Clean brushed
    gold takeovers at office day AP thresholds, WhatsApp deal posts
@@ -8730,7 +8730,7 @@ function startSaleBatch(sales){
   celebState={kind:"sale",sales:sales.slice(),startedAt:Date.now()};
   renderCelebration();
   scheduleCelebration(sales.length,sales.some(function(x){return x.fnb===true;}));
-  celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}));
+  celebrationSound("sale",sales.length,sales.some(function(x){return x.fnb===true;}),sales);
 }
 function finishCelebration(){
   clearTimeout(window.__vtrCelebrateTimer);
@@ -8777,7 +8777,7 @@ function ingestSaleCelebrations(sales){
     celebState.sales=celebState.sales.concat(joining);
     renderCelebration();
     scheduleCelebration(celebState.sales.length,celebState.sales.some(function(x){return x.fnb===true;}));
-    celebrationSound("sale",joining.length,joining.some(function(x){return x.fnb===true;}));
+    celebrationSound("sale",joining.length,joining.some(function(x){return x.fnb===true;}),joining);
   }
   /* full screen already: the extras wait, timer and sound stay calm */
 }
@@ -10253,7 +10253,7 @@ function decodeChaChing(){
     if(chaWaiting&&Date.now()-chaWaiting<1000&&soundTurn==="cha")playSaleSound(1,false);chaWaiting=0;},function(){chaState="failed";});
 }
 function gongReady(b){gongBuffer=b;gongColdMissed=false;var w=gongWaiters;gongWaiters=[];w.forEach(function(cb){cb(true);});var p=gongPending;gongPending=null;
-  if(p&&Date.now()-p.at<2500&&p.gen===gongGen&&soundTurn==="gong"&&soundIsOn())strikeGongs(p.n);}
+  if(p&&Date.now()-p.at<2500&&p.gen===gongGen&&soundTurn==="gong"&&soundIsOn())strikeGongs(p.n,p.sales);}
 (function preloadGong(){
   fetch("gong.mp3").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
     .then(decodeFile).then(gongReady).catch(function(){});
@@ -10284,12 +10284,34 @@ function takeTurn(kind){
   if(kind==="gong")chaWaiting=0;
   silenceVoices(kind);
 }
-function strikeGongs(n){
+/* Exactly one gong per new deal (Roman, Jan 1, 2027): every open
+   board tab used to strike its own gong for the same deal, and a
+   re-fired poll could strike again. First tab to actually sound
+   claims the deal in shared storage; other tabs and re-fires skip.
+   Same agent + AP inside 90 seconds is the same deal re-firing. */
+var gongClaimsMem={};
+function claimGongs(sales){
+  var now=Date.now(),store={};
+  try{store=JSON.parse(localStorage.getItem("vtr-gong-claim-v1")||"{}")||{};}catch(e){store=gongClaimsMem;}
+  Object.keys(store).forEach(function(k){if(now-store[k]>600000)delete store[k];});
+  var n=0;
+  (sales||[]).forEach(function(x){
+    if(!x)return;
+    var exact=String(x.ts||x.tsMs||"")+"|"+(x.name||"")+"|"+(x.alp==null?"":x.alp);
+    var na="na|"+(x.name||"")+"|"+(x.alp==null?"":x.alp);
+    if(store[exact]||(store[na]&&now-store[na]<90000))return;
+    store[exact]=now;store[na]=now;n++;
+  });
+  gongClaimsMem=store;
+  try{localStorage.setItem("vtr-gong-claim-v1",JSON.stringify(store));}catch(e){}
+  return n;
+}
+function strikeGongs(n,sales){
   takeTurn("gong");
   if(!soundIsOn())return;
   if(!gongBuffer&&!gongColdMissed){
-    if(gongPending){gongPending.n+=n;gongPending.gen=gongGen;}
-    else gongPending={n:n,at:Date.now(),gen:gongGen};
+    if(gongPending){gongPending.n+=n;gongPending.sales=(gongPending.sales||[]).concat(sales||[]);gongPending.gen=gongGen;}
+    else gongPending={n:n,sales:sales||null,at:Date.now(),gen:gongGen};
   }
   if(!ctx){
     /* A TV nobody has touched: sounds if autoplay is allowed, otherwise put things back for the first tap. */
@@ -10297,7 +10319,7 @@ function strikeGongs(n){
     /* context stays: sound always on */
   }
   if(!gongBuffer)return;
-  whenRunning(function(){if(soundTurn!=="gong")return;for(var i=0;i<n;i++){
+  whenRunning(function(){if(soundTurn!=="gong")return;var strikes=sales?claimGongs(sales):n;for(var i=0;i<strikes;i++){
     var at=Math.max(ctx.currentTime+0.02,gongNext);gongNext=at+GONG_GAP;
     playVoice(gongBuffer,GONG_GAIN,at,"gong");
   }});
@@ -10846,7 +10868,7 @@ paintMusic();paintSound();paintMusicMute();paintVolPct();paintMusicMin();paintPr
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
 mergeLegacy().then(pollMusic);setInterval(pollMusic,2000);
 window.VTR_AUDIO={
-  onCelebration:function(kind,count,fnb){if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}if(kind!=="milestone"&&kind!=="total")return;if(playSaleSound(Math.max(1,Math.min(4,Math.round(count)||1)),false))duckMusic(3200);},
+  onCelebration:function(kind,count,fnb,sales){if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1),sales);return;}if(kind!=="milestone"&&kind!=="total")return;if(playSaleSound(Math.max(1,Math.min(4,Math.round(count)||1)),false))duckMusic(3200);},
   whenGongReady:function(cb){if(gongBuffer){cb(true);return;}var done=false;gongWaiters.push(function(r){if(!done){done=true;cb(r);}});setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);},
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
@@ -16011,7 +16033,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1471615;
+ var BOARD_BYTES=1472828;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
