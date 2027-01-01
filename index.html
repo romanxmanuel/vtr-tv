@@ -296,7 +296,20 @@ THEMES["2027"]=Object.assign({},THEMES.newyear,{
  bubble:["One Team, One Vision.","Visions to Reality."],emblem:"2027",emblemText:"VTR",
  tickerText:"#f7f2e6",tickerAccent:"#f0ce88"
 });
-var ORDER=["2027","goldblack","olympus","aurora","emerald","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street","dojo"];
+
+/* Grigoletto themes, Roman Jan 1 2027: EMBER/KLEOS/SABLE/Scarabyte/Romano Reserve.
+   Design only, data/photos/DJ/sound untouched. EMBER fresh-visitor default. */
+function grig(label,swatch,mast,emblem,emblemText,accent,ticker){
+ return Object.assign({},THEMES.goldblack,{label:label,swatch:swatch,title:label+" · VTR Financial Group",
+  mast:mast,gazette:mast.replace(/^[^A-Za-z]+/,""),race:"Team Race · Today",raceScreen:"Team Race · Today",
+  gate:"AT THE GATE",marker:emblem,seatIcon:emblem,emptyIcon:emblem,yesterdayIcon:emblem,monthIcon:emblem,recentIcon:emblem,
+  celebrateKick:"VTR Winter Park · "+label,emblem:emblem,emblemText:emblemText,tickerText:"#f7ecdc",tickerAccent:ticker});}
+THEMES.ember=grig("EMBER","linear-gradient(135deg,#090503 45%,#ff7a2f 78%,#e0aa4e)","🔥 THE EMBER LEDGER","🔥","EMBER","#ff7a2f","#ff9a4d");
+THEMES.kleos=grig("KLEOS","linear-gradient(135deg,#0a0a0c 50%,#c8a96a 82%,#e8e8ec)","🏛️ THE KLEOS GAZETTE","🏛️","KLEOS","#c8a96a","#e3cf9f");
+THEMES.sable=grig("SABLE","linear-gradient(135deg,#12100e 50%,#d8c3a5 85%)","◆ THE SABLE LEDGER","◆","SABLE","#d8c3a5","#d8c3a5");
+THEMES.scarabyte=grig("Scarabyte","linear-gradient(135deg,#050807 50%,#19d7a0 82%,#c8a96a)","◈ THE SCARABYTE WIRE","◈","SCARABYTE","#19d7a0","#5eead4");
+THEMES.romano=grig("Romano Reserve","linear-gradient(135deg,#0c1210 45%,#2dd4bf 75%,#e0aa4e)","♛ ROMANO RESERVE","♛","ROMANO","#2dd4bf","#e0aa4e");
+var ORDER=["ember","kleos","sable","scarabyte","romano","2027","goldblack","olympus","aurora","emerald","thanksgiving","blacktie","aptv","luxe","minimal","sleek","empire","marble","carbon","christmas","halloween","newyear","vtr","tron","street","dojo"];
 /* Roman, Dec 15, 2026: Thanksgiving is the default. The storage key moved
    from v1 to v2 on purpose, a one time migration: the first load after
    this update lands on Thanksgiving even where v1 had Christmas saved,
@@ -306,7 +319,7 @@ var ORDER=["2027","goldblack","olympus","aurora","emerald","thanksgiving","black
    purpose, so a theme anyone already picked still wins; only a fresh
    visitor with nothing saved lands on New Year's. */
 window.__vtrScreen=window.screen;
-var STORE="vtr-board-theme-v2",current="newyear";
+var STORE="vtr-board-theme-v2",current="ember";
 try{
   var q=new URLSearchParams(location.search).get("theme");
   var saved=localStorage.getItem(STORE);
@@ -1454,6 +1467,88 @@ html[data-theme=street]{--gold:#d9b400;--goldb:#ffd21f;--cream:#fff6e8;--sage:#c
  --th-mast:linear-gradient(120deg,#c2185b,#ff2e88);--th-ticker:linear-gradient(180deg,rgba(29,29,29,.90),rgba(16,16,16,.93));
  --th-celebrate:radial-gradient(980px 560px at 50% 0%,rgba(255,46,136,.4),transparent 60%),radial-gradient(700px 460px at 88% 90%,rgba(0,200,255,.26),transparent 62%),linear-gradient(180deg,#202020,#101010);
  --th-panel-bg:linear-gradient(165deg,rgba(43,43,43,.96),rgba(20,20,20,.96) 62%,rgba(42,16,32,.97));--th-glow:rgba(255,46,136,.4)}
+
+/* Grigoletto EMBER family palettes Jan 1 2027 */
+html[data-theme=ember]{--gold:#c47a24;--goldb:#ff9a4d;--cream:#f7ecdc;--sage:#cdb894;--border:color-mix(in srgb,#ff7a2f 45%,transparent);--marble:rgba(20,14,8,.62);--marble2:rgba(14,9,5,.68);--ink:#f7ecdc;--inksoft:#cdb894;--shadow:0 18px 50px rgba(0,0,0,.55);
+ --th-accent:#ff7a2f;--th-accent2:#e0aa4e;--th-muted:#cdb894;--th-line:color-mix(in srgb,#ff7a2f 55%,transparent);--th-radius:24px;
+ --th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 520px at 30% 105%,color-mix(in srgb,#ff7a2f 30%,transparent),transparent 65%),radial-gradient(700px 420px at 88% 0%,color-mix(in srgb,#e0aa4e 20%,transparent),transparent 62%),linear-gradient(180deg,#1a0d04,#090503 52%,#050302);
+ --th-panel:linear-gradient(170deg,rgba(58,28,10,.46),rgba(38,18,6,.78) 58%);--th-card:linear-gradient(165deg,rgba(38,18,6,.78),#090503 82%);
+ --th-arena:radial-gradient(700px 340px at 50% 0%,color-mix(in srgb,#ff7a2f 24%,transparent),transparent 64%),linear-gradient(180deg,rgba(58,28,10,.46),#050302 78%);
+ --th-plaque:linear-gradient(165deg,rgba(38,18,6,.78),#090503 76%);--th-pillar:linear-gradient(180deg,#e0aa4e,#090503 24%,#050302);
+ --th-left:radial-gradient(460px 240px at 50% -8%,color-mix(in srgb,#ff7a2f 30%,transparent),transparent 66%),linear-gradient(170deg,rgba(58,28,10,.46),#090503 60%);
+ --th-right:linear-gradient(170deg,rgba(58,28,10,.46),#050302 70%);
+ --th-motto:linear-gradient(90deg,#050302,#e0aa4e 30%,#ff7a2f 55%,#e0aa4e 78%,#050302);--th-motto-text:#160b03;
+ --th-music:radial-gradient(280px 160px at 8% 0%,color-mix(in srgb,#ff7a2f 42%,transparent),transparent 66%),linear-gradient(120deg,rgba(38,18,6,.78),#090503 62%);
+ --th-mast:linear-gradient(120deg,#090503,#e0aa4e);--th-ticker:linear-gradient(180deg,#090503,#050302);
+ --th-celebrate:radial-gradient(1000px 600px at 50% 0%,color-mix(in srgb,#ff7a2f 42%,transparent),transparent 62%),linear-gradient(180deg,#1a0d04,#050302);
+ --th-panel-bg:linear-gradient(165deg,rgba(38,18,6,.78),#050302 72%);--th-glow:rgba(255,122,47,.42)}
+html[data-theme=kleos]{--gold:#a98c5a;--goldb:#e3cf9f;--cream:#f2ead8;--sage:#b8ab93;--border:color-mix(in srgb,#c8a96a 45%,transparent);--marble:rgba(20,14,8,.62);--marble2:rgba(14,9,5,.68);--ink:#f2ead8;--inksoft:#b8ab93;--shadow:0 18px 50px rgba(0,0,0,.55);
+ --th-accent:#c8a96a;--th-accent2:#8a8f9a;--th-muted:#b8ab93;--th-line:color-mix(in srgb,#c8a96a 55%,transparent);--th-radius:24px;
+ --th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 520px at 30% 105%,color-mix(in srgb,#c8a96a 30%,transparent),transparent 65%),radial-gradient(700px 420px at 88% 0%,color-mix(in srgb,#8a8f9a 20%,transparent),transparent 62%),linear-gradient(180deg,#141416,#0a0a0c 52%,#050506);
+ --th-panel:linear-gradient(170deg,rgba(38,36,32,.46),rgba(26,25,24,.78) 58%);--th-card:linear-gradient(165deg,rgba(26,25,24,.78),#0a0a0c 82%);
+ --th-arena:radial-gradient(700px 340px at 50% 0%,color-mix(in srgb,#c8a96a 24%,transparent),transparent 64%),linear-gradient(180deg,rgba(38,36,32,.46),#050506 78%);
+ --th-plaque:linear-gradient(165deg,rgba(26,25,24,.78),#0a0a0c 76%);--th-pillar:linear-gradient(180deg,#8a8f9a,#0a0a0c 24%,#050506);
+ --th-left:radial-gradient(460px 240px at 50% -8%,color-mix(in srgb,#c8a96a 30%,transparent),transparent 66%),linear-gradient(170deg,rgba(38,36,32,.46),#0a0a0c 60%);
+ --th-right:linear-gradient(170deg,rgba(38,36,32,.46),#050506 70%);
+ --th-motto:linear-gradient(90deg,#050506,#8a8f9a 30%,#c8a96a 55%,#8a8f9a 78%,#050506);--th-motto-text:#160b03;
+ --th-music:radial-gradient(280px 160px at 8% 0%,color-mix(in srgb,#c8a96a 42%,transparent),transparent 66%),linear-gradient(120deg,rgba(26,25,24,.78),#0a0a0c 62%);
+ --th-mast:linear-gradient(120deg,#0a0a0c,#8a8f9a);--th-ticker:linear-gradient(180deg,#0a0a0c,#050506);
+ --th-celebrate:radial-gradient(1000px 600px at 50% 0%,color-mix(in srgb,#c8a96a 42%,transparent),transparent 62%),linear-gradient(180deg,#141416,#050506);
+ --th-panel-bg:linear-gradient(165deg,rgba(26,25,24,.78),#050506 72%);--th-glow:rgba(200,169,106,.38)}
+html[data-theme=sable]{--gold:#b89a72;--goldb:#d8c3a5;--cream:#f5efe4;--sage:#c4b49a;--border:color-mix(in srgb,#d8c3a5 45%,transparent);--marble:rgba(20,14,8,.62);--marble2:rgba(14,9,5,.68);--ink:#f5efe4;--inksoft:#c4b49a;--shadow:0 18px 50px rgba(0,0,0,.55);
+ --th-accent:#d8c3a5;--th-accent2:#8a7355;--th-muted:#c4b49a;--th-line:color-mix(in srgb,#d8c3a5 55%,transparent);--th-radius:24px;
+ --th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 520px at 30% 105%,color-mix(in srgb,#d8c3a5 30%,transparent),transparent 65%),radial-gradient(700px 420px at 88% 0%,color-mix(in srgb,#8a7355 20%,transparent),transparent 62%),linear-gradient(180deg,#1c1814,#12100e 52%,#0a0908);
+ --th-panel:linear-gradient(170deg,rgba(44,38,30,.46),rgba(30,26,20,.78) 58%);--th-card:linear-gradient(165deg,rgba(30,26,20,.78),#12100e 82%);
+ --th-arena:radial-gradient(700px 340px at 50% 0%,color-mix(in srgb,#d8c3a5 24%,transparent),transparent 64%),linear-gradient(180deg,rgba(44,38,30,.46),#0a0908 78%);
+ --th-plaque:linear-gradient(165deg,rgba(30,26,20,.78),#12100e 76%);--th-pillar:linear-gradient(180deg,#8a7355,#12100e 24%,#0a0908);
+ --th-left:radial-gradient(460px 240px at 50% -8%,color-mix(in srgb,#d8c3a5 30%,transparent),transparent 66%),linear-gradient(170deg,rgba(44,38,30,.46),#12100e 60%);
+ --th-right:linear-gradient(170deg,rgba(44,38,30,.46),#0a0908 70%);
+ --th-motto:linear-gradient(90deg,#0a0908,#8a7355 30%,#d8c3a5 55%,#8a7355 78%,#0a0908);--th-motto-text:#160b03;
+ --th-music:radial-gradient(280px 160px at 8% 0%,color-mix(in srgb,#d8c3a5 42%,transparent),transparent 66%),linear-gradient(120deg,rgba(30,26,20,.78),#12100e 62%);
+ --th-mast:linear-gradient(120deg,#12100e,#8a7355);--th-ticker:linear-gradient(180deg,#12100e,#0a0908);
+ --th-celebrate:radial-gradient(1000px 600px at 50% 0%,color-mix(in srgb,#d8c3a5 42%,transparent),transparent 62%),linear-gradient(180deg,#1c1814,#0a0908);
+ --th-panel-bg:linear-gradient(165deg,rgba(30,26,20,.78),#0a0908 72%);--th-glow:rgba(216,195,165,.34)}
+html[data-theme=scarabyte]{--gold:#0e7d5f;--goldb:#5eead4;--cream:#e6fff6;--sage:#8fc7b4;--border:color-mix(in srgb,#19d7a0 45%,transparent);--marble:rgba(20,14,8,.62);--marble2:rgba(14,9,5,.68);--ink:#e6fff6;--inksoft:#8fc7b4;--shadow:0 18px 50px rgba(0,0,0,.55);
+ --th-accent:#19d7a0;--th-accent2:#c8a96a;--th-muted:#8fc7b4;--th-line:color-mix(in srgb,#19d7a0 55%,transparent);--th-radius:24px;
+ --th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 520px at 30% 105%,color-mix(in srgb,#19d7a0 30%,transparent),transparent 65%),radial-gradient(700px 420px at 88% 0%,color-mix(in srgb,#c8a96a 20%,transparent),transparent 62%),linear-gradient(180deg,#07120e,#050807 52%,#020403);
+ --th-panel:linear-gradient(170deg,rgba(8,38,28,.46),rgba(6,26,19,.78) 58%);--th-card:linear-gradient(165deg,rgba(6,26,19,.78),#050807 82%);
+ --th-arena:radial-gradient(700px 340px at 50% 0%,color-mix(in srgb,#19d7a0 24%,transparent),transparent 64%),linear-gradient(180deg,rgba(8,38,28,.46),#020403 78%);
+ --th-plaque:linear-gradient(165deg,rgba(6,26,19,.78),#050807 76%);--th-pillar:linear-gradient(180deg,#c8a96a,#050807 24%,#020403);
+ --th-left:radial-gradient(460px 240px at 50% -8%,color-mix(in srgb,#19d7a0 30%,transparent),transparent 66%),linear-gradient(170deg,rgba(8,38,28,.46),#050807 60%);
+ --th-right:linear-gradient(170deg,rgba(8,38,28,.46),#020403 70%);
+ --th-motto:linear-gradient(90deg,#020403,#c8a96a 30%,#19d7a0 55%,#c8a96a 78%,#020403);--th-motto-text:#160b03;
+ --th-music:radial-gradient(280px 160px at 8% 0%,color-mix(in srgb,#19d7a0 42%,transparent),transparent 66%),linear-gradient(120deg,rgba(6,26,19,.78),#050807 62%);
+ --th-mast:linear-gradient(120deg,#050807,#c8a96a);--th-ticker:linear-gradient(180deg,#050807,#020403);
+ --th-celebrate:radial-gradient(1000px 600px at 50% 0%,color-mix(in srgb,#19d7a0 42%,transparent),transparent 62%),linear-gradient(180deg,#07120e,#020403);
+ --th-panel-bg:linear-gradient(165deg,rgba(6,26,19,.78),#020403 72%);--th-glow:rgba(25,215,160,.40)}
+html[data-theme=romano]{--gold:#0e7d72;--goldb:#e0aa4e;--cream:#f7f0dc;--sage:#a8c8bc;--border:color-mix(in srgb,#2dd4bf 45%,transparent);--marble:rgba(20,14,8,.62);--marble2:rgba(14,9,5,.68);--ink:#f7f0dc;--inksoft:#a8c8bc;--shadow:0 18px 50px rgba(0,0,0,.55);
+ --th-accent:#2dd4bf;--th-accent2:#e0aa4e;--th-muted:#a8c8bc;--th-line:color-mix(in srgb,#2dd4bf 55%,transparent);--th-radius:24px;
+ --th-font:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+ --th-bg:radial-gradient(900px 520px at 30% 105%,color-mix(in srgb,#2dd4bf 30%,transparent),transparent 65%),radial-gradient(700px 420px at 88% 0%,color-mix(in srgb,#e0aa4e 20%,transparent),transparent 62%),linear-gradient(180deg,#0e1a16,#0c1210 52%,#060a08);
+ --th-panel:linear-gradient(170deg,rgba(12,42,36,.46),rgba(9,30,25,.78) 58%);--th-card:linear-gradient(165deg,rgba(9,30,25,.78),#0c1210 82%);
+ --th-arena:radial-gradient(700px 340px at 50% 0%,color-mix(in srgb,#2dd4bf 24%,transparent),transparent 64%),linear-gradient(180deg,rgba(12,42,36,.46),#060a08 78%);
+ --th-plaque:linear-gradient(165deg,rgba(9,30,25,.78),#0c1210 76%);--th-pillar:linear-gradient(180deg,#e0aa4e,#0c1210 24%,#060a08);
+ --th-left:radial-gradient(460px 240px at 50% -8%,color-mix(in srgb,#2dd4bf 30%,transparent),transparent 66%),linear-gradient(170deg,rgba(12,42,36,.46),#0c1210 60%);
+ --th-right:linear-gradient(170deg,rgba(12,42,36,.46),#060a08 70%);
+ --th-motto:linear-gradient(90deg,#060a08,#e0aa4e 30%,#2dd4bf 55%,#e0aa4e 78%,#060a08);--th-motto-text:#160b03;
+ --th-music:radial-gradient(280px 160px at 8% 0%,color-mix(in srgb,#2dd4bf 42%,transparent),transparent 66%),linear-gradient(120deg,rgba(9,30,25,.78),#0c1210 62%);
+ --th-mast:linear-gradient(120deg,#0c1210,#e0aa4e);--th-ticker:linear-gradient(180deg,#0c1210,#060a08);
+ --th-celebrate:radial-gradient(1000px 600px at 50% 0%,color-mix(in srgb,#2dd4bf 42%,transparent),transparent 62%),linear-gradient(180deg,#0e1a16,#060a08);
+ --th-panel-bg:linear-gradient(165deg,rgba(9,30,25,.78),#060a08 72%);--th-glow:rgba(45,212,191,.38)}
+html[data-theme=ember] #snow{display:block}
+html[data-theme=ember] #snow .flake{background:#ff9a4d;border-radius:50%;box-shadow:0 0 10px rgba(255,122,47,.95)}
+html[data-theme=ember] #snow .flake:nth-child(3n){background:#e0aa4e}
+html[data-theme=ember] #snow .flake:nth-child(4n){background:#ffd9a8}
+html:is([data-theme=ember],[data-theme=kleos],[data-theme=sable],[data-theme=scarabyte],[data-theme=romano]) h1{letter-spacing:.02em}
+html[data-theme=ember] #santa:before{content:"🔥"}
+html[data-theme=kleos] #santa:before{content:"🏛️"}
+html[data-theme=sable] #santa:before{content:"◆"}
+html[data-theme=scarabyte] #santa:before{content:"◈";border-radius:8px}
+html[data-theme=romano] #santa:before{content:"♛"}
 
 html.th-alt body{background:var(--th-bg);color:var(--cream)}
 html.th-alt .fd{font-family:var(--th-font)}
@@ -11678,6 +11773,16 @@ function drawNewyear(t,dt,stillFrame){
    Lite and reduced motion draw one calm static frame, exactly like
    Halloween and New Year's. No board data, no network, no images. */
 var GSCENES={
+ ember:{sky:["#1a0d04","#090503","#050302"],decor:"bokeh",n:64,v0:14,v1:30,mode:"rise",shape:"ember",alpha:.95,
+   cols:["#ff7a2f","#ff9a4d","#e0aa4e","#ffd9a8"]},
+ kleos:{sky:["#141416","#0a0a0c","#050506"],decor:"damask",n:36,v0:5,v1:12,mode:"rise",shape:"dust",alpha:.8,
+   cols:["#c8a96a","#e3cf9f","#e8e8ec"]},
+ sable:{sky:["#1c1814","#12100e","#0a0908"],decor:"pinstripe",n:28,v0:4,v1:9,mode:"rise",shape:"dust",alpha:.6,
+   cols:["#d8c3a5","#f5efe4","#b89a72"]},
+ scarabyte:{sky:["#07120e","#050807","#020403"],decor:"grid",n:48,v0:9,v1:20,mode:"rise",shape:"mote",alpha:.85,
+   cols:["#19d7a0","#5eead4","#c8a96a"]},
+ romano:{sky:["#0e1a16","#0c1210","#060a08"],decor:"damask",n:38,v0:5,v1:12,mode:"rise",shape:"dust",alpha:.82,
+   cols:["#2dd4bf","#e0aa4e","#f7f0dc"]},
  tron:{sky:["#04121e","#020812","#01050c"],decor:"grid",n:54,v0:9,v1:20,mode:"rise",shape:"mote",alpha:.85,
    cols:["#5ee7f7","#19d7f2","#d9fbff","#5ee7f7","#ff8a1e"]},
  street:{sky:["#262626","#171717","#101010"],decor:"spray",n:64,v0:10,v1:22,mode:"drift",shape:"spray",alpha:.9,
@@ -15900,7 +16005,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1457675;
+ var BOARD_BYTES=1470907;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
