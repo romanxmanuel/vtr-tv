@@ -4175,6 +4175,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
       <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
+      <button type="button" class="pill" id="vPastMonth" aria-pressed="false">🏆 Past month</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="histToggle" aria-expanded="false" aria-controls="histPickWrap">📅 Past day</button>
       <span id="histPickWrap" hidden><input type="date" id="histDate" class="pill hist-date" min="2026-09-01" aria-label="Pick a past day to view"></span>
@@ -6346,6 +6347,41 @@ function teamMonthHTML(monthName){
    (un.deals?'<p class="tm-un">Unassigned: '+money(un.alp)+' · '+dl(un.deals)+' · '+un.agents+' agents</p>':"")+
    '</section>';
 }
+/* Past month (Roman, Jan 1, 2027): December 2026 final standings,
+   WhatsApp deal posts only, 894 deals / $1,056,084.94 / 76 agents,
+   verified by the Dec 31, 2026 11:48 PM reconciliation (zero Dec 31
+   sale posts, so this snapshot is final). Rows are
+   [name, team, alp, deals, photo, fnb] in final rank order and map
+   through A()/isFNB() exactly as applyBoard's rankedRows does, so
+   team split, roster, photos and FNB badges
+   match the live Month screen exactly. Viewing swaps MONTHRANKED,
+   BOARD_META.month and the month totals; any nav away restores live. */
+var PAST_MONTH={meta:{"month":"2026-12","startDate":"2026-12-01","endDate":"2026-12-31","source":"whatsapp_deal_posts_only","deals":894,"alp":1056084.94},rows:[["Jackson","Roman Empire",65796.44,49,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/jackson.webp",0],["Chris Bosco","Breakwater",46164.0,38,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/chris-bosco.webp",0],["Jordan","Royal Supreme Financial",46134.6,32,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/jordan-b.webp",0],["Charley","Justice Protection Group",43107.1,29,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/charley.webp",0],["Noah H","Breakwater",41923.12,33,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/noah-h.webp",0],["Javi","Breakwater",40621.0,29,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/javi.webp",0],["Nitza","Justice Protection Group",35914.84,45,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/nitza.webp",0],["Danny Kojevnikov","Breakwater",30612.0,31,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/danny-k.webp",0],["Emily Fonseca","Breakwater",30597.0,23,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/emily-fonseca-2.webp",0],["Sam","Breakwater",30343.0,21,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/sam-m.webp",0],["Felipe Inoa","Royal Supreme Financial",30127.64,36,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/felipe-inoa.webp",0],["Ingrid","Breakwater",29671.96,28,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/ingrid.webp",0],["Alexis Granda","Roman Empire",27096.48,24,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/alexis-granda.webp",0],["Leo","Virtual Reality",24853.16,22,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/leo.webp",0],["Roman","Roman Empire",23006.76,22,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/roman-manuel-2.webp",0],["Rachel","Roman Empire",21998.74,18,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/rachel-armengol.webp",0],["Anniyah","Justice Protection Group",20660.76,16,"",0],["Frances","Roman Empire",20502.96,22,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/frances.webp",0],["Anthony M","Roman Empire",20371.14,26,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/anthony-manuel.webp",0],["Austin May","Breakwater",19710.48,19,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/austin-may.webp",0],["Abraham","Virtual Reality",18539.14,17,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/abraham-suid.webp",0],["Patrick Page","Saint Imperial",17500.76,21,"",0],["Jose Carrero","Roman Empire",16370.64,10,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/jose-carrero.webp",0],["Chaimaa","Royal Supreme Financial",15648.0,13,"",0],["Dylan N","Breakwater",15429.16,12,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/dylan-n.webp",0],["Andrew MacGregor","Breakwater",15236.68,15,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/andrew-macgregor.webp",0],["Arianna Bingham","Breakwater",14993.12,15,"",0],["Erick Orellana Reyes","Breakwater",14555.0,14,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/erick-orellana-reyes.jpg",0],["Railyn Fowler","Royal Supreme Financial",13413.12,12,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/railyn-fowler.webp",0],["Katrina Parker","Royal Supreme Financial",13379.4,8,"",1],["Corey Williams","Royal Supreme Financial",13358.8,8,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/corey-w.webp",0],["Lucien","Royal Supreme Financial",12734.0,10,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/lucien.webp",0],["Jake Garrow","Justice Protection Group",12350.44,7,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/jake-garrow.webp",0],["Rosemary Medrano","Breakwater",12198.6,8,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/rosemary-medrano.webp",0],["Cam Parker","Justice Protection Group",12189.92,8,"",0],["Riley","Roman Empire",11954.88,2,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/riley.webp",0],["Christopher Jimenez Arango","Roman Empire",11771.48,10,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/christopher-jimenez-arango.webp",0],["Ryan Joehnk","Breakwater",11233.68,8,"",0],["Berto","Royal Supreme Financial",11158.0,6,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/berto.webp",0],["Daniel M","Roman Empire",10290.0,11,"",0],["Jason","Royal Supreme Financial",10071.0,8,"",0],["Adrien","Royal Supreme Financial",10037.44,8,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/adrien.webp",0],["Brittany V","Justice Protection Group",9096.0,10,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/brittany-vinje.webp",0],["Marisa","Justice Protection Group",8792.4,6,"",0],["Alberto Velasquez","Roman Empire",8741.64,4,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/alberto-velasquez-leon.jpg",0],["Mikayla G","Justice Protection Group",8368.8,5,"",0],["Rachael Williams","Justice Protection Group",6616.8,5,"",0],["Baldemar Pilo","Roman Empire",5555.88,5,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/baldemar-pilo.webp",0],["Jeff Knight","Royal Supreme Financial",5322.96,5,"",0],["Caden","Royal Supreme Financial",5128.0,7,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/caden.webp",0],["Carson","Breakwater",4952.0,3,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/carson.webp",0],["Daisjia","Royal Supreme Financial",4700.88,5,"",0],["Justin Rice","Roman Empire",4272.0,6,"",0],["Cayden","Virtual Reality",3844.56,2,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/cayden.webp",0],["Andrea","Royal Supreme Financial",3797.16,2,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/andrea.webp",0],["Cheyenne Sheets","Justice Protection Group",3615.6,3,"",0],["Selena","Saint Imperial",3363.0,3,"",0],["Fatima","Breakwater",2905.0,3,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/fatima.webp",1],["David Mars","Breakwater",2783.28,3,"",0],["Francisco","Unassigned",2549.16,4,"",0],["Zach p","Royal Supreme Financial",2179.0,3,"",0],["Ramon Gil","Breakwater",2116.0,2,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/ramon-gil.webp",1],["Roosens Sainval","Roman Empire",2001.6,1,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/roos.webp",0],["Kelvin","Roman Empire",1904.0,1,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/kelvin-colon.webp",0],["Caleb Alini","Royal Supreme Financial",1760.28,1,"",1],["Gradivi 🦁","Justice Protection Group",1258.0,1,"",0],["Riley D","Unassigned",1104.0,1,"",0],["Hannah -EXODUS","Justice Protection Group",1054.0,1,"",0],["Jomar","Breakwater",915.5,1,"https://romans-mac-mini.tail78e8af.ts.net/public-board/photos/jomar.webp",0],["Cameron Sena","Roman Empire",720.0,1,"",0],["Noah Arriaga","Breakwater",686.28,1,"",0],["Merie","Unassigned",652.8,1,"",0],["Devin Bierley","Breakwater",564.0,1,"",0],["Mikel","Royal Supreme Financial",555.0,1,"",0],["Daisy Gregg","Royal Supreme Financial",424.92,1,"",0],["Chris","Justice Protection Group",158.0,1,"",0]]};
+var _pmSaved=null;
+function pastMonthApply(){
+  PAST_MONTH.rows.forEach(function(r){var u=r[4]&&safePhoto(r[4]);
+    if(u&&!PHOTO_OVERRIDES[r[0]]){PHOTO_URLS[r[0]]=u;PHOTO_ALT[r[0]]=u;}});
+  MONTHRANKED=PAST_MONTH.rows.map(function(r,i){
+    var e=A(r[0],r[2],r[3],r[1]||null);e.rank=i+1;e.fnb=isFNB(r[0],!!r[5]);return e;});
+  BOARD_META.month=PAST_MONTH.meta;
+  TOT.month=PAST_MONTH.meta.alp;TOT.monthDeals=PAST_MONTH.meta.deals;
+  TOT.week=0;TOT.weekDeals=0;
+}
+function pastMonthOn(){
+  _pmSaved={ranked:MONTHRANKED,meta:BOARD_META.month,month:TOT.month,deals:TOT.monthDeals,week:TOT.week,weekDeals:TOT.weekDeals};
+  pastMonthApply();
+}
+function pastMonthOff(){
+  if(!_pmSaved)return;
+  MONTHRANKED=_pmSaved.ranked;BOARD_META.month=_pmSaved.meta;
+  TOT.month=_pmSaved.month;TOT.monthDeals=_pmSaved.deals;
+  TOT.week=_pmSaved.week;TOT.weekDeals=_pmSaved.weekDeals;_pmSaved=null;
+}
+function pastMonthRefresh(){ /* feed poll landed while viewing: globals
+  hold fresh live values here, so re-save them, then re-apply December */
+  _pmSaved={ranked:MONTHRANKED,meta:BOARD_META.month,month:TOT.month,deals:TOT.monthDeals,week:TOT.week,weekDeals:TOT.weekDeals};
+  pastMonthApply();
+}
 function monthBoardHTML(){
   var mo=BOARD_META.month||{};
   var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
@@ -6842,7 +6878,7 @@ function historyHTML(){
 function loadDay(dateStr){
   if(!dateStr)return;
   manualScreenChoice=true;autoYesterday=false;
-  HIST_DATE=dateStr;HIST=null;HIST_STATE="loading";view="history";render();
+  pastMonthOff();HIST_DATE=dateStr;HIST=null;HIST_STATE="loading";view="history";render();
   fetch(DAY_URL+"?date="+encodeURIComponent(dateStr),{cache:"no-store"}).then(function(r){
     if(!r.ok)throw new Error("day "+r.status);
     return r.json();
@@ -7028,8 +7064,9 @@ function applyEmptyTodayDefault(){
 }
 var lastMainHTML=null;
 function render(preserveTimer){
-  document.documentElement.dataset.screen=view==="month"?"month":view==="yesterday"?"yesterday":screen;
-  var nextHTML = view==="month"&&MONTHRANKED.length ? monthBoardHTML()
+  document.documentElement.dataset.screen=(view==="month"||view==="pastmonth")?"month":view==="yesterday"?"yesterday":screen;
+  var nextHTML = view==="pastmonth" ? monthBoardHTML().split("Month to Date").join("Final").split("month to date").join("final")
+    : view==="month"&&MONTHRANKED.length ? monthBoardHTML()
     : false ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
@@ -7044,6 +7081,7 @@ function render(preserveTimer){
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",(view==="history"||(view==="live"&&b.dataset.screen===screen))?"true":"false");});renderStats();
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
   document.getElementById("vMonth").setAttribute("aria-pressed",view==="month"?"true":"false");
+  var _pm=document.getElementById("vPastMonth");if(_pm)_pm.setAttribute("aria-pressed",view==="pastmonth"?"true":"false");
   if(domChanged){bindCelebrations();rankObserve();requestAnimationFrame(startOrnament);
     var hb=document.getElementById("histBack");
     if(hb)hb.addEventListener("click",function(){
@@ -7288,7 +7326,7 @@ document.addEventListener("scroll",function(ev){
 },true);
 window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
-  b.addEventListener("click",function(){manualScreenChoice=b.dataset.screen!=="board";autoYesterday=false;autoMonth=false;screen="board";view="live";mergedSince=Date.now();monthVisitSince=0;render();
+  b.addEventListener("click",function(){pastMonthOff();manualScreenChoice=b.dataset.screen!=="board";autoYesterday=false;autoMonth=false;screen="board";view="live";mergedSince=Date.now();monthVisitSince=0;render();
     if(window.__vtrControlPublish)window.__vtrControlPublish({screen:screen});});
 });
 document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
@@ -7307,10 +7345,10 @@ window.__vtrAuto={get:function(){return auto;},set:function(v){
   b.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
   railSince=Date.now();arm();
 }};
-document.getElementById("vYday").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
+document.getElementById("vYday").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
-document.getElementById("vMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});});
+document.getElementById("vMonth").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}); document.getElementById("vPastMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;if(view==="pastmonth"){pastMonthOff();view="month";}else{pastMonthOn();view="pastmonth";}render();});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
    does not move the office TV. Max is today ET, set here from the
@@ -9119,6 +9157,7 @@ function applyBoard(d,failed){
       deals:unPeople.reduce(function(a,e){return a+e.deals;},0),
       agents:unPeople.length,people:unPeople};}
 
+  if(view==="pastmonth")pastMonthRefresh();
   applyEmptyTodayDefault();
   var _yp=document.getElementById("vYday");if(_yp)_yp.textContent="📅 "+ydayLabel();
   var _hd2=document.getElementById("histDate");if(_hd2&&today.date)_hd2.max=today.date;
@@ -9868,7 +9907,6 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 </style>
 <div id="vtrPlayerWrap" aria-hidden="true"><div id="vtrYTPlayer"></div></div>
 <div id="vtrAudioDock">
-  <button type="button" id="vtrSoundBtn" class="needs-click">🔔 Turn sound on</button>
   <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">⏯️ Music off</button>
   <button type="button" id="vtrMusicBtn" aria-expanded="false">🎵 Office DJ</button>
 </div>
@@ -10122,8 +10160,14 @@ function playVoice(buf,gain,at,kind){
 /* Run now, or as soon as the browser lets the context run. Over a second late is stale, so it is dropped. */
 function whenRunning(fn){
   if(ctx.state==="running"){fn();return;}
-  var t=Date.now();
-  ctx.resume().then(function(){if(Date.now()-t<1000&&soundIsOn())fn();},function(){});
+  var t=Date.now(),done=false;
+  (function retry(){
+    if(done)return;
+    if(ctx.state==="running"){done=true;if(soundIsOn())fn();return;}
+    if(Date.now()-t>8000)return;
+    try{var p=ctx.resume();if(p&&p.then)p.then(retry,function(){});}catch(e){}
+    setTimeout(retry,400);
+  })();
 }
 /* A gong and a cha-ching never sound together: starting one fades the other out and drops it if it is still waiting. */
 function takeTurn(kind){
@@ -10142,7 +10186,7 @@ function strikeGongs(n){
   if(!ctx){
     /* A TV nobody has touched: sounds if autoplay is allowed, otherwise put things back for the first tap. */
     var c=ensureCtx();if(!c)return;
-    setTimeout(function(){if(ctx===c&&c.state!=="running"){c.close();ctx=null;master=null;}},500);
+    /* context stays: sound always on */
   }
   if(!gongBuffer)return;
   whenRunning(function(){if(soundTurn!=="gong")return;for(var i=0;i<n;i++){
@@ -10169,6 +10213,7 @@ function silenceVoices(keep){
   }catch(e){chaState="failed";}
 })();
 function playSaleSound(count,fnb){
+  if(!ctx)ensureCtx();
   if(!ctx||!soundIsOn())return false;
   takeTurn("cha");
   if(!chaBuffer){
@@ -10233,17 +10278,16 @@ var soundBtn=$("vtrSoundBtn");
    before the first touch, so until then the context simply does not
    exist yet and the first gesture anywhere arms it (below). The
    state never pretends to be off while it is waiting for that tap. */
-function paintSound(){
-  if(!soundIsOn())silenceVoices();
-  if(!soundWanted||muted){soundBtn.textContent="🔇 Sound off";soundBtn.classList.remove("needs-click");}
-  else{soundBtn.textContent="🔔 Sound on";soundBtn.classList.remove("needs-click");}
-}
+function paintSound(){/* Roman Jan 1 2027: no Sound button, sound always on. */}
 function soundIsOn(){return soundWanted&&!muted;}
 function enableSound(){
-  ensureCtx();if(ctx&&ctx.state==="suspended")ctx.resume();
+  ensureCtx();if(ctx&&ctx.state==="suspended"){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){});}catch(e){}}
   soundWanted=true;muted=false;paintSound();
 }
-soundBtn.addEventListener("click",function(){
+enableSound();
+setInterval(function(){if(!ctx||ctx.state!=="running")enableSound();},3000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)enableSound();});
+if(soundBtn)soundBtn.addEventListener("click",function(){
   if(!soundWanted||!ctx){
     /* Start the music inside this same click, no delay. The YouTube API was
        preloaded at page load, so the player can be created right now while
@@ -10255,7 +10299,7 @@ soundBtn.addEventListener("click",function(){
     if(first){playSaleSound();duckMusic();}
   }
   else if(muted){enableSound();resumeIntended();}
-  else{soundWanted=false;muted=true;clearTimeout(watchdogTimer);paintSound();}
+  else{enableSound();resumeIntended();}/* no mute path */
   if(window.__vtrControlPublish)window.__vtrControlPublish({soundOn:soundIsOn()});
 });
 /* First gesture arms the sound (Roman, Dec 18, 2026): sound and music
@@ -10693,7 +10737,7 @@ if($("vtrLocalProgress"))$("vtrLocalProgress").oninput=function(e){if(localAudio
 panel.addEventListener("keydown",function(e){e.stopPropagation();});
 function setTab(k){activeTab="history";var h=$("vtrHistList");if(h)h.hidden=false;}
 document.querySelectorAll("#vtrMusicTabs [data-tab]").forEach(function(b){b.onclick=function(){setTab(b.dataset.tab);};});
-function setSound(on){if(on){soundWanted=true;enableSound();resumeIntended();}else{soundWanted=false;muted=true;paintSound();}}
+function setSound(on){soundWanted=true;muted=false;enableSound();resumeIntended();}/* always on, shared soundOn=false ignored */
 function loadPlaylists(){return Promise.resolve(true);}
 function applyPlayback(){/* old YouTube playback stamps never start native audio */}
 function npDetectFromHub(){/* no claims of playing external video */}
@@ -14836,7 +14880,7 @@ function apply(){
   if(t===selected){sync();return;}selected=t;var g=++generation;
   posterReady=false;failed=false;release();mode("");layer.style.backgroundImage="";v.removeAttribute("poster");
   if(!themes[t])return;
-  var src="assets/theme-bg/"+t+".jpg",image=new Image();expected="assets/theme-bg/"+t+".mp4";
+  var src="assets/theme-bg/"+t+".jpg?v=hq1",image=new Image();expected="assets/theme-bg/"+t+".mp4?v=hq1";
   image.onload=function(){if(g!==generation)return;posterReady=true;layer.style.backgroundImage='url("'+src+'")';v.poster=src;mode("poster");sync();};
   image.onerror=function(){if(g!==generation)return;posterReady=false;release();mode("");};
   image.src=src;
@@ -15852,7 +15896,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1440017;
+ var BOARD_BYTES=1455206;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -16185,6 +16229,58 @@ html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) :is(.wrap
 @media (prefers-reduced-motion:reduce){#themeBg,#themeBgLayer{animation:none}}
 
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="vtrLG" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAADGElEQVR4nO3dO27DMBRFQSbgwrNir8CfVBEU2f0rzgwIwSUD6OCqy9ft9nNf63we/38cz/OPy3l+el7O6+95HDicX4zjbbmcj2/a+7m8ru+v9PnsdZ/+02GOAEgTAGkCIE0ApO31mL4CzLEApAmANJ9ApFkA0iwAaRaANAtAmgBI8wlEmgUgTQCkCYA0AZAmANIEQJoASNvrOX0FmGMBSLMApFkA0iwAaRaANAtAmgBIEwBpAiBNAKQJgLTtfxVRZgFIswCkCYA0AZAmANK+py8AkwRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIEwBpAiBNAKQJgLS9XtNXgDkCIE0ApAmAtL2e01eAORaANAtAmgBIEwBpAiBNAKQJgLS9HtNXgDkWgDQLQJoFIM0CkGYBSLMApAmANAGQJgDSBECaAEgTAGl73aevAHMsAGkCIM0nEGkWgDQLQJoFIM0CkCYA0nwCkWYBSBMAaQIgTQCkCYC0X0AZo0Qclk6dAAAAAElFTkSuQmCC" preserveAspectRatio="none" x="0%" y="0%" width="100%" height="100%" result="map"/>
+<feDisplacementMap in="SourceGraphic" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+</filter></defs></svg>
+<style id="liquid-glass-20270101">
+/* Roman Jan 1 2027 reference: clear center, wallpaper sharp through pane,
+   edge refraction bends background, chromatic rim, specular edge highlight,
+   no frosted fog. Panes only, never wallpaper, never photos. */
+/* small tiles/lanes/pills: clear + edge treatment (refraction on every
+   small tile costs too much GPU on TV; large panes get true refraction) */
+.motto,.floorpill,.clockbox,.qrtile,html[data-layout] header>.qrtile.qrtile,
+html[data-screen=board] #rankGrid .rank-tile,
+html[data-screen=board] #boardgrid .merged-race .lanes .lane,
+.top5-card,html:not([data-theme=aptv]) .month-rail :is(.ap-pcard,.ap-rrow),.aprow,.ap-period,.incentive,
+.tm-lane,.ticker,.switcher .pill,.switcher .auto,#musicMuteBtn,#vtrMusicBtn{
+ background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 42%,rgba(255,255,255,.03) 78%,rgba(255,255,255,.06))!important;
+ backdrop-filter:saturate(1.18) brightness(1.02)!important;
+ -webkit-backdrop-filter:saturate(1.18) brightness(1.02)!important;
+ border:1px solid rgba(255,255,255,.38)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 1px 0 0 rgba(140,220,255,.35),
+  inset -1px 0 0 rgba(255,170,90,.30),inset 0 -1px 0 rgba(255,255,255,.18),
+  inset 0 0 0 1px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.20)!important}
+/* large panes: true edge refraction via SVG displacement backdrop */
+html[data-theme]:not([data-theme=x]) .wrap>header,
+html[data-theme]:not([data-theme=x]) :is(.panel,.arena,.ap-panel,.month-rail),
+html[data-layout=stage] .month-raffle .incentives.raffle,
+html[data-layout=stage] .month-raffle .raffle-rules,#vtrMusicPanel{
+ background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.005) 42%,rgba(255,255,255,.02) 78%,rgba(255,255,255,.05))!important;
+ backdrop-filter:url(#vtrLG) saturate(1.18) brightness(1.02)!important;
+ -webkit-backdrop-filter:saturate(1.18) brightness(1.02)!important;
+ border:1px solid rgba(255,255,255,.40)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.90),inset 1px 0 0 rgba(140,220,255,.40),
+  inset -1px 0 0 rgba(255,170,90,.34),inset 0 -1px 0 rgba(255,255,255,.20),
+  inset 0 0 0 1px rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.22)!important}
+/* lanes keep minimal dark scrim for AP readability over bright art */
+html[data-screen=board] #boardgrid .merged-race .lanes .lane,.tm-lane{
+ background:linear-gradient(120deg,rgba(8,12,22,.30),rgba(8,12,22,.14) 55%,rgba(255,255,255,.05))!important}
+/* light themes: faint white scrim only where dark text sits */
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) :is(.wrap>header,.qrtile,.clockbox){
+ background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 42%,rgba(255,250,238,.20) 82%)!important}
+/* light themes: text-heavy Month panes get a faint white scrim, still clear */
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) :is(.ap-panel,.month-rail,.month-raffle .raffle-rules,.month-raffle .incentives.raffle){
+ background:linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.14) 45%,rgba(255,250,238,.24) 85%)!important}
+html[data-layout=phone] :is(.wrap>header,.panel,.qrtile,#rankGrid .rank-tile,.lane,.tm-lane){
+ backdrop-filter:saturate(1.15)!important;-webkit-backdrop-filter:saturate(1.15)!important}
+/* wallpaper stays sharp: gentler drift, loop already moves */
+@keyframes themeDrift{0%{transform:scale(1.02) translate(-.4%,-.25%)}50%{transform:scale(1.045) translate(.4%,.3%)}100%{transform:scale(1.02) translate(-.4%,-.25%)}}
+#themeBgLayer{background-size:104% 104%}
+@media (prefers-reduced-motion:reduce){#themeBg,#themeBgLayer{animation:none}}
+</style>
+
 
 <style id="month-split-20261230">
 /* Roman Dec 30 2:57 PM candidate, NOT deployed. Month tab split:
