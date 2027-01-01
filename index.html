@@ -4274,9 +4274,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="histToggle" aria-expanded="false" aria-controls="histPickWrap">📅 Past day</button>
       <span id="histPickWrap" hidden><input type="date" id="histDate" class="pill hist-date" min="2026-09-01" aria-label="Pick a past day to view"></span>
-      <button type="button" class="pill" id="moreBtn" aria-expanded="false" aria-label="More: sound, music, theme, auto-rotate, past day">⚙️ More</button>
       <span class="hint">Tap anyone's picture to replay their celebration 🎉</span>
-      <button type="button" class="auto" id="autoBtn" aria-pressed="true">🔁 Auto-rotate: ON</button>
     </div>
     <div class="drainwrap" id="drainwrap" aria-hidden="true"></div>
   </nav>
@@ -7119,7 +7117,7 @@ var screen="board", /* ?screen=race lands on merged Board + Team Race */
     /* Phones start paused: a board that swaps screens mid scroll fights
        the person holding it. Tabs stay tappable, the auto button tells
        the truth, and tapping it (or ?rotate=1) turns rotation on. */
-    auto=BOARD_PARAMS.get("rotate")==="1"||(BOARD_PARAMS.get("rotate")!=="0"&&document.documentElement.dataset.layout!=="phone"),view="live",timer=null;
+    auto=true,view="live",timer=null; /* Roman Jan 1 2027: auto-rotate always on, no button */
 /* Empty today default (Roman, Dec 16, 2026). Before the first WhatsApp
    deal, an untouched board opens on Yesterday when the feed has it.
    Existing rotation already pauses outside the live view, so the TV
@@ -7254,13 +7252,18 @@ function leaveVisits(){
   screen="board";view="live";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board",rail:first});
 }
-var mergedSince=Date.now(),monthVisitSince=0;
+var mergedSince=Date.now(),monthVisitSince=0,manualHoldUntil=0;
 setInterval(function(){
+  /* Manual views hold 90s, then rotation resumes (Roman Jan 1 2027). */
+  if(manualScreenChoice&&manualHoldUntil&&Date.now()>=manualHoldUntil&&view!=="history"){
+    manualScreenChoice=false;manualHoldUntil=0;pastMonthOff();view="live";screen="board";
+    mergedSince=Date.now();monthVisitSince=0;render(true);
+    if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"board"});}
   /* Merged rotation (Roman Dec 29, 2026): Board + Team Race, then
      Month, then back. Yesterday is manual only and never enters
      this cycle. A manual tab tap sets manualScreenChoice and the
      cycle holds until auto-rotate is toggled or Board is tapped. */
-  if(auto&&!REDUCED&&document.documentElement.dataset.layout!=="phone"&&MONTHRANKED.length&&TODAY.length){
+  if(auto&&!REDUCED&&MONTHRANKED.length&&TODAY.length){
     if(document.getElementById("celebrate").classList.contains("on")){mergedSince+=500;if(monthVisitSince)monthVisitSince+=500;}
     else if(view==="live"&&screen==="board"&&!manualScreenChoice){
       if(Date.now()-mergedSince>=20000){view="month";monthVisitSince=Date.now();render(true);
@@ -7435,29 +7438,15 @@ document.addEventListener("scroll",function(ev){
 },true);
 window.__vtrRoll={get done(){return rollDone;},get holdUntil(){return railHoldUntil;},shownAll:rollShownAll};
 document.querySelectorAll("[data-screen]").forEach(function(b){
-  b.addEventListener("click",function(){pastMonthOff();manualScreenChoice=b.dataset.screen!=="board";autoYesterday=false;autoMonth=false;screen="board";view="live";mergedSince=Date.now();monthVisitSince=0;render();
+  b.addEventListener("click",function(){pastMonthOff();manualScreenChoice=b.dataset.screen!=="board";manualHoldUntil=manualScreenChoice?Date.now()+90000:0;autoYesterday=false;autoMonth=false;screen="board";view="live";mergedSince=Date.now();monthVisitSince=0;render();
     if(window.__vtrControlPublish)window.__vtrControlPublish({screen:screen});});
 });
-document.getElementById("autoBtn").textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
-document.getElementById("autoBtn").setAttribute("aria-pressed",auto?"true":"false");
-document.getElementById("autoBtn").addEventListener("click",function(){
-  auto=!auto;this.setAttribute("aria-pressed",auto?"true":"false");
-  this.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";railSince=Date.now();arm();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({auto:auto});
-});
-/* The hub's hands for the auto-rotate toggle: a tap on any screen
-   turns rotation on or off on every screen. Direct state change
-   only, it never publishes, so screens cannot bounce it back. */
-window.__vtrAuto={get:function(){return auto;},set:function(v){
-  auto=!!v;var b=document.getElementById("autoBtn");
-  b.setAttribute("aria-pressed",auto?"true":"false");
-  b.textContent=auto?"🔁 Auto-rotate: ON":"🔁 Auto-rotate: OFF";
-  railSince=Date.now();arm();
-}};
-document.getElementById("vYday").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
+/* Auto-rotate always on (Roman Jan 1 2027): no button, hub cannot turn it off. */
+window.__vtrAuto={get:function(){return true;},set:function(){auto=true;railSince=Date.now();arm();}};
+document.getElementById("vYday").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
-document.getElementById("vMonth").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}); document.getElementById("vPastMonth").addEventListener("click",function(){manualScreenChoice=true;autoYesterday=false;autoMonth=false;monthVisitSince=0;if(view==="pastmonth"){pastMonthOff();view="month";}else{pastMonthOn();view="pastmonth";}render();});
+document.getElementById("vMonth").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}); document.getElementById("vPastMonth").addEventListener("click",function(){manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;if(view==="pastmonth"){pastMonthOff();view="month";}else{pastMonthOn();view="pastmonth";}render();});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
    does not move the office TV. Max is today ET, set here from the
@@ -13713,8 +13702,6 @@ html[data-cfit=tv] #celebrate#celebrate#celebrate .cbatch-n2 .cquote{font-size:c
 
 /* ===== Phone board, 320 to 680 wide =====
    One compact header, one row of screens, everything secondary behind "More", then the ranking. */
-#moreBtn{display:none}
-html[data-layout=phone] #moreBtn{display:flex}
 html[data-layout=phone] .asof .sw{display:none}
 html[data-layout=phone] .switcher .tw{display:none}
 html[data-layout=phone] .wrap{gap:8px;padding-top:max(8px,env(safe-area-inset-top,0px))}
@@ -13742,17 +13729,12 @@ html[data-layout=phone] header>.qrtile{min-height:44px;padding:3px 5px!important
 html[data-layout=phone] header>.qrtile .qr-slot{width:clamp(24px,calc(var(--vw,390px)*.082),34px)!important;height:clamp(25px,calc(var(--vw,390px)*.082),34px)!important;border-radius:4px}
 html[data-layout=phone] header>.qrtile .qr-title{font-size:clamp(9.8px,calc(var(--vw,390px)*.0295),12.5px)!important}
 /* screens: a tab bar, picture over word */
-html[data-layout=phone] .switcher .row{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,.94fr) minmax(0,.94fr) minmax(0,1.08fr) minmax(0,.96fr) minmax(0,.94fr)!important;gap:4px}
+html[data-layout=phone] .switcher .row{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,.94fr) minmax(0,1.08fr) minmax(0,1.08fr) minmax(0,.96fr)!important;gap:4px}
 html[data-layout=phone] .switcher .row>*{grid-column:auto}
 html[data-layout=phone] .switcher .pill{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px!important;padding:3px 1px!important;border-radius:9px!important;box-shadow:none!important;transform:none!important;
  font:600 clamp(9.3px,calc(var(--vw,390px)*.0292),12px)/1.25 var(--dt-body,system-ui),-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none;word-spacing:100vw;white-space:normal}
-html[data-layout=phone] #moreBtn{position:relative}
-html[data-layout=phone] #moreBtn.dot:after{content:"";position:absolute;right:7px;top:6px;width:8px;height:8px;border-radius:50%;background:#ff4a3d;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-html[data-layout=phone]:not([data-more]) :is(#vtrThemeDock,.switcher .auto,.hist-corner){display:none!important}
-html[data-layout=phone]:not([data-more]) body #vtrAudioDock{display:none!important}
-html[data-layout=phone] .switcher .row>#vtrThemeDock{grid-column:1/span 3}
-html[data-layout=phone] .switcher .row>.auto{grid-column:4/-1;font-size:12.5px!important}
-html[data-layout=phone] .switcher .row>.auto,html[data-layout=phone] #vtrThemeBtn{border-radius:9px!important}
+html[data-layout=phone] .switcher .row>#vtrThemeDock{grid-column:1/-1}
+html[data-layout=phone] #vtrThemeBtn{border-radius:9px!important}
 html[data-layout=phone] body #vtrAudioDock{gap:4px;order:4;margin-top:-4px}   /* opens under the tabs, so they stay put */
 html[data-layout=phone] body #vtrAudioDock button{border-radius:9px!important}
 html[data-layout=phone] .hist-corner{order:4;text-align:center;margin:0;padding:0;min-height:0}
@@ -13840,16 +13822,9 @@ function photos(){Array.prototype.forEach.call(el.querySelectorAll(":is(.cphoto,
 function notes(){Array.prototype.forEach.call(el.querySelectorAll(".cquote"),function(n){
   n.classList.remove("more");if(n.scrollHeight>n.clientHeight+3&&getComputedStyle(n).overflowY==="auto"){n.classList.add("more");n.tabIndex=0;}});}
 window.__vtrCelFrame=function(){photos();notes();};
-var root=document.documentElement,more=document.getElementById("moreBtn");
+var root=document.documentElement;
 function vw(){root.style.setProperty("--vw",Math.round((window.innerWidth||390)/(parseFloat(root.style.getPropertyValue("--pz"))||1))+"px");}
 vw();window.addEventListener("resize",vw);
-/* red dot on More while sound still needs its first tap. A class, not html:has(): that one made every frame restyle the page */
-var snd=document.getElementById("vtrSoundBtn");
-function dot(){if(more&&snd)more.classList.toggle("dot",snd.classList.contains("needs-click"));}
-dot();if(snd)new MutationObserver(dot).observe(snd,{attributes:true,attributeFilter:["class"]});
-if(more)more.addEventListener("click",function(){
-  var on=!root.hasAttribute("data-more");if(on)root.setAttribute("data-more","");else root.removeAttribute("data-more");
-  more.setAttribute("aria-expanded",on?"true":"false");});
 })();
 </script>
 <!-- end v9 layer -->
@@ -15026,7 +15001,7 @@ v.addEventListener("playing",function(){if(posterReady&&!failed&&v.getAttribute(
 v.addEventListener("error",function(){if(posterReady&&v.getAttribute("src")===expected){failed=true;release();mode("poster");}});
 new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 var guard=new MutationObserver(sync);
-["celebrate","vtrMusicPanel","vtrThemeBtn","moreBtn","histPickWrap"].forEach(function(id){var el=document.getElementById(id);if(el)guard.observe(el,{attributes:true,attributeFilter:["class","aria-expanded","hidden"]});});
+["celebrate","vtrMusicPanel","vtrThemeBtn","histPickWrap"].forEach(function(id){var el=document.getElementById(id);if(el)guard.observe(el,{attributes:true,attributeFilter:["class","aria-expanded","hidden"]});});
 window.addEventListener("scroll",function(){scrolling=true;if(!v.paused)v.pause();clearTimeout(scrollTimer);scrollTimer=setTimeout(function(){scrolling=false;sync();},220);},{passive:true});
 document.addEventListener("visibilitychange",sync);
 window.addEventListener("pagehide",function(){if(!v.paused)v.pause();});
@@ -16033,7 +16008,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1472828;
+ var BOARD_BYTES=1470924;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
