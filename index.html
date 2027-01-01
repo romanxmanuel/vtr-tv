@@ -10484,13 +10484,13 @@ function persist(f){return dbRequest("readwrite",function(s){return s.put(f);}).
 function restoreFiles(){return dbRequest("readonly",function(s){return s.getAll();}).then(function(rows){rows.forEach(function(f){if(f&&f.blob instanceof Blob&&!localFiles.some(function(x){return x.id===f.id;}))localFiles.push(f);});paintMusic();if(!localFiles.length)setStatus("Add office-licensed audio files on this device. No YouTube ads, no automatic streaming.");else{setStatus("Ready · "+localFiles.length+" saved tracks. Tap Play library.");if(hostActivated&&!userPaused&&!state.musicMuted&&!localAudio)advance();}}).catch(function(){paintMusic();setStatus("Add office-licensed audio files. Browser storage is unavailable; files stay in this session.");});}
 function freshWaiting(){return fresh.filter(function(r){return !doneIds.has(r.requestId)&&(!currentSong||currentSong.requestId!==r.requestId);});}
 function clearAudio(){
-  var a=localAudio;localAudio=null;playerReady=false;ytState=-1;
+  var a=localAudio;localAudio=null;playerReady=false;ytState=-1;adPlaying=false;
   if(ytEndTimer){clearInterval(ytEndTimer);ytEndTimer=null;}
   if(ytPlayer&&ytReady){try{ytPlayer.stopVideo();}catch(e){}} ytPending=null;
   if(a){try{a.pause();a.removeAttribute("src");a.load();}catch(e){}}
   if(localURL){URL.revokeObjectURL(localURL);localURL=null;}
 }
-function applyMusicLevel(){var base=(ducked?Math.min(12,state.volume):state.volume)*fadeGain;if(ytPlayer&&ytReady&&mode==="stream"){try{if(pauseHold||state.musicMuted||adPlaying){ytPlayer.mute();ytPlayer.setVolume(0);}else{ytPlayer.unMute();ytPlayer.setVolume(Math.round(base));}}catch(e){}}if(localAudio){try{localAudio.volume=pauseHold?0:Math.max(0,Math.min(1,base/100));localAudio.muted=pauseHold||!!state.musicMuted||adPlaying;}catch(e){}}}
+function applyMusicLevel(){var base=(ducked?Math.min(12,state.volume):state.volume)*fadeGain;var ad=djAdNow();adPlaying=ad;if(ytPlayer&&ytReady&&mode==="stream"){try{if(pauseHold||state.musicMuted||ad){ytPlayer.mute();ytPlayer.setVolume(0);}else{ytPlayer.unMute();ytPlayer.setVolume(Math.round(base));}}catch(e){}}if(localAudio){try{localAudio.volume=pauseHold?0:Math.max(0,Math.min(1,base/100));localAudio.muted=pauseHold||!!state.musicMuted||ad;}catch(e){}}}
 function rampFade(to,ms,done){if(fadeTimer)clearInterval(fadeTimer);var from=fadeGain,t0=Date.now();ms=Math.max(60,ms||600);fadeTimer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/ms);fadeGain=from+(to-from)*(p*p*(3-2*p));applyMusicLevel();if(p>=1){clearInterval(fadeTimer);fadeTimer=null;fadeGain=to;applyMusicLevel();if(done)done();}},50);}
 function cancelFade(restore){if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;}if(restore){fadeGain=1;fadeInMs=0;endFading=false;applyMusicLevel();}}
 function musicPlaying(){return (mode==="stream"&&ytState===1)||!!(localAudio&&!localAudio.paused);}
@@ -10503,12 +10503,15 @@ function setMusicMuted(b){state.musicMuted=!!b;save();pauseHold=false;applyMusic
 function setMusicVolume(v){state.volume=Math.max(0,Math.min(100,Number(v)||0));state.volumeFullV2=true;state.volumeFullV3=true;save();vol.value=state.volume;paintVolPct();applyMusicLevel();}
 function paintVolPct(){$("vtrMusicVolPct").textContent=state.volume+"%";}
 function paintMusicMute(){if(musicMuteBtn){musicMuteBtn.textContent=state.musicMuted?"Music off":"Music on";musicMuteBtn.setAttribute("aria-pressed",String(state.musicMuted));}paintPlayBtn();paintDJState();}
-function djAdNow(){return !!(mode==="stream"&&currentSong&&!currentSong.confirmed);}
+function djAdNow(){/* Ad only on evidence: player reports a different video id
+   (real ad), or the first 2.5s grace while the stream confirms. An
+   unconfirmed buffering song is NOT an ad forever (Roman Jan 1 stuck
+   Skipping ads, music never played). */
+  return !!(mode==="stream"&&currentSong&&!currentSong.confirmed&&(currentSong.adMismatch||Date.now()-(currentSong.bornAt||0)<2500));}
 function paintPlayBtn(){var b=$("vtrPlayPause");if(!b)return;adPlaying=djAdNow();
  var label,cls;
  if(adPlaying){label="⏭ Skipping ads";cls="is-ad";}
- else if(currentSong&&(musicPlaying()||mode==="local"||currentSong.confirmed)){label=(state.musicMuted?"🔇 ":"⏯ ")+"Toggle Play/Pause";cls=state.musicMuted?"is-muted":"is-playing";}
- else if(currentSong){label="⏭ Skipping ads";cls="is-ad";adPlaying=true;}
+ else if(currentSong){label=(state.musicMuted?"🔇 ":"⏯ ")+"Toggle Play/Pause";cls=state.musicMuted?"is-muted":"is-playing";}
  else{label="♪ Ready";cls="is-ready";}
  b.textContent=label;b.className=cls;b.setAttribute("aria-pressed",String(!!state.musicMuted));b.dataset.djState=cls.replace("is-","");}
 function paintDJState(){paintPlayBtn();}
@@ -10719,7 +10722,7 @@ function startStream(req,manual){
   if(!manual&&state.musicMuted)return false;
   if(deferForFade(function(){startStream(req,manual);}))return true;
   clearAudio();
-  currentSong={fileId:null,id:req.id,requestId:req.requestId,title:req.title,artist:req.artist||"",addedBy:req.addedBy||null,started:false,confirmed:false,pickSource:req.pickSource||"youtube"};adPlaying=true;
+  currentSong={fileId:null,id:req.id,requestId:req.requestId,title:req.title,artist:req.artist||"",addedBy:req.addedBy||null,started:false,confirmed:false,adMismatch:false,bornAt:Date.now(),retries:req.retries||0,pickSource:req.pickSource||"youtube"};adPlaying=true;
   mode="stream";intendedPlaying=true;blocked=false;
   setStatus(req.title);
   showPanelForPlayback();paintMusic();
@@ -10738,11 +10741,15 @@ function startStream(req,manual){
         onReady:function(){ytReady=true;assertQuality();if(ytPending){var f=ytPending;ytPending=null;f();}},
         onStateChange:function(e){
           ytState=e.data;window.__vtrYTState=e.data;
-          if(e.data===1&&currentSong&&mode==="stream"){blocked=false;adWatch();if(adPlaying){paintPlayBtn();return;}applyMusicLevel();assertQuality();ytEndWatch();fadeInIfNeeded();
+          if(e.data===1&&currentSong&&mode==="stream"){blocked=false;adWatch();if(!currentSong.confirmed){paintPlayBtn();return;}applyMusicLevel();assertQuality();ytEndWatch();fadeInIfNeeded();
             setStatus(currentSong.title);
             if(!currentSong.started){currentSong.started=true;apiPost("/library/event",{youtubeId:currentSong.id,event:"started"}).catch(function(){});}
             paintNow();paintMusic();}
-          if(e.data===0&&currentSong&&mode==="stream"){var it=currentSong;clearAudio();currentSong=null;mode="none";notifyPlayed(it,"completed");advance();}
+          if(e.data===0&&currentSong&&mode==="stream"){var it=currentSong;
+            if(it.adMismatch){it.adEndedAt=Date.now();return;}/* ad ended: song should follow, never retry into a fresh ad */
+            if(!it.confirmed&&Date.now()-(it.bornAt||0)<12000&&!it.retries){/* ended before confirming: retry once, never count as played */
+              startStream({id:it.id,requestId:it.requestId,title:it.title,artist:it.artist,addedBy:it.addedBy,pickSource:it.pickSource,retries:1},false);return;}
+            clearAudio();currentSong=null;mode="none";notifyPlayed(it,it.confirmed?"completed":"error");advance();}
         },
         onPlaybackQualityChange:function(e){ytQuality=e&&e.data;var key=(currentSong&&currentSong.id)+"|"+ytQuality;if(qualityAssertedFor!==key){qualityAssertedFor=key;assertQuality();}},
         onError:function(e){window.__vtrYTError=e&&e.data;if(currentSong&&mode==="stream"){var it=currentSong;if(validVideoId(it.id)){deadIds.add(it.id);shuffleBag=shuffleBag.filter(function(x){return x!==it.id;});saveShuffleBag();}setStatus("That video would not play here. Skipping to the next song.");clearAudio();currentSong=null;mode="none";notifyPlayed(it,"error");advance();}}
@@ -10750,25 +10757,40 @@ function startStream(req,manual){
   });}
   return true;
 }
-/* Ad watch (Roman Jan 1): pre-song / ad state is Skipping ads, never
-   Loading. Ad audio always muted. Actively try to skip: max rate +
-   seek to ad end on repeat. Cross-origin iframe cannot be clicked,
-   so seek/rate/mute is the real lever. Song confirms when the player
-   reports the requested video id (or no id) while playing. */
+/* Ad watch (Roman Jan 1, fixed 4:42 PM stuck Skipping ads):
+   Root cause of the stuck state: every unconfirmed stream was treated
+   as an ad and seeked to duration-0.2 every 900ms. For a buffering
+   song that seeks the SONG to its own end before it can confirm, so
+   it ended, advanced, and the next song did the same. Music never
+   played and the button never left Skipping ads.
+   Now: seek/rate/mute ONLY on a real ad (player reports a different
+   video id). No mismatch = song: brief 2.5s mute grace, then audible
+   even while buffering, confirm on playing. Unconfirmed timeouts
+   retry once, then move to the next song. Ad timeout 60s recovers. */
+function recoverStream(kind){
+  var it=currentSong;if(!it)return;
+  clearAudio();currentSong=null;mode="none";adPlaying=false;
+  notifyPlayed(it,kind||"error");
+  if(!advance()){paintMusic();setStatus("No song playing");}
+}
 function adWatch(){
- if(mode!=="stream"||!currentSong||!ytPlayer||!ytReady){if(adPlaying&&mode!=="stream"){adPlaying=false;paintPlayBtn();}return;}
+ if(mode!=="stream"||!currentSong||!ytPlayer||!ytReady){if(adPlaying&&mode!=="stream"){adPlaying=false;paintPlayBtn();}return false;}
  var vid=null,dur=0,cur=0,st=ytState;
  try{var d=ytPlayer.getVideoData&&ytPlayer.getVideoData();vid=d&&d.video_id;}catch(e){}
  try{dur=ytPlayer.getDuration()||0;cur=ytPlayer.getCurrentTime()||0;st=ytPlayer.getPlayerState();}catch(e){}
  var mismatch=!!(vid&&validVideoId(vid)&&vid!==currentSong.id);
+ currentSong.adMismatch=mismatch;
+ var age=Date.now()-(currentSong.bornAt||Date.now());
  if(mismatch)currentSong.confirmed=false;
  if(!currentSong.confirmed&&st===1&&!mismatch){
-   currentSong.confirmed=true;adPlaying=false;
+   currentSong.confirmed=true;currentSong.confirmedAt=Date.now();adPlaying=false;
    try{ytPlayer.setPlaybackRate(1);}catch(e){}
-   applyMusicLevel();paintPlayBtn();return;
+   applyMusicLevel();paintPlayBtn();return true;
  }
- var was=adPlaying;adPlaying=!currentSong.confirmed;
- if(adPlaying){
+ var was=adPlaying;
+ if(mismatch){
+   /* real ad: mute always, max rate, seek ad end, play retry */
+   adPlaying=true;
    try{ytPlayer.mute();ytPlayer.setVolume(0);}catch(e){}
    var now=Date.now();
    if(now-adSkipAt>900){adSkipAt=now;
@@ -10776,8 +10798,29 @@ function adWatch(){
      if(dur>2&&dur-cur>1.2){try{ytPlayer.seekTo(Math.max(cur,dur-0.2),true);}catch(e){}}
      try{ytPlayer.playVideo();}catch(e){}
    }
+   if(currentSong.adEndedAt&&Date.now()-currentSong.adEndedAt>5000){recoverStream("skipped");return false;}
+   if(age>60000){recoverStream("skipped");return false;}
+ }else if(!currentSong.confirmed){
+   /* song buffering/unstarted, no ad evidence: grace mute only */
+   adPlaying=age<2500;
+   try{ytPlayer.setPlaybackRate(1);}catch(e){}
+   applyMusicLevel();
+   if(currentSong.adEndedAt&&st!==1){var n3=Date.now();if(n3-adSkipAt>2000){adSkipAt=n3;try{ytPlayer.playVideo();}catch(e){}}}
+   else if(st!==1&&age>7000&&!currentSong.retries){
+     currentSong.retries=1;currentSong.bornAt=Date.now()-2600;
+     try{ytPlayer.loadVideoById({videoId:currentSong.id,startSeconds:0,suggestedQuality:"hd1080"});ytPlayer.playVideo();}catch(e){}
+     applyMusicLevel();
+   }else if(st!==1&&age>20000){
+     recoverStream("error");return false;
+   }
+ }else{
+   adPlaying=false;
+   if(st===2&&intendedPlaying&&!state.musicMuted&&!pauseHold&&!userPaused){
+     var n2=Date.now();if(n2-adSkipAt>2000){adSkipAt=n2;try{ytPlayer.playVideo();}catch(e){}}
+   }
  }
  if(was!==adPlaying)paintPlayBtn();
+ return !!currentSong.confirmed;
 }
 setInterval(adWatch,350);
 function chooseShuffle(){
@@ -10876,7 +10919,7 @@ window.VTR_AUDIO={
   test:function(count,fnb){ensureCtx();return playSaleSound(count,fnb===true);},
   addSong:addSong,playPlaylist:playPlaylist,playChristmas:playChristmas,setSound:setSound,setMusicMuted:setMusicMuted,setMusicVolume:setMusicVolume,setPanel:setPanel,panelState:panelState,
   applyPlayback:applyPlayback,npState:npState,npDetectFromHub:npDetectFromHub,christmasPlaylistId:CHRISTMAS_PLAYLIST_ID,pollQR:pollMusic,pollMusic:pollMusic,loadPlaylists:loadPlaylists,skip:skipSong,advance:advance,pickCycleSong:pickCycleSong,lastAddedSong:lastAddedSong,setTab:setTab,
-  state:function(){return{soundOn:!!ctx,soundWanted:soundWanted,muted:muted,soundsPlayed:soundsPlayed,ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,gong:{ready:!!gongBuffer,pending:gongPending?gongPending.n:0,voices:voices.length,turn:soundTurn},chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,ducked:ducked,musicDown:musicDown,activeTab:activeTab,shuffleOn:shuffleOn,history:histRows.slice(),adPlaying:adPlaying,djButton:($("vtrPlayPause")||{}).textContent||"",playPos:localAudio?localAudio.currentTime:0,playId:currentSong&&(currentSong.id||currentSong.fileId),intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,localTracks:localFiles.length,fadeGain:fadeGain,pauseHold:pauseHold,ytQuality:ytQuality,playerSize:[1280,720]};}
+  state:function(){return{soundOn:!!ctx,soundWanted:soundWanted,muted:muted,soundsPlayed:soundsPlayed,ctxState:ctx?ctx.state:null,lastSaleSound:lastSaleSound,gong:{ready:!!gongBuffer,pending:gongPending?gongPending.n:0,voices:voices.length,turn:soundTurn},chaChing:{state:chaState,bytes:chaBytes?chaBytes.byteLength:0,duration:chaBuffer?chaBuffer.duration:null},mode:mode,ytState:ytState,playerReady:playerReady,queue:freshWaiting().slice(),fresh:fresh.slice(),library:library.slice(),current:currentSong,volume:state.volume,musicMuted:!!state.musicMuted,ducked:ducked,musicDown:musicDown,activeTab:activeTab,shuffleOn:shuffleOn,history:histRows.slice(),adPlaying:adPlaying,confirmed:!!(currentSong&&currentSong.confirmed),adMismatch:!!(currentSong&&currentSong.adMismatch),ytTime:(function(){try{return ytPlayer&&ytReady?ytPlayer.getCurrentTime():null;}catch(e){return null;}})(),ytDuration:(function(){try{return ytPlayer&&ytReady?ytPlayer.getDuration():null;}catch(e){return null;}})(),ytMuted:(function(){try{return ytPlayer&&ytReady?ytPlayer.isMuted():null;}catch(e){return null;}})(),ytVolume:(function(){try{return ytPlayer&&ytReady?ytPlayer.getVolume():null;}catch(e){return null;}})(),djButton:($("vtrPlayPause")||{}).textContent||"",playPos:localAudio?localAudio.currentTime:0,playId:currentSong&&(currentSong.id||currentSong.fileId),intendedPlaying:intendedPlaying,userPaused:userPaused,blocked:blocked,localTracks:localFiles.length,fadeGain:fadeGain,pauseHold:pauseHold,ytQuality:ytQuality,playerSize:[1280,720]};}
 };
 })();
 </script>
@@ -16022,7 +16065,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1530051;/*fireworks*/
+ var BOARD_BYTES=1535946;/*fireworks*/
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -16957,4 +17000,48 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPa
  html[data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel #vtrHistList .vm-artimg,
  html[data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel #vtrHistList .vm-art{width:48px!important;height:48px!important}
 }
+</style>
+<style id="dj-liquid-solid-20270101">
+/* Roman Jan 1 4:42 PM: player too transparent, board bleeds through.
+   Mostly opaque dark liquid material, curved light concentrated at
+   edges/corners like iOS Liquid Glass pill: specular arcs top/left,
+   chromatic rim, refraction at the rim only, center solid readable.
+   No blue, no blur/frost. */
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel#vtrMusicPanel{
+ background-color:#161310!important;
+ background-image:
+  radial-gradient(120% 55% at 50% -18%,rgba(255,255,255,.34),rgba(255,255,255,.07) 42%,transparent 68%),
+  radial-gradient(55% 90% at -12% 42%,rgba(255,214,150,.20),transparent 62%),
+  radial-gradient(55% 90% at 112% 58%,rgba(255,120,150,.13),transparent 62%),
+  radial-gradient(120% 50% at 50% 118%,rgba(245,197,66,.18),transparent 66%),
+  linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.015) 38%,rgba(0,0,0,.16) 78%,rgba(255,255,255,.05)),
+  linear-gradient(180deg,#1d1915,#14110e 58%,#100d0a)!important;
+ backdrop-filter:url(#vtrLG) saturate(1.25) brightness(1.03)!important;
+ -webkit-backdrop-filter:saturate(1.25) brightness(1.03)!important;
+ border:1px solid rgba(255,255,255,.55)!important;border-radius:30px!important;
+ box-shadow:
+  inset 0 2px 0 rgba(255,255,255,.85),
+  inset 0 22px 30px -18px rgba(255,255,255,.45),
+  inset 22px 0 32px -20px rgba(255,214,150,.50),
+  inset -22px 0 32px -20px rgba(255,120,150,.38),
+  inset 0 -24px 34px -20px rgba(245,197,66,.42),
+  inset 2.5px 0 0 rgba(255,230,180,.35),
+  inset -2.5px 0 0 rgba(255,150,170,.30),
+  inset 0 0 0 1px rgba(255,255,255,.10),
+  0 26px 64px rgba(0,0,0,.58)!important;
+ text-shadow:0 1px 6px rgba(0,0,0,.55)!important}
+html[data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel#vtrMusicPanel #vtrHistList>li{
+ background:rgba(255,255,255,.055)!important;border-color:rgba(255,255,255,.20)!important;border-radius:16px!important}
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel#vtrMusicPanel{
+ background-color:#f7f2e8!important;
+ background-image:
+  radial-gradient(120% 55% at 50% -18%,rgba(255,255,255,.95),rgba(255,255,255,.25) 45%,transparent 70%),
+  radial-gradient(55% 90% at -12% 42%,rgba(255,214,150,.35),transparent 62%),
+  radial-gradient(55% 90% at 112% 58%,rgba(255,150,170,.22),transparent 62%),
+  linear-gradient(180deg,#fffdf8,#f3ecdd 60%,#ece2cf)!important;
+ text-shadow:none!important}
+html:is([data-theme=minimal],[data-theme=marble],[data-theme=olympus]) body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel#vtrMusicPanel #vtrHistList>li{
+ background:rgba(255,255,255,.55)!important;border-color:rgba(0,0,0,.12)!important}
+html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel#vtrMusicPanel#vtrMusicPanel:not(.mini){
+ border-radius:28px!important}
 </style>
