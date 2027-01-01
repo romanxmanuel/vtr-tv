@@ -9921,7 +9921,6 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
 </style>
 <div id="vtrPlayerWrap" aria-hidden="true"><div id="vtrYTPlayer"></div></div>
 <div id="vtrAudioDock">
-  <button type="button" id="musicMuteBtn" aria-pressed="true" title="Office music only. Sale sounds keep playing.">⏯️ Music off</button>
   <button type="button" id="vtrMusicBtn" aria-expanded="false">🎵 Office DJ</button>
 </div>
 <div id="vtrMusicPanel" aria-label="Office music">
@@ -9933,7 +9932,7 @@ html[data-layout=phone] button.ap-period-btn{padding:8px 16px;font-size:19px;lin
     <div id="vtrNowRow"><img id="vtrNowArt" alt="" hidden><div class="vm-nowmeta"><div id="vtrMusicStatus" role="status" aria-live="polite">No song playing</div><div id="vtrNowMeta"></div></div></div>
     <a id="vtrAddSongs" href="music.html" target="_blank" rel="noopener">＋ Add songs</a>
     <div class="vm-row" id="vtrDJControls">
-      <button type="button" id="vtrPlayPause">▶ Play</button>
+      <button type="button" id="vtrPlayPause" aria-pressed="false" title="Music only. Sale sounds keep playing.">🔇 Music mute</button><span id="vtrDJState" role="status">♪ Ready</span>
     </div>
     <div class="vm-row">
       <span aria-hidden="true">🔊</span>
@@ -10392,16 +10391,17 @@ function applyMusicLevel(){var base=(ducked?Math.min(12,state.volume):state.volu
 function rampFade(to,ms,done){if(fadeTimer)clearInterval(fadeTimer);var from=fadeGain,t0=Date.now();ms=Math.max(60,ms||600);fadeTimer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/ms);fadeGain=from+(to-from)*(p*p*(3-2*p));applyMusicLevel();if(p>=1){clearInterval(fadeTimer);fadeTimer=null;fadeGain=to;applyMusicLevel();if(done)done();}},50);}
 function cancelFade(restore){if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;}if(restore){fadeGain=1;fadeInMs=0;endFading=false;applyMusicLevel();}}
 function musicPlaying(){return (mode==="stream"&&ytState===1)||!!(localAudio&&!localAudio.paused);}
-function deferForFade(restart){if(fadeBypass||!musicPlaying())return false;fadeInMs=1200;rampFade(0,600,function(){fadeBypass=true;try{restart();}finally{fadeBypass=false;}});return true;}
+function deferForFade(restart){if(fadeBypass||!musicPlaying())return false;fadeInMs=600;rampFade(0,250,function(){fadeBypass=true;try{restart();}finally{fadeBypass=false;}});return true;}
 function fadeInIfNeeded(){if(fadeGain<0.999){fadeInUntil=Date.now()+(fadeInMs||1500);rampFade(1,fadeInMs||1500);}fadeInMs=0;endFading=false;}
 function bestQuality(){var order=["highres","hd2160","hd1440","hd1080","hd720","large","medium","small","tiny"];try{var lv=(ytPlayer&&ytPlayer.getAvailableQualityLevels&&ytPlayer.getAvailableQualityLevels())||[];for(var i=0;i<order.length;i++)if(lv.indexOf(order[i])>=0)return order[i];}catch(e){}return "hd1080";}
 function assertQuality(){try{if(ytPlayer&&ytReady)ytPlayer.setPlaybackQuality(bestQuality());}catch(e){}} /* API no-op since 2019, kept as belt and braces; real lever is the 1280x720 viewport */
 function ytEndWatch(){if(ytEndTimer)clearInterval(ytEndTimer);ytEndTimer=setInterval(function(){if(mode!=="stream"||ytState!==1||!ytPlayer||!ytReady)return;var d=0,c=0;try{d=ytPlayer.getDuration()||0;c=ytPlayer.getCurrentTime()||0;}catch(e){return;}if(d<20||c<10||Date.now()<fadeInUntil)return;var rem=d-c;var key=currentSong&&currentSong.id;if(rem<=3.2&&rem>0.2&&!endFading&&endFadedFor!==key){endFading=true;endFadedFor=key;fadeInMs=2500;rampFade(0,Math.max(400,rem*1000-150));}else if(rem>4.5&&endFading){endFading=false;endFadedFor=null;fadeInMs=0;rampFade(1,800);}},400);}
-function setMusicMuted(b){state.musicMuted=!!b;save();paintMusicMute();applyMusicLevel();if(state.musicMuted&&localAudio&&!localAudio.paused)localAudio.pause();else if(!state.musicMuted&&localArmed&&!userPaused&&hostActivated)resumeIntended();}
+function setMusicMuted(b){state.musicMuted=!!b;save();pauseHold=false;applyMusicLevel();paintMusicMute();setStatus(state.musicMuted?"Music muted · sale sounds still on":(currentSong?currentSong.title:"Music on"));if(!state.musicMuted){hostActivated=true;localArmed=true;userPaused=false;saveHost();if(currentSong||localAudio)resumeIntended();else advance();}if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});}
 function setMusicVolume(v){state.volume=Math.max(0,Math.min(100,Number(v)||0));state.volumeFullV2=true;state.volumeFullV3=true;save();vol.value=state.volume;paintVolPct();applyMusicLevel();}
 function paintVolPct(){$("vtrMusicVolPct").textContent=state.volume+"%";}
-function paintMusicMute(){musicMuteBtn.textContent=state.musicMuted?"⏯️ Music off":"⏯️ Music on";musicMuteBtn.setAttribute("aria-pressed",String(state.musicMuted));}
-function paintPlayBtn(){var b=$("vtrPlayPause");var playing=!userPaused&&!blocked&&((localAudio&&!localAudio.paused)||ytState===1||(mode==="stream"&&intendedPlaying&&!!currentSong));b.textContent=playing?"⏸ Pause":"▶ Play";b.classList.toggle("needs-click",blocked);}
+function paintMusicMute(){if(musicMuteBtn){musicMuteBtn.textContent=state.musicMuted?"Music off":"Music on";musicMuteBtn.setAttribute("aria-pressed",String(state.musicMuted));}paintPlayBtn();paintDJState();}
+function paintDJState(){var el=$("vtrDJState");if(!el)return;var t=state.musicMuted?"🔇 Muted":(blocked?"Tap Music on":(currentSong?(ytState===1||(localAudio&&!localAudio.paused)?"♪ Playing":"◌ Loading"):"♪ Ready"));el.textContent=t;el.classList.toggle("muted",!!state.musicMuted);}
+function paintPlayBtn(){var b=$("vtrPlayPause");if(!b)return;b.textContent=state.musicMuted?"🔊 Music on":"🔇 Music mute";b.setAttribute("aria-pressed",String(!!state.musicMuted));b.classList.toggle("is-muted",!!state.musicMuted);b.classList.remove("needs-click");paintDJState();}
 function paintMusicMin(){
   var open=panel.classList.contains("open"),mini=panel.classList.contains("mini");
   $("vtrMusicBtn").textContent=open&&!mini?"🎵 Hide DJ":"🎵 Office DJ";
@@ -10535,7 +10535,11 @@ function histRow(e,showBy,allowDelete){
   (validVideoId(e.youtubeId)?'<button type="button" data-hist-play="'+escA(e.youtubeId)+'" aria-label="Play '+escA(e.title)+'">▶</button>':'')+
   (allowDelete&&canDeleteHist(e)?'<button type="button" class="vm-del" data-hist-del="'+escA(starKey(e))+'" title="Delete from History (under 3 plays)" aria-label="Delete '+escA(e.title)+' from History">✕</button>':'')+'</li>';
 }
+var _histSig="";
 function paintHistLists(){
+  var sig=JSON.stringify([histRows,favRows,typeof histSort!=="undefined"?histSort:"",currentSong&&(currentSong.id||currentSong.fileId)]);
+  if(sig===_histSig&&$("vtrHistList")&&$("vtrHistList").children.length)return;
+  _histSig=sig;
   var h=$("vtrHistList"),f=$("vtrFavList")||document.createElement("ul");
   paintSortBtn();h.innerHTML=histRows.length?sortedHist(histRows).map(function(e){return histRow(e,false,true);}).join(""):'<li class="vm-empty">No history yet.</li>';
   f.innerHTML=favRows.length?sortedHist(favRows).map(function(e){return histRow(e,false,false);}).join(""):'<li class="vm-empty">No favorites yet. Hearts on phones land here.</li>';
@@ -10723,29 +10727,15 @@ if($("vtrPlayPlaylist"))$("vtrPlayPlaylist").onclick=playPlaylist;if($("vtrPlayC
    pause command is even sent, so music stops on the press instead of
    whenever YouTube gets around to pausing. Fires on pointerdown, not
    click release. No fade on pause, ever. Resume unmutes instantly. */
-function togglePlayPause(){
-  var playing=(mode==="stream"&&ytPlayer&&ytReady&&(ytState===1||(intendedPlaying&&!!currentSong)))||(localAudio&&!localAudio.paused);
-  if(playing&&!userPaused){
-    pauseHold=true;
-    if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;}
-    fadeInMs=0;endFading=false;
-    applyMusicLevel(); /* FIRST: mute + volume 0 this tick, before anything */
-    userPaused=true;intendedPlaying=false;ytState=2;paintPlayBtn(); /* optimistic label, no waiting on YT */
-    try{if(mode==="stream"&&ytPlayer&&ytReady)ytPlayer.pauseVideo();}catch(e){}
-    try{if(localAudio&&!localAudio.paused)localAudio.pause();}catch(e){}
-    saveHost();if(currentSong)setStatus(currentSong.title);paintPlayBtn();
-  }else{
-    pauseHold=false;applyMusicLevel(); /* instant unmute before bookkeeping */
-    playPlaylist();
-    if(mode==="stream"&&currentSong){ytState=1;paintPlayBtn();}
-  }
+function togglePlayPause(){ /* Roman Jan 1: no pause. Instant music mute only, sale sounds always on. */
+  setMusicMuted(!state.musicMuted);
 }
 var ppBtn=$("vtrPlayPause"),ppPressAt=0;
 ppBtn.addEventListener("pointerdown",function(e){if(e.button!==undefined&&e.button!==0)return;ppPressAt=Date.now();togglePlayPause();});
 ppBtn.onclick=function(){if(Date.now()-ppPressAt<700)return;togglePlayPause();};
 if($("vtrSkip"))$("vtrSkip").onclick=function(){var b=$("vtrSkip");b.disabled=true;b.textContent="Skipping…";setStatus("Skipping to the next song…");skipSong();setTimeout(function(){b.disabled=false;b.textContent="Next ⏭";},1200);};
 if($("vtrShuffle"))$("vtrShuffle").onclick=function(){shuffleOn=!shuffleOn;try{localStorage.setItem("vtr-music-shuffle",shuffleOn?"1":"0");}catch(e){}paintShuffleBtn();setStatus(shuffleOn?"Shuffle on · "+library.filter(function(x){return x&&!x.unplayable;}).length+" playable songs in the bag, no repeats until it empties.":"Shuffle off. Requests and local files only.");if(shuffleOn&&!currentSong)advance();};
-musicMuteBtn.onclick=function(){setMusicMuted(!state.musicMuted);if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});};
+if(musicMuteBtn)musicMuteBtn.onclick=function(){setMusicMuted(!state.musicMuted);if(window.__vtrControlPublish)window.__vtrControlPublish({musicMuted:state.musicMuted});};
 vol.value=state.volume;vol.oninput=function(){setMusicVolume(vol.value);};vol.onchange=function(){if(window.__vtrControlPublish)window.__vtrControlPublish({musicVolume:state.volume});};
 if($("vtrLocalProgress"))$("vtrLocalProgress").oninput=function(e){if(localAudio&&Number.isFinite(localAudio.duration))localAudio.currentTime=Number(e.target.value);};
 panel.addEventListener("keydown",function(e){e.stopPropagation();});
@@ -10759,7 +10749,7 @@ function pickCycleSong(){return localFiles.find(function(f){return !failedFiles.
 function lastAddedSong(){return localFiles[localFiles.length-1]||null;}
 paintMusic();paintSound();paintMusicMute();paintVolPct();paintMusicMin();paintProgress();setTab("history");
 (function(){var src=$("musicQR"),dst=$("vtrPanelQRCode");if(src&&dst&&src.innerHTML)dst.innerHTML=src.innerHTML;})();
-mergeLegacy().then(pollMusic);setInterval(pollMusic,5000);
+mergeLegacy().then(pollMusic);setInterval(pollMusic,2000);
 window.VTR_AUDIO={
   onCelebration:function(kind,count,fnb){if(kind==="sale"){strikeGongs(Math.max(1,Math.round(count)||1));return;}if(kind!=="milestone"&&kind!=="total")return;if(playSaleSound(Math.max(1,Math.min(4,Math.round(count)||1)),false))duckMusic(3200);},
   whenGongReady:function(cb){if(gongBuffer){cb(true);return;}var done=false;gongWaiters.push(function(r){if(!done){done=true;cb(r);}});setTimeout(function(){if(!done){done=true;gongColdMissed=true;gongPending=null;cb(false);}},2500);},
@@ -15910,7 +15900,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1455979;
+ var BOARD_BYTES=1457675;
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
@@ -16514,6 +16504,23 @@ html[data-theme="2027"] .motto :is(p,.motto-line){color:#f5db9d!important;text-s
 html[data-theme="2027"] body #vtrMusicPanel{background:linear-gradient(155deg,#1a2d43,#07101c)!important;backdrop-filter:none!important}
 @media(prefers-reduced-motion:reduce){html[data-theme="2027"] #rankGrid .rank-tile::after{animation:none!important}}
 
+</style>
+
+<style id="dj-responsive-20270101">
+/* Roman Jan 1: DJ instant feedback, no pause, no Music on dock button,
+   Office DJ outside More/options. Buttons only, no explanations. */
+#vtrMusicPanel #vtrDJControls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}
+#vtrMusicPanel #vtrPlayPause{width:auto!important;flex:1 1 auto}
+#vtrDJState{flex:none;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:900;letter-spacing:.02em;background:rgba(61,255,143,.16);border:1px solid rgba(61,255,143,.5);color:#bbf7d0;white-space:nowrap}
+#vtrDJState.muted{background:rgba(220,38,38,.22);border-color:rgba(248,113,113,.65);color:#fecaca}
+#vtrPlayPause.is-muted{background:linear-gradient(180deg,#dc2626,#7f1d1d)!important;color:#fff!important}
+#vtrAudioDock button,#vtrMusicPanel button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .06s ease,filter .06s ease}
+#vtrAudioDock button:active,#vtrMusicPanel button:active{transform:scale(.94);filter:brightness(1.45)}
+#vtrHistList button:active,#vtrFavList button:active{transform:scale(.92)}
+html[data-layout=phone] .switcher #vtrAudioDock{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+html[data-layout=phone]:not([data-more]) .switcher #vtrAudioDock{display:grid!important}
+html:is([data-layout=phone],[data-layout=portrait]) .switcher #vtrAudioDock#vtrAudioDock{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+html:is([data-layout=phone],[data-layout=portrait]) .switcher #vtrMusicBtn{min-height:46px!important;font-size:14px!important;width:100%!important}
 </style>
 </body>
 </html>
