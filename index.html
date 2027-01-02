@@ -4196,6 +4196,16 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
 #vtrMusicPanel #vtrMusicTabs{display:grid;grid-template-columns:1fr 1fr}
 </style>
 
+<style id="month-toggle-20270102">
+/* Month merge (Roman, Jan 2 2027): one Month tab, past-month design,
+   MTD default, small toggle to past months. */
+.mtdmain{position:relative}
+.month-toggle{position:absolute;top:8px;right:10px;z-index:40;display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(10,10,14,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px)}
+.month-toggle button{appearance:none;border:0;cursor:pointer;padding:4px 10px;border-radius:999px;background:transparent;color:rgba(255,255,255,.78);font:600 12px/1.2 inherit;letter-spacing:.02em}
+.month-toggle button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#141414}
+html[data-layout=phone] .month-toggle{position:relative;top:auto;right:auto;margin:6px 6px 0 auto;width:fit-content}
+html[data-layout=phone] .month-toggle button{padding:4px 8px;font-size:11px}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div class="glowdrift"></div></div>
@@ -4269,8 +4279,7 @@ html[data-layout=phone][data-theme] body #vtrMusicPanel#vtrMusicPanel .vm-row bu
   <nav class="switcher" aria-label="Board screens" id="switcher">
     <div class="row">
       <button type="button" class="pill" data-screen="board" aria-pressed="true">🏠 Board</button>
-      <button type="button" class="pill" id="vMonth" aria-pressed="false">🔥 Month</button>
-      <button type="button" class="pill" id="vPastMonth" aria-pressed="false">🏆 Past month</button>
+      <button type="button" class="pill" id="vMonth" aria-pressed="false">🏆 Month</button>
       <button type="button" class="pill" id="vYday" aria-pressed="false">📅 Yesterday</button>
       <button type="button" class="pill" id="histToggle" aria-expanded="false" aria-controls="histPickWrap">📅 Past day</button>
       <span id="histPickWrap" hidden><input type="date" id="histDate" class="pill hist-date" min="2026-09-01" aria-label="Pick a past day to view"></span>
@@ -6492,7 +6501,13 @@ function pastMonthRefresh(){ /* feed poll landed while viewing: globals
 function monthBoardHTML(){
   var mo=BOARD_META.month||{};
   var monthName=mo.startDate?new Date(mo.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"long"}):"";
-  return '<main class="mtdmain with-raffle month-split" aria-label="Month to date producers, team totals and raffle">'+
+  var _nowM=new Date().toLocaleDateString("en-US",{month:"short",timeZone:"America/New_York"});
+  var _pastM=new Date(PAST_MONTH.meta.startDate+"T12:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"});
+  var _isPast=view==="pastmonth";
+  return '<main class="mtdmain with-raffle month-split" aria-label="Month producers, team totals and raffle">'+
+   '<div class="month-toggle" role="group" aria-label="Choose month">'+
+   '<button type="button" data-month-sel="mtd" aria-pressed="'+(!_isPast)+'">'+esc(_nowM)+' MTD</button>'+
+   '<button type="button" data-month-sel="past" aria-pressed="'+_isPast+'">'+esc(_pastM)+'</button></div>'+
    '<aside class="month-raffle"><h3 class="fd">Andrew\'s Office Incentives</h3>'+incentivesHTML()+'</aside>'+
    monthRailHTML(false,true)+
    '<aside class="month-team panel snowcap" aria-label="Team monthly numbers">'+teamMonthHTML(monthName)+'</aside></main>';
@@ -7173,7 +7188,7 @@ var lastMainHTML=null;
 function render(preserveTimer){
   document.documentElement.dataset.screen=(view==="month"||view==="pastmonth")?"month":view==="yesterday"?"yesterday":screen;
   var nextHTML = view==="pastmonth" ? monthBoardHTML().split("Month to Date").join("Final").split("month to date").join("final")
-    : view==="month"&&MONTHRANKED.length ? monthBoardHTML()
+    : view==="month" ? monthBoardHTML()
     : false ? metricsHTML()
     : view==="history" ? historyHTML()
     : view==="yesterday"&&YDAY&&YDAYRANKED.length ? yesterdayHTML()
@@ -7187,8 +7202,7 @@ function render(preserveTimer){
   if(domChanged){document.getElementById("main").innerHTML=nextHTML;lastMainHTML=nextHTML;}
   document.querySelectorAll("[data-screen]").forEach(function(b){b.setAttribute("aria-pressed",(view==="history"||(view==="live"&&b.dataset.screen===screen))?"true":"false");});renderStats();
   document.getElementById("vYday").setAttribute("aria-pressed",view==="yesterday"?"true":"false");
-  document.getElementById("vMonth").setAttribute("aria-pressed",view==="month"?"true":"false");
-  var _pm=document.getElementById("vPastMonth");if(_pm)_pm.setAttribute("aria-pressed",view==="pastmonth"?"true":"false");
+  document.getElementById("vMonth").setAttribute("aria-pressed",(view==="month"||view==="pastmonth")?"true":"false");
   if(domChanged){bindCelebrations();rankObserve();requestAnimationFrame(startOrnament);
     var hb=document.getElementById("histBack");
     if(hb)hb.addEventListener("click",function(){
@@ -7266,7 +7280,7 @@ setInterval(function(){
   if(auto&&!REDUCED&&MONTHRANKED.length&&TODAY.length){
     if(document.getElementById("celebrate").classList.contains("on")){mergedSince+=500;if(monthVisitSince)monthVisitSince+=500;}
     else if(view==="live"&&screen==="board"&&!manualScreenChoice){
-      if(Date.now()-mergedSince>=20000){view="month";monthVisitSince=Date.now();render(true);
+      if(Date.now()-mergedSince>=20000){pastMonthOff();view="month";monthVisitSince=Date.now();render(true);
         if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}
     }else if(view==="month"&&monthVisitSince){
       if(Date.now()-monthVisitSince>=10000){view="live";screen="board";monthVisitSince=0;mergedSince=Date.now();render(true);
@@ -7446,7 +7460,7 @@ window.__vtrAuto={get:function(){return true;},set:function(){auto=true;railSinc
 document.getElementById("vYday").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="yesterday";render();
   if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"yesterday"});});
 document.getElementById("vMonth").addEventListener("click",function(){pastMonthOff();manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;view="month";render();
-  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}); document.getElementById("vPastMonth").addEventListener("click",function(){manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;if(view==="pastmonth"){pastMonthOff();view="month";}else{pastMonthOn();view="pastmonth";}render();});
+  if(window.__vtrControlPublish)window.__vtrControlPublish({screen:"month"});}); document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-month-sel]");if(!b)return;manualScreenChoice=true;manualHoldUntil=Date.now()+90000;autoYesterday=false;autoMonth=false;monthVisitSince=0;if(b.dataset.monthSel==="past"){if(view!=="pastmonth"){pastMonthOn();view="pastmonth";}}else{pastMonthOff();view="month";}render();});
 /* Past-day picker (Dec 21, 2026): a local view only, never published
    to the shared control, so Jeanne checking a past day on her phone
    does not move the office TV. Max is today ET, set here from the
@@ -16065,7 +16079,7 @@ html[data-layout=stage] .month-rail .ap-rrow .ap-face{width:calc(var(--u)*36);he
    with a fresh ?v= (waits out a celebration, loop-guarded in sessionStorage). */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- var BOARD_BYTES=1535958;/*fireworks*/
+ var BOARD_BYTES=1537243;/*fireworks*/
  var busy=false;
  function check(){
   if(busy||document.hidden)return;busy=true;
